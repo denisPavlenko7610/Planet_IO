@@ -1,0 +1,19 @@
+{
+    "name": "PlanetIO.Gameplay",
+    "rootNamespace": "PlanetIO",
+    "references": [
+        "PlanetIO.Core",
+        "VContainer",
+        "Unity.Netcode.Runtime",
+        "Unity.Collections"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
