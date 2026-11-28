@@ -99,17 +99,16 @@ namespace PlanetIO.Bootstrap
             builder.RegisterEntryPoint<LocalPlayerProvider>()
                 .As<ILocalPlayerProvider>();
 
-            builder.RegisterEntryPoint<RunStatsTracker>()
-                .As<IRunStats>();
+			builder.RegisterEntryPoint<RunResultService>()
+				.AsSelf()
+				.As<IRunStats>();
             builder.RegisterEntryPoint<WorldDirector>()
                 .As<IWorldEvents>();
-            builder.RegisterEntryPoint<ScorePresenter>();
-            builder.RegisterEntryPoint<DirectionArrowPresenter>();
             builder.RegisterEntryPoint<LeaderboardPresenter>();
             builder.RegisterEntryPoint<PingPresenter>();
             builder.RegisterEntryPoint<DefeatPresenter>();
             builder.RegisterEntryPoint<PlayerFeedbackPresenter>();
-            builder.RegisterEntryPoint<PerkPresenter>();
+            builder.RegisterEntryPoint<PlayerHudPresenter>();
 			builder.RegisterEntryPoint<GameplayTutorialPresenter>();
             builder.RegisterEntryPoint<EventBannerPresenter>();
             builder.RegisterEntryPoint<HudNavigationPresenter>();
@@ -140,7 +139,9 @@ namespace PlanetIO.Bootstrap
                 .As<IRunResultView>()
                 .As<IWorldHudView>();
 
-            builder.RegisterInstance<IPlayerRegistry>(new PlayerRegistryService());
+			builder.Register<PlanetDirectory>(Lifetime.Scoped)
+				.AsSelf()
+				.As<IPlayerRegistry>();
         }
     }
 }

@@ -17,6 +17,7 @@ namespace PlanetIO.UI.Hud
         private const string HeaderColor = "#CDBBFF";
 
         private readonly NetworkManager _networkManager;
+		private readonly PlanetDirectory _arena;
         private readonly INetworkSessionService _networkSessionService;
         private readonly ISessionHudView _view;
         private readonly ILocalPlayerProvider _localPlayerProvider;
@@ -27,11 +28,13 @@ namespace PlanetIO.UI.Hud
 
         public LeaderboardPresenter(
             NetworkManager networkManager,
+			PlanetDirectory arena,
             INetworkSessionService networkSessionService,
             ISessionHudView view,
             ILocalPlayerProvider localPlayerProvider,
             ILocalizationService localization)
         {
+			_arena = arena;
             _networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
             _networkSessionService = networkSessionService ?? throw new ArgumentNullException(nameof(networkSessionService));
             _view = view ?? throw new ArgumentNullException(nameof(view));
@@ -167,7 +170,7 @@ namespace PlanetIO.UI.Hud
                 return;
             }
 
-			IReadOnlyList<PlanetBody> planets = PlanetDirectory.All;
+			IReadOnlyList<PlanetBody> planets = _arena.All;
             for (int index = 0; index < planets.Count; index++)
             {
 				PlanetBody planet = planets[index];

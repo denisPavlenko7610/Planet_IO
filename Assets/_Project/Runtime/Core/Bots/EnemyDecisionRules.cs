@@ -7,18 +7,31 @@ namespace PlanetIO
         Roam,
         Forage,
         Hunt,
-        Evade
+        Evade,
+		MoonRaid,
+		RetreatFromMoonRaid
     }
 
     public static class EnemyDecisionRules
     {
         public static EnemyIntent ChooseIntent(float ownCapacity, float nearestPlayerCapacity, bool hasVisibleFood,
-            bool hasImmediateHazard, float huntSizeRatio, float threatSizeRatio)
+			bool hasImmediateHazard, float huntSizeRatio, float threatSizeRatio,
+			bool canMoonRaid = false, bool isRaiding = false, bool sameRaidTarget = false)
 		{
+			if (isRaiding && (!canMoonRaid || !sameRaidTarget || hasImmediateHazard))
+			{
+				return EnemyIntent.RetreatFromMoonRaid;
+			}
+
             if (hasImmediateHazard)
             {
                 return EnemyIntent.Evade;
             }
+
+			if (canMoonRaid)
+			{
+				return EnemyIntent.MoonRaid;
+			}
 
             if (nearestPlayerCapacity > 0f)
             {

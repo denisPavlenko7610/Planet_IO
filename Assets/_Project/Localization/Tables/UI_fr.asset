@@ -616,6 +616,10 @@ MonoBehaviour:
     m_Localized: Continuer
     m_Metadata:
       m_Items: []
+  - m_Id: 22169536681377792
+    m_Localized: "Impossible de charger la partie. R\xE9essayez."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

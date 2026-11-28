@@ -20,7 +20,22 @@ namespace PlanetIO.Tests
 
 			Player target = PrepareMoonPlayer();
 			target.Capacity = 0.8f;
-			Enemy bot = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude).First();
+			Enemy[] bots = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude);
+			Enemy bot = bots[0];
+			foreach (Enemy other in bots)
+			{
+				if (other != bot)
+				{
+					Park(other.transform, Vector2.one * 100f);
+				}
+			}
+
+			foreach (Comet comet in Object.FindObjectsByType<Comet>(FindObjectsInactive.Exclude))
+			{
+				Park(comet.transform, Vector2.one * 100f);
+			}
+
+			ReadPrivateField<Unity.Netcode.NetworkVariable<bool>>(target, "_networkSpawnProtected").Value = false;
 			bot.Capacity = 0.4f;
 			bot.transform.position = target.transform.position + Vector3.right * 12f;
 			EnemyMovement movement = bot.GetComponent<EnemyMovement>();
@@ -32,8 +47,9 @@ namespace PlanetIO.Tests
 				settings.Set(GameSettingKeys.BotDifficulty, (int)BotDifficulty.Hard);
 				typeof(EnemyMovement).GetMethod("ApplyDifficulty", BindingFlags.Instance | BindingFlags.NonPublic)
 					.Invoke(movement, null);
-				MethodInfo attack = typeof(EnemyMovement).GetMethod(
-					"TryMoonRaid",
+				Physics2D.SyncTransforms();
+				MethodInfo think = typeof(EnemyMovement).GetMethod(
+					"Think",
 					BindingFlags.Instance | BindingFlags.NonPublic
 				);
 				MethodInfo step = typeof(EnemyMovement).GetMethod(
@@ -41,13 +57,16 @@ namespace PlanetIO.Tests
 					BindingFlags.Instance | BindingFlags.NonPublic
 				);
 				SetMoonField(movement, "_raidCooldown", 0f);
-				Assert.That(attack.Invoke(movement, new object[] { target, false }), Is.True);
+				think.Invoke(movement, null);
+				Assert.That(ReadPrivateField<PlanetBody>(movement, "_raidTarget"), Is.SameAs(target));
 				Assert.That(movement.State, Is.EqualTo(EnemyMovement.MovementState.Hunting));
 				step.Invoke(movement, new object[] { MoonRaidRules.CommitmentSeconds + 0.1f });
 				Assert.That(movement.State, Is.EqualTo(EnemyMovement.MovementState.Evading));
-				Assert.That(attack.Invoke(movement, new object[] { target, false }), Is.False);
+				think.Invoke(movement, null);
+				Assert.That(ReadPrivateField<PlanetBody>(movement, "_raidTarget"), Is.Null);
 				SetMoonField(movement, "_raidCooldown", 0f);
-				Assert.That(attack.Invoke(movement, new object[] { target, false }), Is.True);
+				think.Invoke(movement, null);
+				Assert.That(ReadPrivateField<PlanetBody>(movement, "_raidTarget"), Is.SameAs(target));
 				bot.Capacity -= 0.01f;
 				step.Invoke(movement, new object[] { 0.02f });
 				Assert.That(movement.State, Is.EqualTo(EnemyMovement.MovementState.Evading));

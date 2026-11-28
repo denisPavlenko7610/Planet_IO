@@ -21,7 +21,7 @@ namespace PlanetIO
         Awaitable<bool> StartClientAsync(string relayJoinCode);
         Awaitable<bool> StartSinglePlayerAsync();
         Awaitable<bool> StartQuickPlayAsync();
-        Awaitable ContinueToGameAsync();
-        Awaitable ShutdownAndReturnToMenuAsync();
+		Awaitable ShutdownAndReturnToMenuAsync();
+		Awaitable ReturnToMenuAfterLoadFailureAsync(string reason);
     }
 }

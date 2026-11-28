@@ -10,7 +10,7 @@ namespace PlanetIO
 	{
 		public const string MessageName = "PlanetIO.Food.v1";
 		private const float SnapshotRetrySeconds = 2f;
-		private readonly FoodSpawner _food;
+		private readonly FoodWorld _authoritativeWorld;
 		private readonly NetworkManager _manager;
 		private readonly FoodPacketWriter _writer = new();
 		private byte[] _receive = new byte[FoodPacketWriter.MaximumBytes];
@@ -26,15 +26,17 @@ namespace PlanetIO
 		public int SentPackets { get; private set; }
 		public long SentBytes { get; private set; }
 
-		public FoodReplication(FoodSpawner food, NetworkManager manager)
+		public FoodReplication(NetworkManager manager, FoodWorld authoritativeWorld)
 		{
-			_food = food;
+			_authoritativeWorld = authoritativeWorld;
 			_manager = manager;
 			Epoch = (ulong)DateTime.UtcNow.Ticks;
 			manager.CustomMessagingManager.RegisterNamedMessageHandler(MessageName, Receive);
 			manager.OnClientDisconnectCallback += Disconnected;
-			if (food.World.Authoritative) { food.World.Changed += Changed; food.Eaten += QueueEffect; }
-			Replica.Eaten += FoodSpawner.ShowEffect;
+			if (_authoritativeWorld != null)
+			{
+				_authoritativeWorld.Changed += Changed;
+			}
 		}
 
 		public void MarkReady()
@@ -50,7 +52,7 @@ namespace PlanetIO
 			_marked[slot] = true;
 			_dirty.Add(slot);
 		}
-		private void QueueEffect(FoodEatEvent effect) => _effects.Add(effect);
+		internal void QueueEffect(FoodEatEvent effect) => _effects.Add(effect);
 		private void Disconnected(ulong client) => _sentSnapshots.Remove(client);
 
 		public void Tick(float deltaTime)
@@ -80,7 +82,7 @@ namespace PlanetIO
 				for (int i = 0; i < count; i++)
 				{
 					int slot = _dirty[start + i];
-					_writer.Record(_food.World.At(slot));
+					_writer.Record(_authoritativeWorld.At(slot));
 					_marked[slot] = false;
 				}
 				Broadcast();
@@ -130,20 +132,20 @@ namespace PlanetIO
 			_sentSnapshots[client] = _clock;
 			ulong token = ++_snapshot;
 			_writer.Reset(FoodMessage.Begin, Epoch, _revision);
-			_writer.UInt64(token); _writer.UInt32((uint)_food.World.ActiveCount);
+			_writer.UInt64(token); _writer.UInt32((uint)_authoritativeWorld.ActiveCount);
 			Send(client);
 			uint hash = 2166136261;
 			int sent = 0, slot = 0;
-			while (slot < _food.World.UsedSlots)
+			while (slot < _authoritativeWorld.UsedSlots)
 			{
 				_writer.Reset(FoodMessage.Chunk, Epoch, _revision);
 				_writer.UInt64(token); _writer.UInt32((uint)sent);
 				int countPosition = _writer.Length;
 				_writer.Byte(0);
 				int start = _writer.Length, count = 0;
-				while (slot < _food.World.UsedSlots && count < FoodPacketWriter.RecordsPerPacket)
+				while (slot < _authoritativeWorld.UsedSlots && count < FoodPacketWriter.RecordsPerPacket)
 				{
-					FoodRecord food = _food.World.At(slot++);
+					FoodRecord food = _authoritativeWorld.At(slot++);
 					if (food?.Active != true) continue;
 					_writer.Record(food); count++;
 				}
@@ -174,8 +176,10 @@ namespace PlanetIO
 		{
 			_manager.OnClientDisconnectCallback -= Disconnected;
 			_manager.CustomMessagingManager?.UnregisterNamedMessageHandler(MessageName);
-			_food.World.Changed -= Changed; _food.Eaten -= QueueEffect;
-			Replica.Eaten -= FoodSpawner.ShowEffect;
+			if (_authoritativeWorld != null)
+			{
+				_authoritativeWorld.Changed -= Changed;
+			}
 		}
 	}
 }

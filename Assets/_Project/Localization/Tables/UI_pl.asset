@@ -616,6 +616,10 @@ MonoBehaviour:
     m_Localized: Kontynuuj
     m_Metadata:
       m_Items: []
+  - m_Id: 22169536681377792
+    m_Localized: "Nie uda\u0142o si\u0119 wczyta\u0107 meczu. Spr\xF3buj ponownie."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

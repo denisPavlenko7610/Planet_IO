@@ -6,7 +6,8 @@ namespace PlanetIO
         ConnectionFailed,
         HostLeft,
         RoomFull,
-        VersionMismatch
+		VersionMismatch,
+		MatchLoadFailed
     }
 
     public static class SessionFailureReasons

@@ -29,6 +29,7 @@ namespace PlanetIO.UI.Hud
 
 		private readonly SessionHudView _hud;
 		private readonly ILocalPlayerProvider _players;
+		private readonly PlanetDirectory _arena;
 		private readonly ILocalizationService _localization;
 		private readonly ISettingsService _settings;
 		private readonly IAnalyticsService _analytics;
@@ -49,6 +50,7 @@ namespace PlanetIO.UI.Hud
 		public GameplayTutorialPresenter(
 			ISessionHudView view,
 			ILocalPlayerProvider players,
+			PlanetDirectory arena,
 			ILocalizationService localization,
 			ISettingsService settings,
 			IAnalyticsService analytics,
@@ -60,6 +62,7 @@ namespace PlanetIO.UI.Hud
 		{
 			_hud = (SessionHudView)view;
 			_players = players;
+			_arena = arena;
 			_localization = localization;
 			_settings = settings;
 			_analytics = analytics;
@@ -214,7 +217,7 @@ namespace PlanetIO.UI.Hud
 
 			if (IsPending(Lesson.Bot))
 			{
-				foreach (PlanetBody planet in PlanetDirectory.All)
+				foreach (PlanetBody planet in _arena.All)
 				{
 					if (planet is Enemy enemy && enemy.IsSpawned && enemy.AreMoonsVisible &&
 						IsNear(enemy.transform.position, position, BotNoticeDistance) &&

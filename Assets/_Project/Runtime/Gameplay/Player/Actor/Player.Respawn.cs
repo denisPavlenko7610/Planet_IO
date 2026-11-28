@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PlanetIO
@@ -29,7 +30,7 @@ namespace PlanetIO
         private float NearestThreatEdgeDistance(Vector2 position)
         {
             float nearest = float.PositiveInfinity;
-            var planets = PlanetDirectory.All;
+			IReadOnlyList<PlanetBody> planets = Arena.All;
             for (int index = 0; index < planets.Count; index++)
             {
 				PlanetBody planet = planets[index];

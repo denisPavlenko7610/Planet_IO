@@ -614,6 +614,10 @@ MonoBehaviour:
     m_Localized: Continuar
     m_Metadata:
       m_Items: []
+  - m_Id: 22169536681377792
+    m_Localized: "No se pudo cargar la partida. Int\xE9ntalo de nuevo."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

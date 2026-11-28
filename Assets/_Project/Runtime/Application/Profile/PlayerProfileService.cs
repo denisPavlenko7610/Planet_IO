@@ -21,12 +21,8 @@ namespace PlanetIO.Application
         private const string ProfileSlot = "player-profile";
         private const int ProfileVersion = 1;
         private readonly SaveStore _saves;
-        private readonly AsyncGate _saveGate = new();
-        private bool _initialized;
-        private bool _saving;
-        private int _revision;
-        private int _savedRevision;
-        private Exception _saveError;
+		private readonly PendingSave<ProfileData> _pendingSave;
+		private bool _initialized;
         private readonly Random _random = new();
         private readonly PlanetSkinCatalog _skinCatalog;
         private readonly HashSet<string> _unlockedSkins = new();
@@ -34,8 +30,9 @@ namespace PlanetIO.Application
         public PlayerProfileService(PlanetSkinCatalog skinCatalog, SaveStore saves)
         {
             _skinCatalog = skinCatalog ? skinCatalog : throw new ArgumentNullException(nameof(skinCatalog));
-            _saves = saves ?? throw new ArgumentNullException(nameof(saves));
-            SelectedSkin = FirstFreeSkin();
+			_saves = saves ?? throw new ArgumentNullException(nameof(saves));
+			_pendingSave = new PendingSave<ProfileData>(_saves, ProfileSlot, CreateSaveData);
+			SelectedSkin = FirstFreeSkin();
             Nickname = PlanetNames.Get(0);
         }
 
@@ -89,58 +86,27 @@ namespace PlanetIO.Application
 
 		public event Action Changed;
 
-        private void Save()
-        {
-            if (!_initialized) throw new InvalidOperationException("Player profile has not been initialized.");
-			_revision++;
-			if (!_saving)
+		private void Save()
+		{
+			if (!_initialized)
 			{
-				_ = SavePendingAsync();
+				throw new InvalidOperationException("Player profile has not been initialized.");
 			}
 
+			_pendingSave.MarkDirty();
 			Changed?.Invoke();
-        }
+		}
 
-        private async Awaitable SavePendingAsync()
-        {
-            _saving = true;
-            using (await _saveGate.EnterAsync())
-            {
-                _saveError = null;
-                try
-                {
-                    while (_savedRevision != _revision)
-                    {
-                        int revision = _revision;
-                        ProfileData snapshot = new()
-                        {
-                            Version = ProfileVersion,
-                            Nickname = Nickname,
-                            BestScore = BestScore,
-                            SelectedSkin = _skinCatalog.Get(SelectedSkin).Id,
-                            UnlockedSkins = _unlockedSkins.OrderBy(id => id).ToArray()
-                        };
-                        await _saves.SaveAsync(ProfileSlot, snapshot);
-                        _savedRevision = revision;
-                    }
-                }
-                catch (Exception exception)
-                {
-                    _saveError = exception;
-                    UnityLogger.LogException(exception);
-                }
-                finally { _saving = false; }
-            }
-        }
+		public Awaitable FlushAsync() => _pendingSave.FlushAsync();
 
-        public async Awaitable FlushAsync()
-        {
-            if (!_saving && _revision != _savedRevision) _ = SavePendingAsync();
-            using (await _saveGate.EnterAsync())
-            {
-                if (_saveError != null) throw new IOException("Could not save player profile.", _saveError);
-            }
-        }
+		private ProfileData CreateSaveData() => new()
+		{
+			Version = ProfileVersion,
+			Nickname = Nickname,
+			BestScore = BestScore,
+			SelectedSkin = _skinCatalog.Get(SelectedSkin).Id,
+			UnlockedSkins = _unlockedSkins.OrderBy(id => id).ToArray()
+		};
 
         [Serializable]
         public sealed class ProfileData

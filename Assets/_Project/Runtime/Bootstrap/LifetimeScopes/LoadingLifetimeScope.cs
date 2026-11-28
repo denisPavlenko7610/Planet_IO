@@ -1,6 +1,5 @@
 using VContainer;
 using VContainer.Unity;
-using PlanetIO.Infrastructure.Loading;
 using PlanetIO.UI.Loading;
 
 namespace PlanetIO.Bootstrap
@@ -13,7 +12,6 @@ namespace PlanetIO.Bootstrap
                 .As<ILoadingView>();
 
             builder.RegisterEntryPoint<LoadingPresenter>();
-            builder.RegisterEntryPoint<LoadingSceneController>();
         }
     }
 }

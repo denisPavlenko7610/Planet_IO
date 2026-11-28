@@ -81,7 +81,7 @@ namespace PlanetIO
 
         private void RefreshLeaderServer()
         {
-            bool leader = AreMoonsVisible && PlanetDirectory.ResolveLeaderId() == NetworkObjectId;
+            bool leader = AreMoonsVisible && Arena.ResolveLeaderId() == NetworkObjectId;
             if (_networkLeader.Value != leader)
             {
                 _networkLeader.Value = leader;

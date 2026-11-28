@@ -419,21 +419,28 @@ namespace PlanetIO
 
 			bool hasImmediateHazard = hazardDistanceSquared <= _hazardDistance * _hazardDistance;
 			_targetPlanet = targetPlanet;
-			if (TryMoonRaid(targetPlanet, hasImmediateHazard))
-			{
-				return;
-			}
 			EnemyIntent intent = EnemyDecisionRules.ChooseIntent(
 				_enemy.Capacity,
 				targetPlanet?.Capacity ?? 0f,
 				nearestFood != null,
 				hasImmediateHazard,
 				_huntSizeRatio,
-				_threatSizeRatio
+				_threatSizeRatio,
+				CanMoonRaid(targetPlanet),
+				_raidTarget != null,
+				targetPlanet == _raidTarget
 			);
 
 			switch (intent)
 			{
+				case EnemyIntent.RetreatFromMoonRaid:
+					EndMoonRaid();
+					break;
+
+				case EnemyIntent.MoonRaid:
+					FollowMoonRaid(targetPlanet);
+					break;
+
 				case EnemyIntent.Evade:
 					Vector2 dangerPosition = hasImmediateHazard
 						? hazardPosition

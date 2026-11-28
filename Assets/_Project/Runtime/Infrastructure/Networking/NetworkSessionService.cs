@@ -35,7 +35,6 @@ namespace PlanetIO.Infrastructure.Networking
         private int _progressGeneration;
         private bool _subscribed;
         private bool _shutdownRequested;
-        private bool _recoveringFromDisconnect;
         private ISettingsService _settings;
 
         [Inject]
@@ -241,39 +240,27 @@ namespace PlanetIO.Infrastructure.Networking
 			return false;
 		}
 
-        public async Awaitable ContinueToGameAsync()
-        {
-            if (!IsServer)
-            {
-                return;
-            }
+		private async Awaitable LoadGameAfterLoadingAsync(NetworkSceneManager sceneManager)
+		{
+			// NGO finishes its current scene event after notifying listeners.
+			if (!await WaitOneFrameAsync() || _shutdownRequested || !IsServer ||
+				sceneManager != _networkSceneManager || IsSceneEventInProgress)
+			{
+				return;
+			}
 
-            while (IsSceneEventInProgress)
-            {
-                if (_shutdownRequested || !_networkManager.IsListening || !IsServer)
-                {
-                    return;
-                }
+			if (!LoadNetworkScene(SceneNames.Game))
+			{
+				await ReturnToMenuAfterLoadFailureAsync(Status);
+			}
+		}
 
-                if (!await WaitOneFrameAsync())
-                {
-                    return;
-                }
-            }
+		public Awaitable ShutdownAndReturnToMenuAsync() => ReturnToMenuAsync();
 
-            if (!await WaitOneFrameAsync())
-            {
-                return;
-            }
+		public Awaitable ReturnToMenuAfterLoadFailureAsync(string reason) => ReturnToMenuAsync(SessionFailure.MatchLoadFailed, reason);
 
-            if (!_shutdownRequested && _networkManager.IsListening && IsServer)
-            {
-                LoadNetworkScene(SceneNames.Game);
-            }
-        }
-
-        public async Awaitable ShutdownAndReturnToMenuAsync()
-        {
+		private async Awaitable ReturnToMenuAsync(SessionFailure failure = SessionFailure.None, string reason = null)
+		{
             if (_shutdownRequested)
             {
                 return;
@@ -292,7 +279,15 @@ namespace PlanetIO.Infrastructure.Networking
                 SetProgress(0f);
 
                 await _sceneFlow.ChangeSceneAsync(SceneIds.Menu);
-                SetState(NetworkSessionState.Offline, "Ready to connect");
+				if (failure == SessionFailure.None)
+				{
+					SetState(NetworkSessionState.Offline, "Ready to connect");
+				}
+				else
+				{
+					LastFailure = failure;
+					SetState(NetworkSessionState.Failed, reason);
+				}
             }
             catch (OperationCanceledException)
             {
@@ -495,7 +490,7 @@ namespace PlanetIO.Infrastructure.Networking
 
 		private void HandleLocalDisconnect()
 		{
-			if (_shutdownRequested || _recoveringFromDisconnect)
+			if (_shutdownRequested)
 			{
 				return;
 			}
@@ -513,28 +508,9 @@ namespace PlanetIO.Infrastructure.Networking
 
 			if (inMatch)
             {
-				_ = ReturnToMenuAfterDisconnectAsync(reason);
-            }
-        }
-
-        private async Awaitable ReturnToMenuAfterDisconnectAsync(string reason)
-        {
-            _recoveringFromDisconnect = true;
-            try
-            {
-                SessionFailure failure = LastFailure;
-                await ShutdownAndReturnToMenuAsync();
-                LastFailure = failure;
-                SetState(NetworkSessionState.Failed, $"Connection lost: {reason}");
-            }
-            catch (OperationCanceledException)
-            {
-            }
-            finally
-            {
-                _recoveringFromDisconnect = false;
-            }
-        }
+				_ = ReturnToMenuAsync(LastFailure, $"Connection lost: {reason}");
+			}
+		}
 
 		private void ApproveRoomConnection(
 			NetworkManager.ConnectionApprovalRequest request,
@@ -614,7 +590,11 @@ namespace PlanetIO.Infrastructure.Networking
                     }
                     else
                     {
-                        SetState(NetworkSessionState.Loading, "Preparing game world");
+						SetState(NetworkSessionState.Loading, "Preparing game world");
+						if (sceneEvent.SceneName == SceneNames.Loading && IsServer)
+						{
+							_ = LoadGameAfterLoadingAsync(_networkSceneManager);
+						}
                     }
 
                     break;

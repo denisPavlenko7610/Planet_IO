@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using UnityEngine;
 
@@ -60,7 +61,7 @@ namespace PlanetIO
 
 		private void AddWellPull(Vector2 position, ref PullSum pull)
 		{
-			var planets = PlanetDirectory.All;
+			IReadOnlyList<PlanetBody> planets = _planet.Arena.All;
 			for (int index = 0; index < planets.Count; index++)
 			{
 				PlanetBody well = planets[index];

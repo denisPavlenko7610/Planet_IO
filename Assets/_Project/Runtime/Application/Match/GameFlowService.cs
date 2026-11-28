@@ -12,6 +12,8 @@ namespace PlanetIO.Application
 {
     public sealed class GameFlowService : IGameStateService, IAsyncStartable, ITickable, IDisposable
     {
+		private const double InitialFoodTimeoutSeconds = 15d;
+
         private readonly FoodSpawner _foodSpawner;
         private readonly CometSpawner _cometSpawner;
         private readonly EnemySpawner _enemySpawner;
@@ -26,8 +28,7 @@ namespace PlanetIO.Application
 		[Inject]
 		public void ConfigureSession(INetworkSessionService session) => _session = session;
 
-        private bool _worldInitialized;
-        private bool _disposed;
+		private double _initialFoodDeadline;
 
         public GameFlowService(
 			FoodSpawner pointSpawner,
@@ -89,11 +90,6 @@ namespace PlanetIO.Application
 
         public void Tick()
         {
-            if (_disposed)
-            {
-                return;
-            }
-
             if (State == GameState.Playing) _loadingView.Hide();
             switch (State)
             {
@@ -101,6 +97,14 @@ namespace PlanetIO.Application
                     TransitionTo(GameState.Playing);
                     _loadingView.Hide();
                     break;
+
+				case GameState.WaitingForPlayers when !_networkManager.IsServer &&
+					_networkManager.IsConnectedClient && !_foodSpawner.IsReplicaReady &&
+					Time.realtimeSinceStartupAsDouble >= _initialFoodDeadline:
+					const string reason = "Timed out waiting for the initial food snapshot";
+					FailStartup(reason);
+					_ = _session?.ReturnToMenuAfterLoadFailureAsync(reason);
+					break;
 
                 case GameState.Playing when !IsSessionAlive():
                     TransitionTo(GameState.GameOver);
@@ -123,7 +127,6 @@ namespace PlanetIO.Application
 
         public void Dispose()
         {
-            _disposed = true;
 			OrbitClock.UseSoloTime(false);
             _loadingView.Hide();
             BeginShutdown();
@@ -131,17 +134,14 @@ namespace PlanetIO.Application
 
         private async Awaitable<bool> InitializeWorldAsync(CancellationToken cancellation)
         {
-            if (_worldInitialized)
-            {
-                return true;
-            }
-
 			if (!_networkManager.IsListening) return false;
-			_foodSpawner.Initialize(_foodsPool);
-            if (!_networkManager.IsServer)
-            {
-                return !_disposed && _networkManager.IsListening;
-            }
+			_foodSpawner.Initialize(_foodsPool, _networkManager);
+			if (!_networkManager.IsServer)
+			{
+				_initialFoodDeadline = Time.realtimeSinceStartupAsDouble + InitialFoodTimeoutSeconds;
+
+				return State == GameState.Initializing && _networkManager.IsListening;
+			}
 
             if (!CanInitializeWorld())
             {
@@ -156,9 +156,12 @@ namespace PlanetIO.Application
 				return false;
 			}
 
-			_foodSpawner.MarkWorldReady();
-			_worldInitialized = true;
+			if (!CanInitializeWorld())
+			{
+				return false;
+			}
 
+			_foodSpawner.MarkWorldReady();
 			_worldReadyState.MarkReady();
 
 			return true;
@@ -206,7 +209,7 @@ namespace PlanetIO.Application
 		}
 
         private bool CanInitializeWorld() =>
-            !_disposed &&
+			State == GameState.Initializing &&
             _networkManager.IsListening &&
             _networkManager.IsServer;
 

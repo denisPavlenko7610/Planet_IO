@@ -15,6 +15,7 @@ namespace PlanetIO.UI.Hud
         private static readonly Color BotColor = new(0.8f, 0.72f, 1f, 0.9f);
 
         private readonly NetworkManager _networkManager;
+		private readonly PlanetDirectory _arena;
         private readonly ILocalPlayerProvider _localPlayerProvider;
         private readonly List<MinimapBlip> _blips = new();
         private readonly MinimapView _view;
@@ -24,9 +25,11 @@ namespace PlanetIO.UI.Hud
         public MinimapPresenter(
             MinimapView view,
             NetworkManager networkManager,
+			PlanetDirectory arena,
             ILocalPlayerProvider localPlayerProvider,
             IWorldEvents events)
         {
+			_arena = arena;
             _events = events ?? throw new ArgumentNullException(nameof(events));
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
@@ -51,7 +54,7 @@ namespace PlanetIO.UI.Hud
             Player localPlayer = _localPlayerProvider.LocalPlayer;
 			Rect bounds = WorldBounds.Area;
 			MinimapBlip? localBlip = null;
-			IReadOnlyList<PlanetBody> planets = PlanetDirectory.All;
+			IReadOnlyList<PlanetBody> planets = _arena.All;
             for (int index = 0; index < planets.Count; index++)
             {
 				PlanetBody planet = planets[index];

@@ -24,6 +24,7 @@ namespace PlanetIO.Application
         private const float LootMassFraction = CombatRules.LootMassFraction;
 
         private readonly NetworkManager _networkManager;
+		private readonly PlanetDirectory _arena;
         private readonly ILootSpawnService _loot;
         private readonly IGameStateService _gameState;
         private readonly IAnalyticsService _analytics;
@@ -42,10 +43,12 @@ namespace PlanetIO.Application
 
         public WorldDirector(
             NetworkManager networkManager,
+			PlanetDirectory arena,
             ILootSpawnService loot,
             IGameStateService gameState,
             IAnalyticsService analytics)
         {
+			_arena = arena;
             _networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
             _loot = loot ?? throw new ArgumentNullException(nameof(loot));
             _gameState = gameState ?? throw new ArgumentNullException(nameof(gameState));
@@ -229,7 +232,7 @@ namespace PlanetIO.Application
         private void DamageInsideBlackHole(double now)
         {
             Vector2 center = _event.PositionAt(now);
-            var planets = PlanetDirectory.All;
+			IReadOnlyList<PlanetBody> planets = _arena.All;
             for (int index = 0; index < planets.Count; index++)
             {
 				PlanetBody planet = planets[index];
@@ -254,7 +257,7 @@ namespace PlanetIO.Application
 
         private void UpdateWormholes(double now)
         {
-            var planets = PlanetDirectory.All;
+			IReadOnlyList<PlanetBody> planets = _arena.All;
             for (int index = 0; index < planets.Count; index++)
             {
 				PlanetBody planet = planets[index];

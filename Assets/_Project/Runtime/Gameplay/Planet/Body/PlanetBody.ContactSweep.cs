@@ -20,7 +20,7 @@ namespace PlanetIO
 
 			Vector2 center = transform.position;
 			float radius = BodyRadius;
-			IReadOnlyList<PlanetBody> planets = PlanetDirectory.All;
+			IReadOnlyList<PlanetBody> planets = Arena.All;
 
 			for (int index = 0; index < planets.Count; index++)
 			{

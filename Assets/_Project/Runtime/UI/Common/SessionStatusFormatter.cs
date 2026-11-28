@@ -25,6 +25,7 @@ namespace PlanetIO.UI
                     SessionFailure.HostLeft => localization.Get(LocalizationKeys.StatusHostLeft),
                     SessionFailure.RoomFull => localization.Get(LocalizationKeys.StatusRoomFull),
                     SessionFailure.VersionMismatch => localization.Get(LocalizationKeys.StatusVersionMismatch),
+					SessionFailure.MatchLoadFailed => localization.Get(LocalizationKeys.StatusMatchLoadFailed),
                     _ => localization.Get(LocalizationKeys.StatusFailed)
                 },
                 _ => localization.Get(LocalizationKeys.StatusReady)

@@ -29,10 +29,8 @@ namespace PlanetIO
 		private FoodWorld _world;
 		private FoodViewRenderer _view;
 		private NetworkManager _network;
-		public FoodWorld World => _world?.Authoritative == true ? _world : _replication?.Replica.World ?? _world;
-		public FoodWorld ViewWorld => _world?.Authoritative == true ? _world : _replication?.Replica.World;
+		public FoodWorld World => _world?.Authoritative == true ? _world : _replication?.Replica.World;
 		public bool IsReplicaReady => _world?.Authoritative == true || _replication?.Replica.Ready == true;
-		public event Action<FoodEatEvent> Eaten;
 		public void MarkWorldReady() => _replication.MarkReady();
 
 		[Inject] public void ConstructCometTrail(IObjectResolver resolver) => _resolver = resolver;
@@ -46,7 +44,8 @@ namespace PlanetIO
 			if (_world.Authoritative)
 				_fieldMap = new FoodFieldMap(Rect.MinMaxRect(_horizontalSpawnRange.x, _verticalSpawnRange.x,
 					_horizontalSpawnRange.y, _verticalSpawnRange.y), configuration.Capacity, _fieldSettings, Random.Range(int.MinValue, int.MaxValue));
-			_replication = new FoodReplication(this, manager);
+			_replication = new FoodReplication(manager, _world.Authoritative ? _world : null);
+			_replication.Replica.Eaten += ShowEffect;
 			if (manager.IsClient && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
 				_view = new FoodViewRenderer(configuration, SceneContainers.Get(SceneContainers.Food));
 		}
@@ -75,7 +74,7 @@ namespace PlanetIO
 		public ILootDrop SpawnLoot(Vector2 position, float sourceCapacity)
 		{
 			int count = GetLootItemCount(sourceCapacity);
-			var drop = new LootDrop(this, count);
+			LootDrop drop = new(_world, count);
 			float nutrition = sourceCapacity * LootMassFraction / count;
 			float scale = Mathf.Clamp(0.7f + nutrition * 10f, 0.7f, 1.6f);
 			float spread = Mathf.Max(sourceCapacity * 1.5f, 0.6f), start = Random.Range(0f, 360f / count);
@@ -92,7 +91,7 @@ namespace PlanetIO
 		}
 
 		public static int GetLootItemCount(float capacity) => Mathf.Clamp(Mathf.RoundToInt(capacity * 20f), 4, 30);
-		public void Query(Vector2 position, float radius, List<FoodRecord> result) => _world.Query(position, radius, result);
+		public void Query(Vector2 position, float radius, List<FoodRecord> result) => World.Query(position, radius, result);
 		public bool TryGetFieldTarget(Vector2 from, float distance, out Vector2 target)
 		{
 			if (_fieldMap != null) return _fieldMap.TryGetFieldTarget(from, distance, out target);
@@ -135,8 +134,8 @@ namespace PlanetIO
 		public void PlayEatenEffect(FoodRecord food)
 		{
 			_world.RequireAuthority();
-			var effect = new FoodEatEvent(food.Position, food.Capacity, food.Flavor, food.ValueMultiplier > 1f);
-			Eaten?.Invoke(effect);
+			FoodEatEvent effect = new(food.Position, food.Capacity, food.Flavor, food.ValueMultiplier > 1f);
+			_replication.QueueEffect(effect);
 			if (_network.IsClient) ShowEffect(effect);
 		}
 
@@ -169,18 +168,42 @@ namespace PlanetIO
 			_replication.Tick(Time.unscaledDeltaTime);
 		}
 
-		private void LateUpdate() => _view?.Render(ViewWorld, Time.deltaTime);
-		private void OnDestroy() { _replication?.Dispose(); _view?.Dispose(); _expiry.Clear(); }
+		private void LateUpdate() => _view?.Render(World, Time.deltaTime);
+		private void OnDestroy()
+		{
+			if (_replication != null)
+			{
+				_replication.Replica.Eaten -= ShowEffect;
+				_replication.Dispose();
+			}
+
+			_view?.Dispose();
+			_expiry.Clear();
+		}
 
 		private sealed class LootDrop : ILootDrop
 		{
-			private readonly FoodSpawner _spawner;
+			private readonly FoodWorld _world;
 			private readonly List<ulong> _ids;
-			public LootDrop(FoodSpawner spawner, int count) { _spawner = spawner; _ids = new List<ulong>(count); }
+
+			public LootDrop(FoodWorld world, int count)
+			{
+				_world = world;
+				_ids = new List<ulong>(count);
+			}
+
 			public void Add(FoodRecord food) => _ids.Add(food.Id);
 			public void Discard()
 			{
-				foreach (ulong id in _ids) { FoodRecord food = _spawner.World.Find(id); if (food?.IsDropped == true) _spawner.World.Remove(food); }
+				foreach (ulong id in _ids)
+				{
+					FoodRecord food = _world.Find(id);
+					if (food?.IsDropped == true)
+					{
+						_world.Remove(food);
+					}
+				}
+
 				_ids.Clear();
 			}
 		}

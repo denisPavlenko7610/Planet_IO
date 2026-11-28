@@ -616,6 +616,10 @@ MonoBehaviour:
     m_Localized: Weiter
     m_Metadata:
       m_Items: []
+  - m_Id: 22169536681377792
+    m_Localized: Das Spiel konnte nicht geladen werden. Versuche es erneut.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

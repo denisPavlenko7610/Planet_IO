@@ -234,7 +234,9 @@ Magnet positions remain authoritative and replicate only while changing; clients
 
 A joining client requests the food baseline after its Game scene registers the food message handler.
 The host sends the full table on that request and starts sending deltas to that client. Clients retry
-after a snapshot stalls or fails validation.
+after a snapshot stalls or fails validation. During match startup, a connected guest has 15 seconds to
+receive its first valid food snapshot after initializing the Game scene. If the deadline expires, the guest
+returns to the menu with a session error. Snapshot repair during an active match keeps its existing retry behavior.
 The receiver assembles the table in a staging world using the snapshot token, epoch, baseline revision,
 and sequential record offsets. It publishes that world once the end packet's checksum and record counts
 match. Live record updates and eat effects share one revision sequence on the reliable ordered channel.
@@ -764,7 +766,7 @@ storage. Google Play Games sign-in, cloud save, leaderboards and achievements ar
 | Missions       | `MissionRules`                                    | 3 a day from 7 templates, chosen deterministically by day number; one reroll a day, only for an untouched mission                                        |
 | Run accounting | `ProgressionState.ApplyRun`                       | each run has a unique `RunId` (UTC ticks), so "continue" and a repeated death pay only the difference                                                    |
 | Storage        | `ProgressionService`                              | `player-progress` slot in `SaveStore`; the "day" is counted by UTC on the device clock                                                                   |
-| Run statistics | `RunStatsTracker`                                 | lifetime, peak mass and tier, kills, perks, killer                                                                                                       |
+| Run statistics | `RunResultService`                                 | lifetime, peak mass and tier, kills, perks, killer                                                                                                       |
 | Results        | `DefeatPresenter` + `IRunResultView`              | time, kills, tier, killer, an animated rank bar, reward, a "Double stardust" ad button                                                                   |
 | Menu           | `ProgressMenuPresenter` + `MainMenuView.Progress` | the missions screen and a "!" badge on the button when a reward is ready; the app version is shown at the bottom of the main menu and progression rank stays on run results |
 | FTUE           | `GameplayTutorialPresenter`                                   | encounter-driven lessons in Play with Bots; each acknowledgment is saved, and the arena pauses while a lesson is open                                    |
@@ -793,6 +795,10 @@ the rewarded ad to grant its reward.
 | Sign-in and cloud save | `PlayGamesService`, `CloudSaveRules`, `CloudSync` | Silent sign-in at start; a "Sign in" button in the menu if it failed or was cancelled. After sign-in the snapshot `planetio-progress` is merged with the local data: the side with more XP wins the progression, skins are unioned, best score and total kills take the maximum. Check for an upload after each run (at most once per 60 s) and flush pending profile, progression and service changes on pause. Each write merges with the latest snapshot before committing, and concurrent Play Games versions use the same merge rules. Dust earned on the losing side is lost: there is no spend ledger to merge, and a 5–10% loss on the rare two-device case is cheaper than a duplicated currency |
 | Leaderboards           | `PlayGamesService`, `ScoreValidationRules`        | Three boards: peak mass in a run, kills in a run, total kills. A run is reported only if it passes the plausibility check (duration at least 10 s, mass within the physical maximum, kills no faster than one per 2 s plus 3) and the run never used Easy, because Easy lowers incoming damage                                                                                                                                                                                                                                                                 |
 | Achievements           | `AchievementRules`                                | 10 achievements: tier II, III, IV; 5 and 15 kills in a run; survive 5 minutes; rank 5, 15, 30; a 7-day streak. Unlocked ones are cached locally and in the cloud save, so they are reported once                                                                                                                                                                                                                                                                                                                                                              |
+
+Cloud sync republishes qualified peak mass and total kills on first sync, after a cloud merge
+changes local data, and when the local ranked records are ahead of the cloud snapshot. Personal
+records remain separate from these ranked records.
 
 Anti-cheat decision. Global lists accept client-reported numbers: Play Games validates nothing. The movement is
 owner-authoritative and the host is a player's device, so there is no trusted process that could
@@ -902,6 +908,21 @@ rewards and death; the persisted haptics toggle controls all these calls.
   tutorial overlay bindings. Use PlanetBody for the shared networked base of players and bots.
 - Apply rewards and report completed runs in the application layer. The defeat UI presents the resulting reward.
 - Preserve script asset GUIDs, serialized fields, network behavior ordering, and gameplay tuning.
+- Drive match scene transitions from the network session service. The host advances from Loading
+  when NGO completes its scene event. Game readiness then requires the shared world marker and the
+  local food view: the host publishes both after world generation, and guests wait for the initial
+  food snapshot. Use the same menu recovery path for session exit, load failure, and host loss.
+- Complete defeated runs in the application layer, including score, rewards, and ad eligibility.
+  The defeat presenter renders the result and forwards player actions. The same match-scoped service
+  tracks run statistics. Continue resumes the same run, and Play Again starts a new one.
+- Bind score, direction arrow, and perks to the local player through a single HUD presenter.
+- Keep one arena directory in the game scope and resolve the local player from its network manager.
+  Arena readers filter the directory for the actors they need.
+- Give food replication the authoritative table directly. Rendering and read-only queries use the
+  host table or the guest replica for the local peer.
+- Choose bot intent in Core, including the priority of starting, maintaining, and ending a moon raid.
+- Use one pending-write lifecycle for profile, progression, and platform state. Retain the
+  existing save slots and data formats.
 - Spawn the server world before announcing readiness. Keep each perk card's UI bindings together, and make the
   bot's threat priority explicit at the point of selection.
 
@@ -1149,6 +1170,10 @@ not human-play averages and do not validate section 4's human pace targets. Raw 
 `Logs/GrowthPace.txt`. Phone touch comfort, safe-area behavior and hands-on steering remain device checks.
 
 ### Hosted room acceptance
+
+If NGO rejects the host's transition from Loading to Game, shut down the session and return to the
+menu with a session error. A player who returns to the menu after either loading failure can start
+another match.
 
 Check room creation, code join, Quick Play and late join with independent peers over Relay. Verify ordinary guest
 exit leaves the match running. Verify graceful and abrupt host loss return guests to the menu without completing
