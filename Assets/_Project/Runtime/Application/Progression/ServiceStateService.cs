@@ -12,14 +12,14 @@ namespace PlanetIO.Application
         private const string Slot = "service-state";
 
         private readonly SaveStore _saves;
+		private readonly PendingSave<ServiceState> _pendingSave;
         private ServiceState _state = new();
         private bool _initialized;
-        private bool _saving;
-        private bool _dirty;
 
         public ServiceStateService(SaveStore saves)
         {
             _saves = saves ?? throw new ArgumentNullException(nameof(saves));
+			_pendingSave = new PendingSave<ServiceState>(_saves, Slot, () => _state);
         }
 
         public event Action Changed;
@@ -64,51 +64,17 @@ namespace PlanetIO.Application
                 return;
             }
 
-            _dirty = true;
-            Changed?.Invoke();
-            if (!_saving)
-            {
-                _ = SaveLoopAsync();
-            }
-        }
+			_pendingSave.MarkDirty();
+			Changed?.Invoke();
+		}
 
-        public async Awaitable FlushAsync()
-        {
-            if (!_initialized || !_dirty)
-            {
-                return;
-            }
-
-            _dirty = false;
-            await _saves.SaveAsync(Slot, _state);
-        }
+		public Awaitable FlushAsync() => _pendingSave.FlushAsync();
 
         private static void Validate(ServiceState state)
         {
             if (state == null || !state.IsValid())
             {
                 throw new InvalidSaveDataException("Unsupported or invalid Planet_IO service state.");
-            }
-        }
-
-        private async Awaitable SaveLoopAsync()
-        {
-            _saving = true;
-            try
-            {
-                while (_dirty)
-                {
-                    _dirty = false;
-                    await _saves.SaveAsync(Slot, _state);
-                }
-            }
-            catch (Exception exception)
-            {
-                UnityLogger.LogException(exception);
-            }
-            finally
-            {
-                _saving = false;
             }
         }
     }

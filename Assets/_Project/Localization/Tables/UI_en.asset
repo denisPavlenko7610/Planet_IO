@@ -616,6 +616,10 @@ MonoBehaviour:
     m_Localized: Continue
     m_Metadata:
       m_Items: []
+  - m_Id: 22169536681377792
+    m_Localized: The match could not load. Try again.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

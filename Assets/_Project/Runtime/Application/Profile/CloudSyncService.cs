@@ -133,9 +133,21 @@ namespace PlanetIO.Application
 				}
 
 				CloudSaveData merged = Capture();
-				if (!_synced || result.ChangesLocal)
+				bool refreshPlatformData = !_synced || result.ChangesLocal;
+				if (refreshPlatformData)
 				{
-					PushPlatformData();
+					PushAchievements();
+				}
+
+				if (refreshPlatformData || cloud == null ||
+					merged.RankedTotalKills != cloud.RankedTotalKills ||
+					merged.RankedBestScore != cloud.RankedBestScore)
+				{
+					_playGames.ReportScore(LeaderboardKind.TotalKills, merged.RankedTotalKills);
+					if (merged.RankedBestScore <= ScoreValidationRules.MaxScore)
+					{
+						_playGames.ReportScore(LeaderboardKind.PeakMass, merged.RankedBestScore);
+					}
 				}
 
 				_synced = true;
@@ -202,22 +214,16 @@ namespace PlanetIO.Application
             _stateService.MarkDirty();
         }
 
-        private void PushPlatformData()
-        {
-            ServiceState state = _stateService.State;
-            foreach (AchievementKind kind in Enum.GetValues(typeof(AchievementKind)))
-            {
-                if (state.HasAchievement(kind))
-                {
-                    _playGames.Unlock(kind);
-                }
-            }
-
-			_playGames.ReportScore(LeaderboardKind.TotalKills, state.RankedTotalKills);
-			if (state.RankedBestScore <= ScoreValidationRules.MaxScore)
-            {
-				_playGames.ReportScore(LeaderboardKind.PeakMass, state.RankedBestScore);
-            }
-        }
+		private void PushAchievements()
+		{
+			ServiceState state = _stateService.State;
+			foreach (AchievementKind kind in Enum.GetValues(typeof(AchievementKind)))
+			{
+				if (state.HasAchievement(kind))
+				{
+					_playGames.Unlock(kind);
+				}
+			}
+		}
     }
 }

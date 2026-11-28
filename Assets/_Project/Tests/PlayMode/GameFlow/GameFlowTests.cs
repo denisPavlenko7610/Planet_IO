@@ -301,6 +301,18 @@ namespace PlanetIO.Tests
 		[Timeout(45000)]
 		public IEnumerator HostShutdown_ReturnsGuestToMenu()
 		{
+			yield return CheckGuestReturnsToMenu(withholdFoodSnapshot: false);
+		}
+
+		[UnityTest]
+		[Timeout(45000)]
+		public IEnumerator MissingInitialFoodSnapshot_ReturnsConnectedGuestToMenu()
+		{
+			yield return CheckGuestReturnsToMenu(withholdFoodSnapshot: true);
+		}
+
+		private static IEnumerator CheckGuestReturnsToMenu(bool withholdFoodSnapshot)
+		{
 			yield return OpenMenu();
 
 			ushort port;
@@ -344,11 +356,34 @@ namespace PlanetIO.Tests
 				typeof(NetworkSessionService).GetProperty(nameof(NetworkSessionService.State))
 					.SetValue(session, NetworkSessionState.InGame);
 
-				host.Shutdown();
-				yield return WaitUntil(
-					() => session.State == NetworkSessionState.Failed && session.Mode == NetworkSessionMode.None, 15f);
+				SessionFailure expectedFailure = SessionFailure.HostLeft;
+				if (withholdFoodSnapshot)
+				{
+					int foodRequests = 0;
+					host.CustomMessagingManager.RegisterNamedMessageHandler(
+						FoodReplication.MessageName, (_, _) => foodRequests++);
+					SceneManager.LoadScene(SceneNames.Game);
+					yield return WaitForScene(SceneNames.Game, 5f);
+					yield return WaitUntil(() => foodRequests > 0, 5f);
 
-				Assert.That(session.LastFailure, Is.EqualTo(SessionFailure.HostLeft));
+					Assert.That(guest.IsConnectedClient, Is.True);
+					Assert.That(Object.FindAnyObjectByType<FoodSpawner>().IsReplicaReady, Is.False);
+					expectedFailure = SessionFailure.MatchLoadFailed;
+				}
+				else
+				{
+					host.Shutdown();
+				}
+
+				yield return WaitUntil(
+					() => session.State == NetworkSessionState.Failed && session.Mode == NetworkSessionMode.None, 20f);
+				Assert.That(session.LastFailure, Is.EqualTo(expectedFailure));
+				if (withholdFoodSnapshot)
+				{
+					Assert.That(session.Status, Does.Contain("initial food snapshot"));
+					Assert.That(host.IsListening, Is.True, "The host should continue running after the guest gives up.");
+				}
+
 				Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(SceneNames.Menu));
 				Assert.That(guest.IsListening, Is.False);
 			}
@@ -360,6 +395,32 @@ namespace PlanetIO.Tests
 				guestTransport.ConnectionData = originalAddress;
 				Object.Destroy(hostObject);
 			}
+		}
+
+		[UnityTest]
+		[Timeout(45000)]
+		public IEnumerator RejectedGameSceneLoad_ReturnsToMenuAndAllowsAnotherMatch()
+		{
+			yield return OpenMenu();
+
+			INetworkSessionService session = Resolve<INetworkSessionService>();
+			NetworkManager manager = Resolve<NetworkManager>();
+			Awaitable<bool> starting = session.StartSinglePlayerAsync();
+			manager.SceneManager.VerifySceneBeforeLoading = (_, sceneName, _) => sceneName != SceneNames.Game;
+
+			bool started = false;
+			yield return Await(starting, result => started = result);
+			Assert.That(started, Is.True, "The Loading scene transition should be accepted.");
+			yield return WaitUntil(
+				() => session.State == NetworkSessionState.Failed && session.Mode == NetworkSessionMode.None, 15f);
+
+			Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(SceneNames.Menu));
+			Assert.That(session.LastFailure, Is.EqualTo(SessionFailure.MatchLoadFailed));
+			Assert.That(session.Status, Does.Contain(SceneEventProgressStatus.SceneFailedVerification.ToString()));
+			Assert.That(manager.IsListening, Is.False);
+
+			yield return StartSoloGame();
+			yield return WaitForGameplay(5f);
 		}
 
 		[UnityTest]

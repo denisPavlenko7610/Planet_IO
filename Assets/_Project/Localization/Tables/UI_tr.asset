@@ -616,6 +616,10 @@ MonoBehaviour:
     m_Localized: Devam et
     m_Metadata:
       m_Items: []
+  - m_Id: 22169536681377792
+    m_Localized: "Ma\xE7 y\xFCklenemedi. Tekrar dene."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

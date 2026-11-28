@@ -54,6 +54,11 @@ namespace PlanetIO
             _difficultySession = session;
         }
 
+		internal PlanetDirectory Arena { get; private set; }
+
+		[Inject]
+		public void ConstructArena(PlanetDirectory arena) => Arena = arena;
+
         public float MinCapacity => _minCapacity;
         public float InitialCapacity => _initialCapacity;
 
@@ -102,7 +107,11 @@ namespace PlanetIO
             _networkCapacity.OnValueChanged += OnNetworkCapacityChanged;
             _networkDisplayName.OnValueChanged += OnDisplayNameValueChanged;
             SubscribeMoons();
-            PlanetDirectory.Register(this);
+			if (this is not Player)
+			{
+				Arena.Register(this);
+			}
+
             ApplyCapacity(_networkCapacity.Value, true);
 			transform.localScale = new Vector3(_targetScale, _targetScale, ScaleDepth);
             AttachMoonViews();
@@ -114,7 +123,11 @@ namespace PlanetIO
             _networkCapacity.OnValueChanged -= OnNetworkCapacityChanged;
             _networkDisplayName.OnValueChanged -= OnDisplayNameValueChanged;
             UnsubscribeMoons();
-            PlanetDirectory.Unregister(this);
+			if (this is not Player)
+			{
+				Arena.Unregister(this);
+			}
+
             _localCapacity = ClampCapacity(lastCapacity);
             base.OnNetworkDespawn();
         }

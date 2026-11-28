@@ -77,7 +77,6 @@ namespace PlanetIO
         private IPlayerProfileService _playerProfileService;
         private ILootSpawnService _lootSpawnService;
         private ILootDrop _lootDrop;
-        private IPlayerRegistry _playerRegistry;
         private bool _borderEventSubscribed;
         private bool _serverBoosting;
         private bool _continueUsedThisLife;
@@ -119,8 +118,7 @@ namespace PlanetIO
 			IPlayerProfileService playerProfileService,
 			ILootSpawnService lootSpawnService,
 			BordersTrigger bordersTrigger,
-			PlanetSkinCatalog skinCatalog,
-			IPlayerRegistry playerRegistry
+			PlanetSkinCatalog skinCatalog
 		)
         {
             _skinCatalog = skinCatalog;
@@ -132,7 +130,6 @@ namespace PlanetIO
             _playerProfileService = playerProfileService;
             _lootSpawnService = lootSpawnService;
             SetBordersTrigger(bordersTrigger);
-            _playerRegistry = playerRegistry;
         }
 
         protected override void Awake()
@@ -144,13 +141,13 @@ namespace PlanetIO
 
         private void OnEnable()
         {
-            _playerRegistry.Register(this);
+			Arena.Register(this);
             SubscribeToBorderEvent();
         }
 
         private void OnDisable()
         {
-            _playerRegistry.Unregister(this);
+			Arena.Unregister(this);
             UnsubscribeFromBorderEvent();
         }
 
@@ -175,11 +172,6 @@ namespace PlanetIO
                 _networkSpawnProtected.Value = true;
                 _continueUsedThisLife = false;
                 _boostTimer = 0f;
-            }
-
-            if (IsOwner)
-            {
-                _playerRegistry.SetLocal(this);
             }
 
             _visualEffects = GetComponent<PlayerVisualEffects>();

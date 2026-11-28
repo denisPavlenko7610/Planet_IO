@@ -3,6 +3,7 @@
     "rootNamespace": "PlanetIO",
     "references": [
         "PlanetIO.Core",
+        "PlanetIO.Application",
         "PlanetIO.Gameplay",
         "Unity.InputSystem",
         "Unity.Netcode.Runtime",

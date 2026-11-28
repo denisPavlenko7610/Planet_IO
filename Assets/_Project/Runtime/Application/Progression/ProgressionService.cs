@@ -13,6 +13,7 @@ namespace PlanetIO.Application
         private const string Slot = "player-progress";
 
         private readonly SaveStore _saves;
+		private readonly PendingSave<ProgressionState> _pendingSave;
         private readonly IAnalyticsService _analytics;
         private readonly List<MissionView> _missions = new();
         private ProgressionState _state = new();
@@ -21,6 +22,7 @@ namespace PlanetIO.Application
         public ProgressionService(SaveStore saves, IAnalyticsService analytics)
         {
             _saves = saves ?? throw new ArgumentNullException(nameof(saves));
+			_pendingSave = new PendingSave<ProgressionState>(_saves, Slot, () => _state);
             _analytics = analytics ?? throw new ArgumentNullException(nameof(analytics));
             DayProvider = CurrentUtcDay;
         }
@@ -68,15 +70,7 @@ namespace PlanetIO.Application
             RefreshDay();
         }
 
-        public async Awaitable FlushAsync()
-        {
-            if (!_initialized)
-            {
-                return;
-            }
-
-            await _saves.SaveAsync(Slot, _state);
-        }
+		public Awaitable FlushAsync() => _pendingSave.FlushAsync();
 
         public ProgressionState ExportState() => JsonUtility.FromJson<ProgressionState>(JsonUtility.ToJson(_state));
 
@@ -206,7 +200,7 @@ namespace PlanetIO.Application
         private void Commit()
         {
             RebuildViews();
-            _ = SaveAsync();
+			_pendingSave.MarkDirty();
             Changed?.Invoke();
         }
 
@@ -222,18 +216,6 @@ namespace PlanetIO.Application
                     MissionRules.Reward(mission.Definition),
                     mission.IsComplete,
                     mission.Claimed));
-            }
-        }
-
-        private async Awaitable SaveAsync()
-        {
-            try
-            {
-                await _saves.SaveAsync(Slot, _state);
-            }
-            catch (Exception exception)
-            {
-                UnityLogger.LogException(exception);
             }
         }
     }

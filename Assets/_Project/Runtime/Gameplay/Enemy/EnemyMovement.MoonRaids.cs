@@ -44,28 +44,20 @@ namespace PlanetIO
 			EvadeFrom(threat);
 		}
 
-		private bool TryMoonRaid(PlanetBody target, bool hazard)
+		private bool CanMoonRaid(PlanetBody target)
 		{
-			bool permitted = target != null &&
-				MoonRaidRules.CanRaid(
-					_enemy.Capacity,
-					target.Capacity,
-					_enemy.MoonMask != 0,
-					Difficulty,
-					Personality == BotPersonality.Cautious,
-					hazard,
-					0f
-				);
-			if (_raidTarget != null && (!permitted || target != _raidTarget))
-			{
-				EndMoonRaid();
-				return true;
-			}
-			if (!permitted || (_raidTarget == null && _raidCooldown > 0f))
-			{
-				return false;
-			}
+			return target != null && MoonRaidRules.CanRaid(
+				_enemy.Capacity,
+				target.Capacity,
+				_enemy.MoonMask != 0,
+				Difficulty,
+				Personality == BotPersonality.Cautious,
+				false,
+				_raidTarget == null ? _raidCooldown : 0f);
+		}
 
+		private void FollowMoonRaid(PlanetBody target)
+		{
 			if (_raidTarget == null)
 			{
 				_raidTarget = target;
@@ -106,10 +98,9 @@ namespace PlanetIO
 				_enemy.BodyRadius + target.BodyRadius + _enemy.BodyRadius * 0.1f)
 			{
 				EndMoonRaid();
-				return true;
+				return;
 			}
 			SetTarget(targetCenter - heading * standOff, MovementState.Hunting);
-			return true;
 		}
 	}
 }
