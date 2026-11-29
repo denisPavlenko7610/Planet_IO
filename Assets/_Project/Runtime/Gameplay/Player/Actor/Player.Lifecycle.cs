@@ -14,16 +14,16 @@ namespace PlanetIO
                     return;
                 }
 
-				DefeatWithMass(previousCapacity, LastAttackerName, LastAttackerClientId);
+				DefeatWithMass(previousCapacity, LastAttackerName, LastAttackerClientId, LastAttackerTier);
             }
         }
 
-        public void Defeat(string killerName = null, ulong killerClientId = Constants.UnassignedClientId)
-        {
-			DefeatWithMass(Capacity, killerName, killerClientId);
+		public void Defeat(string killerName = null, ulong killerClientId = Constants.UnassignedClientId, int killerTier = 0)
+		{
+			DefeatWithMass(Capacity, killerName, killerClientId, killerTier);
 		}
 
-		private void DefeatWithMass(float restoreCapacity, string killerName, ulong killerClientId)
+		private void DefeatWithMass(float restoreCapacity, string killerName, ulong killerClientId, int killerTier)
 		{
             if (!IsServer || IsDefeated)
             {
@@ -32,7 +32,7 @@ namespace PlanetIO
 
             if (!string.IsNullOrEmpty(killerName))
             {
-                AnnounceDefeatRpc(killerName, killerClientId);
+				AnnounceDefeatRpc(killerName, killerClientId, killerTier);
             }
 
             ResetBoost();

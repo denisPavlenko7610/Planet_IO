@@ -2,6 +2,7 @@
     <ui:Style src="project://database/Assets/_Project/UI/Shared/Common.uss" />
     <ui:Style src="project://database/Assets/_Project/UI/Menu/Menu.uss" />
     <ui:Style src="project://database/Assets/_Project/UI/Settings/Settings.uss" />
+    <ui:Template name="Loading" src="project://database/Assets/_Project/UI/Loading/Loading.uxml" />
     <ui:Template name="Settings" src="project://database/Assets/_Project/UI/Settings/Settings.uxml" />
     <ui:VisualElement name="menu-root" class="screen menu-bg">
         <ui:VisualElement name="safe-area" class="safe">
@@ -117,5 +118,6 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:Instance template="Settings" name="settings" class="screen" picking-mode="Ignore" />
+        <ui:Instance template="Loading" name="session-loading" class="screen" style="display: none;" />
     </ui:VisualElement>
 </ui:UXML>

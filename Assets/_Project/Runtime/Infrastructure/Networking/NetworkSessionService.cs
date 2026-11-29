@@ -19,7 +19,6 @@ namespace PlanetIO.Infrastructure.Networking
         private const string LocalAddress = "127.0.0.1";
         private const ushort LocalPort = 7777;
 
-        private const float ProgressInitial = 0.02f;
         private const float ProgressSceneLoading = 0.04f;
         private const float ProgressSceneLoaded = 0.94f;
         private const float ProgressTrackMax = 0.9f;
@@ -32,7 +31,8 @@ namespace PlanetIO.Infrastructure.Networking
         private NetworkSceneManager _networkSceneManager;
 		private readonly IPlayerProfileService _playerProfileService;
 
-        private int _progressGeneration;
+		private AsyncOperation _sceneLoad;
+		private bool _connectingOnline;
         private bool _subscribed;
         private bool _shutdownRequested;
         private ISettingsService _settings;
@@ -116,7 +116,15 @@ namespace PlanetIO.Infrastructure.Networking
 
             try
             {
-                ISession session = await connect(handler);
+				_connectingOnline = true;
+				ISession session = await connect(handler);
+				_connectingOnline = false;
+
+				if (_shutdownRequested)
+				{
+					return false;
+				}
+
                 Mode = handler.IsHost ? NetworkSessionMode.Host : NetworkSessionMode.Client;
                 CurrentRoom = new RoomConnectionSettings(session.Code ?? string.Empty, session.MaxPlayers,
                     UgsSessionConnector.ReadDifficulty(session.Properties));
@@ -124,7 +132,7 @@ namespace PlanetIO.Infrastructure.Networking
 
                 if (!handler.IsHost)
                 {
-                    if (State != NetworkSessionState.InGame)
+                    if (State is not (NetworkSessionState.Loading or NetworkSessionState.InGame))
                     {
                         SetState(NetworkSessionState.Connecting, $"Joined room {CurrentRoom.RoomCode}");
                     }
@@ -138,20 +146,30 @@ namespace PlanetIO.Infrastructure.Networking
 
 				SetState(NetworkSessionState.StartingHost, $"Room created. Code: {CurrentRoom.RoomCode}");
 
-				return await LoadLoadingSceneAsync();
+				return await LoadGameAsync();
             }
-            catch (OperationCanceledException)
-            {
-                await AbortStartAsync("Session start was cancelled");
-                return false;
-            }
-            catch (Exception exception)
-            {
-                UnityLogger.LogException(exception);
-                await AbortStartAsync($"Session error: {exception.Message}");
-                return false;
-            }
-        }
+			catch (OperationCanceledException)
+			{
+				_connectingOnline = false;
+				if (!_shutdownRequested)
+				{
+					await AbortStartAsync("Session start was cancelled");
+				}
+
+				return false;
+			}
+			catch (Exception exception)
+			{
+				_connectingOnline = false;
+				if (!_shutdownRequested)
+				{
+					UnityLogger.LogException(exception);
+					await AbortStartAsync($"Session error: {exception.Message}");
+				}
+
+				return false;
+			}
+		}
 
         private void PrepareConnection(bool isHost)
         {
@@ -209,7 +227,7 @@ namespace PlanetIO.Infrastructure.Networking
 				return false;
 			}
 
-			return await LoadLoadingSceneAsync();
+			return await LoadGameAsync();
         }
 
 		private async Awaitable<bool> WaitForListeningAsync(string notListeningReason, string cancelledReason = null)
@@ -229,30 +247,22 @@ namespace PlanetIO.Infrastructure.Networking
 			return true;
 		}
 
-		private async Awaitable<bool> LoadLoadingSceneAsync()
+		private async Awaitable<bool> LoadGameAsync()
 		{
-			if (LoadNetworkScene(SceneNames.Loading))
+			if (!_networkManager.IsServer || _networkSceneManager == null)
+			{
+				await ReturnToMenuAfterLoadFailureAsync("NetworkSceneManager is not ready yet");
+				return false;
+			}
+
+			SceneEventProgressStatus result = _networkSceneManager.LoadScene(SceneNames.Game, LoadSceneMode.Single);
+			if (result == SceneEventProgressStatus.Started)
 			{
 				return true;
 			}
 
-			await AbortStartAsync(Status);
+			await ReturnToMenuAfterLoadFailureAsync($"Failed to load scene {SceneNames.Game}: {result}");
 			return false;
-		}
-
-		private async Awaitable LoadGameAfterLoadingAsync(NetworkSceneManager sceneManager)
-		{
-			// NGO finishes its current scene event after notifying listeners.
-			if (!await WaitOneFrameAsync() || _shutdownRequested || !IsServer ||
-				sceneManager != _networkSceneManager || IsSceneEventInProgress)
-			{
-				return;
-			}
-
-			if (!LoadNetworkScene(SceneNames.Game))
-			{
-				await ReturnToMenuAfterLoadFailureAsync(Status);
-			}
 		}
 
 		public Awaitable ShutdownAndReturnToMenuAsync() => ReturnToMenuAsync();
@@ -272,6 +282,11 @@ namespace PlanetIO.Infrastructure.Networking
             try
             {
 				await StopNetworkManagerAsync();
+				while (_connectingOnline)
+				{
+					await Awaitable.NextFrameAsync();
+				}
+
 				await _sessionConnector.LeaveAsync(Mode == NetworkSessionMode.Host);
                 ResetConnectionConfiguration();
                 Mode = NetworkSessionMode.None;
@@ -301,7 +316,7 @@ namespace PlanetIO.Infrastructure.Networking
         public void Dispose()
         {
             _shutdownRequested = true;
-            _progressGeneration++;
+			_sceneLoad = null;
             _networkManager.ConnectionApprovalCallback = null;
             Unsubscribe();
         }
@@ -316,7 +331,7 @@ namespace PlanetIO.Infrastructure.Networking
 
         private bool CanStartSession()
         {
-            if (_networkManager.IsListening || _networkManager.ShutdownInProgress)
+			if (_shutdownRequested || _connectingOnline || _networkManager.IsListening || _networkManager.ShutdownInProgress)
             {
                 SetState(NetworkSessionState.Failed, "Network session is already running or shutting down");
                 return false;
@@ -346,7 +361,8 @@ namespace PlanetIO.Infrastructure.Networking
 
         private async Awaitable StopNetworkManagerAsync()
         {
-            _progressGeneration++;
+			AsyncOperation sceneLoad = _sceneLoad;
+			_sceneLoad = null;
             IsSceneEventInProgress = false;
             UnsubscribeSceneManager();
 
@@ -355,7 +371,8 @@ namespace PlanetIO.Infrastructure.Networking
                 _networkManager.Shutdown();
             }
 
-            while (_networkManager.ShutdownInProgress)
+			// Unity scene loads cannot be cancelled. Let the load settle before restoring the menu.
+			while (_networkManager.ShutdownInProgress || (sceneLoad != null && !sceneLoad.isDone))
             {
                 if (!await WaitOneFrameAsync())
                 {
@@ -382,28 +399,6 @@ namespace PlanetIO.Infrastructure.Networking
             {
                 return false;
             }
-        }
-
-        private bool LoadNetworkScene(string sceneName)
-        {
-            if (!_networkManager.IsServer || _networkManager.SceneManager == null)
-            {
-                SetState(NetworkSessionState.Failed, "NetworkSceneManager is not ready yet");
-                return false;
-            }
-
-            SceneEventProgressStatus result = _networkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
-
-            if (result != SceneEventProgressStatus.Started)
-            {
-                SetState(NetworkSessionState.Failed, $"Failed to load scene {sceneName}: {result}");
-                return false;
-            }
-
-            IsSceneEventInProgress = true;
-            SetProgress(ProgressInitial);
-            SetState(NetworkSessionState.Loading, $"Loading scene {sceneName}");
-            return true;
         }
 
         private void Subscribe()
@@ -470,7 +465,7 @@ namespace PlanetIO.Infrastructure.Networking
 
         private void OnClientConnected(ulong clientId)
         {
-            if (clientId == _networkManager.LocalClientId && !_networkManager.IsServer && State != NetworkSessionState.InGame)
+            if (clientId == _networkManager.LocalClientId && !_networkManager.IsServer && State is not (NetworkSessionState.Loading or NetworkSessionState.InGame))
             {
                 SetState(NetworkSessionState.Connecting, $"Room {CurrentRoom.RoomCode} accepted connection");
             }
@@ -541,7 +536,6 @@ namespace PlanetIO.Infrastructure.Networking
 
         private void OnSessionStopped(bool _)
         {
-            _progressGeneration++;
             IsSceneEventInProgress = false;
 
 			if (Mode == NetworkSessionMode.Client && State is (NetworkSessionState.Loading or NetworkSessionState.InGame))
@@ -559,47 +553,42 @@ namespace PlanetIO.Infrastructure.Networking
 
             switch (sceneEvent.SceneEventType)
             {
-                case SceneEventType.SynchronizeComplete when sceneEvent.ClientId == _networkManager.LocalClientId && !_networkManager.IsServer:
-                    IsSceneEventInProgress = false;
-                    SetProgress(1f);
-                    if (SceneManager.GetActiveScene().name == SceneNames.Game)
-                    {
-                        SetState(NetworkSessionState.InGame, $"Room {CurrentRoom.RoomCode}: game synchronized");
-                    }
-                    break;
+				case SceneEventType.Synchronize when !_networkManager.IsServer &&
+					sceneEvent.ClientId == _networkManager.LocalClientId:
+					IsSceneEventInProgress = true;
+					SetState(NetworkSessionState.Loading, "Synchronizing game scene");
+					break;
 
-                case SceneEventType.Load:
-                    IsSceneEventInProgress = true;
-                    SetProgress(ProgressSceneLoading);
-                    SetState(
-                        NetworkSessionState.Loading,
-                        $"Loading {sceneEvent.SceneName}");
-                    _ = TrackAsyncOperationAsync(sceneEvent.AsyncOperation);
-                    break;
+				case SceneEventType.SynchronizeComplete when !_networkManager.IsServer &&
+					sceneEvent.ClientId == _networkManager.LocalClientId:
+					IsSceneEventInProgress = false;
+					SetProgress(1f);
+					if (SceneManager.GetActiveScene().name == SceneNames.Game)
+					{
+						SetState(NetworkSessionState.InGame, $"Room {CurrentRoom.RoomCode}: game synchronized");
+					}
 
-                case SceneEventType.LoadComplete:
-                    SetProgress(Mathf.Max(LoadingProgress, ProgressSceneLoaded));
-                    break;
+					break;
 
-                case SceneEventType.LoadEventCompleted:
-                    IsSceneEventInProgress = false;
-                    SetProgress(1f);
-                    if (sceneEvent.SceneName == SceneNames.Game)
-                    {
-                        SetState(NetworkSessionState.InGame, $"Room {CurrentRoom.RoomCode}: game loaded");
-                    }
-                    else
-                    {
-						SetState(NetworkSessionState.Loading, "Preparing game world");
-						if (sceneEvent.SceneName == SceneNames.Loading && IsServer)
-						{
-							_ = LoadGameAfterLoadingAsync(_networkSceneManager);
-						}
-                    }
+				case SceneEventType.Load when sceneEvent.SceneName == SceneNames.Game:
+					IsSceneEventInProgress = true;
+					_sceneLoad = sceneEvent.AsyncOperation;
+					SetProgress(ProgressSceneLoading);
+					SetState(NetworkSessionState.Loading, $"Loading {sceneEvent.SceneName}");
+					_ = TrackAsyncOperationAsync(_sceneLoad);
+					break;
 
-                    break;
-            }
-        }
+				case SceneEventType.LoadComplete when sceneEvent.SceneName == SceneNames.Game:
+					SetProgress(Mathf.Max(LoadingProgress, ProgressSceneLoaded));
+					break;
+
+				case SceneEventType.LoadEventCompleted when sceneEvent.SceneName == SceneNames.Game:
+					IsSceneEventInProgress = false;
+					SetProgress(1f);
+					SetState(NetworkSessionState.InGame, $"Room {CurrentRoom.RoomCode}: game loaded");
+					break;
+			}
+		}
 
         private async Awaitable TrackAsyncOperationAsync(AsyncOperation operation)
         {
@@ -608,11 +597,9 @@ namespace PlanetIO.Infrastructure.Networking
                 return;
             }
 
-            int generation = ++_progressGeneration;
-
             try
             {
-                while (!operation.isDone && generation == _progressGeneration)
+                while (!operation.isDone && operation == _sceneLoad)
                 {
                     float normalized = Mathf.Clamp01(operation.progress / ProgressTrackMax);
                     SetProgress(Mathf.Lerp(ProgressSceneLoading, ProgressTrackMax, normalized));

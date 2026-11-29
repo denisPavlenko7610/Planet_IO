@@ -908,21 +908,25 @@ rewards and death; the persisted haptics toggle controls all these calls.
   tutorial overlay bindings. Use PlanetBody for the shared networked base of players and bots.
 - Apply rewards and report completed runs in the application layer. The defeat UI presents the resulting reward.
 - Preserve script asset GUIDs, serialized fields, network behavior ordering, and gameplay tuning.
-- Drive match scene transitions from the network session service. The host advances from Loading
-  when NGO completes its scene event. Game readiness then requires the shared world marker and the
-  local food view: the host publishes both after world generation, and guests wait for the initial
-  food snapshot. Use the same menu recovery path for session exit, load failure, and host loss.
+- Drive match scene transitions from the network session service. The host loads Game directly through NGO
+  in solo and online matches. The menu shows localized session loading progress until Game takes over.
+  The arena overlay stays up until the shared world marker and local food view are ready, including the
+  initial food snapshot for guests. Android Back cancels the scene transition through the normal
+  return-to-menu path. The arena keeps its two-press exit behavior.
+  Load rejection, world initialization failure, and guest readiness timeout return the player to the menu.
+  Bump the online protocol version when removing the Loading scene to reject peers with the old scene flow.
 - Complete defeated runs in the application layer, including score, rewards, and ad eligibility.
   The defeat presenter renders the result and forwards player actions. The same match-scoped service
-  tracks run statistics. Continue resumes the same run, and Play Again starts a new one.
+  tracks run statistics. Continue resumes the same run, and Play Again starts a new one after
+  the server confirms the respawn. Record the attacker's tier when attributing the defeat.
 - Bind score, direction arrow, and perks to the local player through a single HUD presenter.
 - Keep one arena directory in the game scope and resolve the local player from its network manager.
   Arena readers filter the directory for the actors they need.
 - Give food replication the authoritative table directly. Rendering and read-only queries use the
   host table or the guest replica for the local peer.
 - Choose bot intent in Core, including the priority of starting, maintaining, and ending a moon raid.
-- Use one pending-write lifecycle for profile, progression, and platform state. Retain the
-  existing save slots and data formats.
+- Use one pending-write lifecycle for profile, progression, and platform state in
+  `Application/Persistence`. Retain the existing save slots and data formats.
 - Spawn the server world before announcing readiness. Keep each perk card's UI bindings together, and make the
   bot's threat priority explicit at the point of selection.
 
@@ -1171,7 +1175,7 @@ not human-play averages and do not validate section 4's human pace targets. Raw 
 
 ### Hosted room acceptance
 
-If NGO rejects the host's transition from Loading to Game, shut down the session and return to the
+If NGO rejects the host's direct load of Game, shut down the session and return to the
 menu with a session error. A player who returns to the menu after either loading failure can start
 another match.
 

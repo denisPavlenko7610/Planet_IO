@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using RD.Localization;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -58,15 +59,18 @@ namespace PlanetIO.UI.Hud
         void ShowEventBanner(string text);
     }
 
+	public readonly record struct PerkOfferCard(PerkId Id, string Name, string Description);
+
+	public readonly record struct ActivePerk(PerkId Id, string Name);
+
     public interface IPerkView
     {
         event Action<int> PerkChosen;
 
-        void ShowPerkOffer(string title, string[] names, string[] descriptions);
+		void ShowPerkOffer(string title, IReadOnlyList<PerkOfferCard> cards);
         void SetPerkTimer(float fraction);
         void HidePerkOffer();
-        void SetActivePerks(int[] ids, string[] names);
-        void SetPerkIcons(int[] ids);
+		void SetActivePerks(IReadOnlyList<ActivePerk> perks);
     }
 
     [DefaultExecutionOrder(100)]
@@ -445,38 +449,28 @@ namespace PlanetIO.UI.Hud
 
         private void OnDoubleDustClicked() => DoubleDustRequested?.Invoke();
 
-        public void ShowPerkOffer(string title, string[] names, string[] descriptions)
-        {
-            _perkTitle.text = title;
+		public void ShowPerkOffer(string title, IReadOnlyList<PerkOfferCard> cards)
+		{
+			_perkTitle.text = title;
 			for (int index = 0; index < _perkCards.Length; index++)
 			{
 				PerkCard card = _perkCards[index];
-				bool available = index < names.Length;
+				bool available = index < cards.Count;
 				card.Container.SetDisplayed(available);
+				card.Icon.ClearClassList();
+				card.Icon.AddToClassList("perk-icon");
 				if (available)
 				{
-					card.Name.text = names[index];
-					card.Description.text = descriptions[index];
+					PerkOfferCard data = cards[index];
+					card.Name.text = data.Name;
+					card.Description.text = data.Description;
+					card.Icon.AddToClassList($"perk-icon--{(int)data.Id}");
 				}
 			}
 
-            SetPerkTimer(1f);
-            _perkPanel.style.display = DisplayStyle.Flex;
-            _root.AddToClassList("perk-offer-visible");
-        }
-
-		public void SetPerkIcons(int[] ids)
-		{
-			for (int index = 0; index < _perkCards.Length; index++)
-			{
-				VisualElement icon = _perkCards[index].Icon;
-				icon.ClearClassList();
-				icon.AddToClassList("perk-icon");
-				if (index < ids.Length)
-				{
-					icon.AddToClassList("perk-icon--" + ids[index]);
-				}
-			}
+			SetPerkTimer(1f);
+			_perkPanel.style.display = DisplayStyle.Flex;
+			_root.AddToClassList("perk-offer-visible");
 		}
 
         public void SetPerkTimer(float fraction)
@@ -490,26 +484,25 @@ namespace PlanetIO.UI.Hud
             _perkPanel.style.display = DisplayStyle.None;
         }
 
-        public void SetActivePerks(int[] ids, string[] names)
-        {
-            _perkStrip.Clear();
-            for (int index = 0; index < ids.Length; index++)
-            {
-                string name = names[index];
-                VisualElement chip = new()
-                {
-                    pickingMode = PickingMode.Ignore
-                };
-                chip.AddToClassList("perk-chip");
-                chip.AddToClassList($"perk-chip--{ids[index]}");
-                chip.tooltip = name;
-                VisualElement icon = new() { pickingMode = PickingMode.Ignore };
-                icon.AddToClassList("perk-icon");
-                icon.AddToClassList($"perk-icon--{ids[index]}");
-                chip.Add(icon);
-                _perkStrip.Add(chip);
-            }
-        }
+		public void SetActivePerks(IReadOnlyList<ActivePerk> perks)
+		{
+			_perkStrip.Clear();
+			foreach (ActivePerk perk in perks)
+			{
+				VisualElement chip = new()
+				{
+					pickingMode = PickingMode.Ignore,
+					tooltip = perk.Name
+				};
+				chip.AddToClassList("perk-chip");
+				chip.AddToClassList($"perk-chip--{(int)perk.Id}");
+				VisualElement icon = new() { pickingMode = PickingMode.Ignore };
+				icon.AddToClassList("perk-icon");
+				icon.AddToClassList($"perk-icon--{(int)perk.Id}");
+				chip.Add(icon);
+				_perkStrip.Add(chip);
+			}
+		}
 
         private void OnPerkCardClicked(ClickEvent evt)
         {

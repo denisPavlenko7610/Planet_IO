@@ -85,7 +85,7 @@ namespace PlanetIO.UI.Hud
 			{
 				_score.ShowScore(0);
 				_score.ShowTier(TierRules.MinTier, 0f);
-				_view.SetActivePerks(Array.Empty<int>(), Array.Empty<string>());
+				_view.SetActivePerks(Array.Empty<ActivePerk>());
 
 				return;
 			}
@@ -130,8 +130,7 @@ namespace PlanetIO.UI.Hud
 
 		private void OnPerksChanged(ushort mask)
 		{
-			int[] ids = new int[PerkRules.OwnedCount(mask)];
-			string[] names = new string[ids.Length];
+			ActivePerk[] perks = new ActivePerk[PerkRules.OwnedCount(mask)];
 			int count = 0;
 			for (int index = 0; index < PerkRules.Count; index++)
 			{
@@ -141,34 +140,31 @@ namespace PlanetIO.UI.Hud
 					continue;
 				}
 
-				ids[count] = index;
-				names[count] = _localization.Get(LocalizationKeys.PerkName(id));
-				count++;
+				perks[count++] = new ActivePerk(id, _localization.Get(LocalizationKeys.PerkName(id)));
 			}
 
-			_view.SetActivePerks(ids, names);
+			_view.SetActivePerks(perks);
 		}
 
 		private void OnOfferShown(PerkId[] perks, float seconds)
 		{
-			int[] ids = new int[perks.Length];
-			string[] names = new string[perks.Length];
-			string[] descriptions = new string[perks.Length];
+			PerkOfferCard[] cards = new PerkOfferCard[perks.Length];
 			for (int index = 0; index < perks.Length; index++)
 			{
-				ids[index] = (int)perks[index];
-				names[index] = _localization.Get(LocalizationKeys.PerkName(perks[index]));
-				string description = _localization.Get(LocalizationKeys.PerkDescription(perks[index]));
-				descriptions[index] = index == 0
-					? description + "\n" + _localization.Get(LocalizationKeys.PerkAutoPick)
-					: description;
+				PerkId id = perks[index];
+				string description = _localization.Get(LocalizationKeys.PerkDescription(id));
+				if (index == 0)
+				{
+					description += "\n" + _localization.Get(LocalizationKeys.PerkAutoPick);
+				}
+
+				cards[index] = new PerkOfferCard(id, _localization.Get(LocalizationKeys.PerkName(id)), description);
 			}
 
 			_offerDuration = seconds;
 			_offerEndTime = Time.time + seconds;
 			_offerVisible = true;
-			_view.SetPerkIcons(ids);
-			_view.ShowPerkOffer(_localization.Get(LocalizationKeys.PerkTitle), names, descriptions);
+			_view.ShowPerkOffer(_localization.Get(LocalizationKeys.PerkTitle), cards);
 		}
 
 		private void OnPerkChosen(int index)

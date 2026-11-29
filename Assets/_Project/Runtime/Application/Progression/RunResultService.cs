@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using VContainer.Unity;
 
@@ -34,7 +33,6 @@ namespace PlanetIO.Application
 		private readonly IPlayerProfileService _profile;
 		private readonly IRunCompletionService _completion;
 		private readonly ILocalPlayerProvider _localPlayers;
-		private readonly PlanetDirectory _arena;
 		private readonly IProgressionService _progression;
 		private readonly IRewardedAdsService _ads;
 		private readonly IAnalyticsService _analytics;
@@ -53,6 +51,7 @@ namespace PlanetIO.Application
 		private ushort _lastPerkMask;
 		private bool _continueUsed;
 		private bool _continuePending;
+		private bool _playAgainPending;
 		private bool _dustPending;
 		private bool _dustClaimed;
 
@@ -60,7 +59,6 @@ namespace PlanetIO.Application
 			IPlayerProfileService profile,
 			IRunCompletionService completion,
 			ILocalPlayerProvider localPlayers,
-			PlanetDirectory arena,
 			IProgressionService progression,
 			IRewardedAdsService ads,
 			IAnalyticsService analytics)
@@ -68,7 +66,6 @@ namespace PlanetIO.Application
 			_profile = profile;
 			_completion = completion;
 			_localPlayers = localPlayers;
-			_arena = arena;
 			_progression = progression;
 			_ads = ads;
 			_analytics = analytics;
@@ -91,28 +88,7 @@ namespace PlanetIO.Application
 
 		public string KillerName { get; private set; }
 
-		public int KillerTier
-		{
-			get
-			{
-				if (string.IsNullOrEmpty(KillerName))
-				{
-					return 0;
-				}
-
-				IReadOnlyList<PlanetBody> planets = _arena.All;
-				for (int index = 0; index < planets.Count; index++)
-				{
-					PlanetBody planet = planets[index];
-					if (planet != null && planet.IsSpawned && planet.DisplayName == KillerName)
-					{
-						return planet.Tier;
-					}
-				}
-
-				return 0;
-			}
-		}
+		public int KillerTier { get; private set; }
 
 		public void Start()
 		{
@@ -130,11 +106,22 @@ namespace PlanetIO.Application
 
 		public void Tick()
 		{
-			if (_player != null && _player.IsSpawned && !_player.IsDefeated)
+			if (_player == null || !_player.IsSpawned || _player.IsDefeated)
 			{
-				_duration += Time.deltaTime;
-				_usedEasyDifficulty |= _player.DifficultyLevel == BotDifficulty.Easy;
+				return;
 			}
+
+			if (_playAgainPending)
+			{
+				// The guest's revive flag can be applied before the replicated mass and tier.
+				_personalRecordPeak = _player.Capacity;
+				_continueUsed = false;
+				BeginRun();
+				ClearResult();
+			}
+
+			_duration += Time.deltaTime;
+			_usedEasyDifficulty |= _player.DifficultyLevel == BotDifficulty.Easy;
 		}
 
 		public void BeginRun()
@@ -150,6 +137,7 @@ namespace PlanetIO.Application
 			_usedEasyDifficulty = _player != null && _player.DifficultyLevel == BotDifficulty.Easy;
 			_lastPerkMask = 0;
 			KillerName = null;
+			KillerTier = 0;
 			_analytics.Track(AnalyticsEvents.RunStart, ("run_index", _runIndex));
 		}
 
@@ -193,22 +181,19 @@ namespace PlanetIO.Application
 
 		public void PlayAgain()
 		{
-			if (_result == null || _player == null || _continuePending)
+			if (_result == null || _player == null || _continuePending || _playAgainPending)
 			{
 				return;
 			}
 
-			_personalRecordPeak = 0f;
-			_continueUsed = false;
-			DefeatHidden?.Invoke();
+			_playAgainPending = true;
 			_player.RespawnRpc();
-			BeginRun();
 		}
 
 		public void Continue()
 		{
 			Result result = _result;
-			if (result == null || _player == null || _continuePending || _continueUsed)
+			if (result == null || _player == null || _continuePending || _continueUsed || _playAgainPending)
 			{
 				return;
 			}
@@ -236,7 +221,7 @@ namespace PlanetIO.Application
 		public void DoubleDust()
 		{
 			Result result = _result;
-			if (result == null || _dustPending || _dustClaimed || result.Reward.DustGained <= 0)
+			if (result == null || _dustPending || _dustClaimed || _playAgainPending || result.Reward.DustGained <= 0)
 			{
 				return;
 			}
@@ -292,6 +277,7 @@ namespace PlanetIO.Application
 			bool hadResult = _result != null;
 			_result = null;
 			_continuePending = false;
+			_playAgainPending = false;
 			_dustPending = false;
 			_dustClaimed = false;
 			if (hadResult)
@@ -354,8 +340,12 @@ namespace PlanetIO.Application
 
 		private void OnRevived()
 		{
-			KillerName = null;
-			ClearResult();
+			if (!_playAgainPending)
+			{
+				KillerName = null;
+				KillerTier = 0;
+				ClearResult();
+			}
 		}
 
 		private void OnDefeatAnnounced(Player.DefeatAnnouncement announcement)
@@ -363,6 +353,7 @@ namespace PlanetIO.Application
 			if (_player != null && announcement.VictimClientId == _player.OwnerClientId)
 			{
 				KillerName = announcement.KillerName;
+				KillerTier = announcement.KillerTier;
 			}
 		}
 
