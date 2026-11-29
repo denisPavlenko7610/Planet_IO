@@ -48,12 +48,14 @@ namespace PlanetIO.UI.Menu
             _nicknameInputView.RandomNicknameRequested += OnRandomNicknameRequested;
             _playerProfileService.NicknameChanged += OnProfileNicknameChanged;
             _networkSessionService.StateChanged += OnSessionStateChanged;
+			_networkSessionService.LoadingProgressChanged += OnLoadingProgressChanged;
             _localization.LocaleChanged += OnLocaleChanged;
 
             _nicknameInputView.ShowNickname(_playerProfileService.Nickname);
             _menuView.ShowRoomCode(LoadLastRoomCode());
             _menuView.SetInteractionEnabled(true);
             RenderTexts();
+			OnLoadingProgressChanged(_networkSessionService.LoadingProgress);
         }
 
         public void Dispose()
@@ -67,6 +69,7 @@ namespace PlanetIO.UI.Menu
             _nicknameInputView.RandomNicknameRequested -= OnRandomNicknameRequested;
             _playerProfileService.NicknameChanged -= OnProfileNicknameChanged;
             _networkSessionService.StateChanged -= OnSessionStateChanged;
+			_networkSessionService.LoadingProgressChanged -= OnLoadingProgressChanged;
             _localization.LocaleChanged -= OnLocaleChanged;
         }
 
@@ -148,13 +151,23 @@ namespace PlanetIO.UI.Menu
         {
             _showingLocalError = false;
             RenderSessionStatus();
+			OnLoadingProgressChanged(_networkSessionService.LoadingProgress);
 
             if (state == NetworkSessionState.Failed)
             {
                 UnityLogger.LogWarning($"Session failed: {status}");
                 RestoreInteraction();
             }
+			else if (state == NetworkSessionState.Offline)
+			{
+				RestoreInteraction();
+			}
         }
+
+		private void OnLoadingProgressChanged(float progress)
+		{
+			_menuView.ShowLoadingProgress(_networkSessionService.State == NetworkSessionState.Loading, progress);
+		}
 
         private string LoadLastRoomCode()
         {

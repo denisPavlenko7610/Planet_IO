@@ -1,17 +1,27 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
 using NUnit.Framework;
+using PlanetIO.Application;
 using PlanetIO.Bootstrap;
+using RD.Save;
 using RD.Settings;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using VContainer;
+using VContainer.Unity;
 using Object = UnityEngine.Object;
 
 namespace PlanetIO.Tests
 {
     public sealed partial class GameFlowTests
     {
+		private bool _restoreMenuAfterSkinPurchase;
+
 		[UnityTest, Timeout(60000)]
 		public IEnumerator Progress_TrackEasyExposureUntilTheNextRun()
 		{
@@ -201,9 +211,35 @@ namespace PlanetIO.Tests
 		{
 			yield return OpenMenu();
 
-			IProgressionService progression = Resolve<IProgressionService>();
-			IPlayerProfileService profile = ResolveProfile();
 			PlanetSkinCatalog catalog = Resolve<PlanetSkinCatalog>();
+			SaveStore saves = new(new SkinPurchaseStorage(), new UnityJsonSaveSerializer());
+			PlayerProfileService profile = new(catalog, saves);
+			ProgressionService progression = new(saves, Resolve<IAnalyticsService>());
+			Awaitable.Awaiter setup = InitializeSkinPurchaseProfileAsync(saves, profile, progression).GetAwaiter();
+			while (!setup.IsCompleted)
+			{
+				yield return null;
+			}
+
+			setup.GetResult();
+
+			_restoreMenuAfterSkinPurchase = true;
+			// Override only the menu scope so the real shop uses this test's profile and wallet.
+			using (LifetimeScope.Enqueue(builder =>
+			{
+				builder.RegisterInstance<IPlayerProfileService>(profile);
+				builder.RegisterInstance<IProgressionService>(progression);
+			}))
+			{
+				yield return SceneManager.LoadSceneAsync(SceneNames.Menu);
+				yield return WaitUntil(() => !string.IsNullOrEmpty(FindLabel("skin-name")?.text), 3f);
+			}
+
+			MenuLifetimeScope menu = Object.FindAnyObjectByType<MenuLifetimeScope>();
+			Assert.That(menu.Container.Resolve<IPlayerProfileService>(), Is.SameAs(profile));
+			Assert.That(menu.Container.Resolve<IProgressionService>(), Is.SameAs(progression));
+			Assert.That(FindLabel("skin-name").text, Is.Not.Empty, "The shop presenter must initialize before browsing.");
+
 			int selectedBefore = profile.SelectedSkin;
 			int steps = 1;
 			while (steps < catalog.Count && profile.IsSkinUnlocked((selectedBefore + steps) % catalog.Count))
@@ -235,6 +271,57 @@ namespace PlanetIO.Tests
 			Assert.That(profile.SelectedSkin, Is.EqualTo(locked));
 			Assert.That(progression.Dust, Is.EqualTo(dustBefore - DustRules.SkinPrice));
 			Assert.That(buy.enabledInHierarchy, Is.False);
+		}
+
+		private static async Awaitable InitializeSkinPurchaseProfileAsync(
+			SaveStore saves, PlayerProfileService profile, ProgressionService progression)
+		{
+			// Seed the profile slot to bypass migration from the user's legacy PlayerPrefs.
+			PlayerProfileService.ProfileData data = new()
+			{
+				Version = 1,
+				Nickname = "Skin Tester",
+				SelectedSkin = string.Empty,
+				UnlockedSkins = Array.Empty<string>()
+			};
+			await saves.SaveAsync("player-profile", data);
+			await profile.InitializeAsync();
+			await progression.InitializeAsync();
+		}
+
+		private sealed class SkinPurchaseStorage : ISaveStorage
+		{
+			private readonly Dictionary<string, string> _slots = new();
+
+			public async Awaitable<bool> ExistsAsync(string slotId, CancellationToken cancellationToken = default)
+			{
+				await Awaitable.MainThreadAsync();
+				cancellationToken.ThrowIfCancellationRequested();
+
+				return _slots.ContainsKey(slotId);
+			}
+
+			public async Awaitable<string> ReadAsync(string slotId, CancellationToken cancellationToken = default)
+			{
+				await Awaitable.MainThreadAsync();
+				cancellationToken.ThrowIfCancellationRequested();
+
+				return _slots.TryGetValue(slotId, out string payload) ? payload : throw new FileNotFoundException(slotId);
+			}
+
+			public async Awaitable WriteAsync(string slotId, string payload, CancellationToken cancellationToken = default)
+			{
+				await Awaitable.MainThreadAsync();
+				cancellationToken.ThrowIfCancellationRequested();
+				_slots[slotId] = payload;
+			}
+
+			public async Awaitable DeleteAsync(string slotId, CancellationToken cancellationToken = default)
+			{
+				await Awaitable.MainThreadAsync();
+				cancellationToken.ThrowIfCancellationRequested();
+				_slots.Remove(slotId);
+			}
 		}
 
         private static T ResolveGame<T>() => Object.FindAnyObjectByType<GameLifetimeScope>().Container.Resolve<T>();

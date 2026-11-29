@@ -12,7 +12,7 @@ namespace PlanetIO.Application
 {
     public sealed class GameFlowService : IGameStateService, IAsyncStartable, ITickable, IDisposable
     {
-		private const double InitialFoodTimeoutSeconds = 15d;
+		private const double GuestReadinessTimeoutSeconds = 15d;
 
         private readonly FoodSpawner _foodSpawner;
         private readonly CometSpawner _cometSpawner;
@@ -28,7 +28,7 @@ namespace PlanetIO.Application
 		[Inject]
 		public void ConfigureSession(INetworkSessionService session) => _session = session;
 
-		private double _initialFoodDeadline;
+		private double _guestReadinessDeadline = double.PositiveInfinity;
 
         public GameFlowService(
 			FoodSpawner pointSpawner,
@@ -58,35 +58,59 @@ namespace PlanetIO.Application
         public GameState State { get; private set; } = GameState.None;
         public bool IsGameplayActive => State == GameState.Playing;
 
-        public async Awaitable StartAsync(CancellationToken cancellation = default)
-        {
+		public async Awaitable StartAsync(CancellationToken cancellation = default)
+		{
 			OrbitClock.UseSoloTime(_session?.Mode == NetworkSessionMode.SinglePlayer);
-            TransitionTo(GameState.Initializing);
-            _loadingView.Show();
+			TransitionTo(GameState.Initializing);
+			_loadingView.Show();
 
-            try
-            {
-                if (await InitializeWorldAsync(cancellation))
-                {
-                    TransitionTo(GameState.WaitingForPlayers);
-                }
-                else
-                {
-                    FailStartup("World initialization failed");
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                FailStartup("World initialization was cancelled");
-            }
-        }
+			bool initialized;
+			try
+			{
+				initialized = await InitializeWorldAsync(cancellation);
+			}
+			catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+			{
+				if (State != GameState.ShuttingDown)
+				{
+					_loadingView.Hide();
+					BeginShutdown();
+				}
 
-        private void FailStartup(string reason)
-        {
-            UnityLogger.LogWarning(reason);
-            _loadingView.Hide();
-            BeginShutdown();
-        }
+				return;
+			}
+			catch (Exception exception)
+			{
+				UnityLogger.LogException(exception);
+				initialized = false;
+			}
+
+			if (initialized)
+			{
+				TransitionTo(GameState.WaitingForPlayers);
+			}
+			else
+			{
+				await FailStartupAsync("World initialization failed");
+			}
+		}
+
+		private async Awaitable FailStartupAsync(string reason)
+		{
+			if (State == GameState.ShuttingDown)
+			{
+				return;
+			}
+
+			UnityLogger.LogWarning(reason);
+			_loadingView.Hide();
+			BeginShutdown();
+
+			if (_session != null)
+			{
+				await _session.ReturnToMenuAfterLoadFailureAsync(reason);
+			}
+		}
 
         public void Tick()
         {
@@ -99,11 +123,11 @@ namespace PlanetIO.Application
                     break;
 
 				case GameState.WaitingForPlayers when !_networkManager.IsServer &&
-					_networkManager.IsConnectedClient && !_foodSpawner.IsReplicaReady &&
-					Time.realtimeSinceStartupAsDouble >= _initialFoodDeadline:
-					const string reason = "Timed out waiting for the initial food snapshot";
-					FailStartup(reason);
-					_ = _session?.ReturnToMenuAfterLoadFailureAsync(reason);
+					Time.realtimeSinceStartupAsDouble >= _guestReadinessDeadline:
+					string reason = _foodSpawner.IsReplicaReady
+						? "Timed out waiting for the game world to become ready"
+						: "Timed out waiting for the initial food snapshot";
+					_ = FailStartupAsync(reason);
 					break;
 
                 case GameState.Playing when !IsSessionAlive():
@@ -134,11 +158,15 @@ namespace PlanetIO.Application
 
         private async Awaitable<bool> InitializeWorldAsync(CancellationToken cancellation)
         {
-			if (!_networkManager.IsListening) return false;
+			if (!_networkManager.IsListening)
+			{
+				return false;
+			}
+
 			_foodSpawner.Initialize(_foodsPool, _networkManager);
 			if (!_networkManager.IsServer)
 			{
-				_initialFoodDeadline = Time.realtimeSinceStartupAsDouble + InitialFoodTimeoutSeconds;
+				_guestReadinessDeadline = Time.realtimeSinceStartupAsDouble + GuestReadinessTimeoutSeconds;
 
 				return State == GameState.Initializing && _networkManager.IsListening;
 			}

@@ -2,7 +2,7 @@
     <ui:Style src="project://database/Assets/_Project/UI/Shared/Common.uss" />
     <ui:Style src="project://database/Assets/_Project/UI/Loading/Loading.uss" />
     <ui:VisualElement name="loading-root" class="screen">
-        <ui:VisualElement name="safe-area" class="safe loading-center">
+        <ui:VisualElement class="safe-modal loading-center">
             <ui:Label name="loading-title" text="Loading Session" />
             <ui:VisualElement name="progress-track">
                 <ui:VisualElement name="progress-fill" />

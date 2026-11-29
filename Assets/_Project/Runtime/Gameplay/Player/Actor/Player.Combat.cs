@@ -112,14 +112,14 @@ namespace PlanetIO
             int score = Constants.CapacityToScore(otherPlayer.Capacity);
             NotifyKillRpc(otherPlayer.DisplayName, score);
             AbsorbVictim(otherPlayer);
-            otherPlayer.Defeat(DisplayName, OwnerClientId);
+			otherPlayer.Defeat(DisplayName, OwnerClientId, Tier);
         }
 
         [Rpc(SendTo.Everyone)]
-        private void AnnounceDefeatRpc(FixedString64Bytes killerName, ulong killerClientId)
+		private void AnnounceDefeatRpc(FixedString64Bytes killerName, ulong killerClientId, int killerTier)
         {
             DefeatAnnounced?.Invoke(new DefeatAnnouncement(
-                killerName.ToString(), killerClientId, DisplayName, OwnerClientId));
+				killerName.ToString(), killerClientId, killerTier, DisplayName, OwnerClientId));
         }
 
         [Rpc(SendTo.Owner)]

@@ -49,13 +49,20 @@ namespace PlanetIO.Infrastructure.Mobile
                 return;
             }
 
-            Scene activeScene = SceneManager.GetActiveScene();
-            if (activeScene.name == SceneNames.Loading)
-            {
-                _ = ReturnToMenuAsync();
-                return;
-            }
+			NetworkSessionState sessionState = _networkSessionService.State;
+			if (sessionState == NetworkSessionState.ShuttingDown)
+			{
+				return;
+			}
 
+			if (sessionState == NetworkSessionState.Loading)
+			{
+				_leaveConfirmDeadline = 0f;
+				_ = ReturnToMenuAsync();
+				return;
+			}
+
+            Scene activeScene = SceneManager.GetActiveScene();
             if (activeScene.name == SceneNames.Game)
             {
                 if (Time.unscaledTime <= _leaveConfirmDeadline)

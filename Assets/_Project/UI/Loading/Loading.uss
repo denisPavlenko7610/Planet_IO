@@ -14,7 +14,8 @@
 }
 
 #progress-track {
-    width: 960px;
+    width: 90%;
+    max-width: 960px;
     height: 38px;
     border-radius: 19px;
     background-color: rgb(41, 20, 82);

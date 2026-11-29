@@ -18,7 +18,6 @@ namespace PlanetIO.Tests
 	{
 		[TestCase("Assets/_Project/Scenes/Boot.unity")]
 		[TestCase("Assets/_Project/Scenes/MainMenu.unity")]
-		[TestCase("Assets/_Project/Scenes/Loading.unity")]
 		[TestCase("Assets/_Project/Scenes/Game.unity")]
 		[TestCase("Assets/_Project/Prefabs/Actors/Player.prefab")]
 		public void SceneAndPlayerScripts_ResolveToCompiledTypes(string assetPath)
@@ -92,7 +91,6 @@ namespace PlanetIO.Tests
 		}
 
 		[TestCase("Assets/_Project/Scenes/Game.unity")]
-		[TestCase("Assets/_Project/Scenes/Loading.unity")]
 		[TestCase("Assets/_Project/Scenes/MainMenu.unity")]
 		public void SceneLifetimeScope_UsesApplicationParent(string scenePath)
 		{

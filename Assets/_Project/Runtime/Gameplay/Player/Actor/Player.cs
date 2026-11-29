@@ -13,13 +13,15 @@ namespace PlanetIO
         {
             public readonly string KillerName;
             public readonly ulong KillerClientId;
+			public readonly int KillerTier;
             public readonly string VictimName;
             public readonly ulong VictimClientId;
 
-            public DefeatAnnouncement(string killerName, ulong killerClientId, string victimName, ulong victimClientId)
+			public DefeatAnnouncement(string killerName, ulong killerClientId, int killerTier, string victimName, ulong victimClientId)
             {
                 KillerName = killerName;
                 KillerClientId = killerClientId;
+				KillerTier = killerTier;
                 VictimName = victimName;
                 VictimClientId = victimClientId;
             }

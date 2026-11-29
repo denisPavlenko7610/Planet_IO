@@ -16,6 +16,7 @@ namespace PlanetIO.UI.Menu
 
         void SetInteractionEnabled(bool interactionEnabled);
         void ShowStatus(string status, bool isError);
+		void ShowLoadingProgress(bool visible, float progress);
         void ShowBestScore(string text);
         void ShowRoomCode(string roomCode);
     }
@@ -39,6 +40,9 @@ namespace PlanetIO.UI.Menu
         private TextField _roomCodeInput;
         private Label _statusText;
         private Label _bestScoreText;
+		private VisualElement _loadingOverlay;
+		private VisualElement _loadingProgressFill;
+		private Label _loadingPercent;
 
         public event Action PlayWithBotsRequested;
         public event Action CreateRoomRequested;
@@ -63,6 +67,9 @@ namespace PlanetIO.UI.Menu
             _roomCodeInput = root.Q<TextField>("room-code-input");
             _statusText = root.Q<Label>("status-text");
             _bestScoreText = root.Q<Label>("best-score");
+			_loadingOverlay = root.Q<VisualElement>("session-loading");
+			_loadingProgressFill = _loadingOverlay.Q<VisualElement>("progress-fill");
+			_loadingPercent = _loadingOverlay.Q<Label>("loading-status");
 			root.Q<Label>("version-text").text = "v" + UnityEngine.Application.version;
             _menuRoot = root.Q<VisualElement>("menu-root");
             _menuRoot.RegisterCallback<GeometryChangedEvent>(OnMenuGeometryChanged);
@@ -83,6 +90,7 @@ namespace PlanetIO.UI.Menu
             _labels?.Dispose();
             _labels = new LocalizedLabels(_localization);
             _labels.BindLanguageClass(root);
+			_labels.Bind(_loadingOverlay.Q<Label>("loading-title"), LocalizationKeys.StatusLoading);
             _labels.Bind(_playWithBotsButton, LocalizationKeys.MenuPlayWithBots);
             _labels.Bind(_createRoomButton, LocalizationKeys.MenuCreateRoom);
             _labels.Bind(_quickPlayButton, LocalizationKeys.MenuQuickPlay);
@@ -127,6 +135,13 @@ namespace PlanetIO.UI.Menu
             _statusText.EnableInClassList(ErrorClass, isError);
             MirrorStatus(status, isError);
         }
+
+		public void ShowLoadingProgress(bool visible, float progress)
+		{
+			_loadingOverlay.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+			_loadingProgressFill.style.width = Length.Percent(progress * 100f);
+			_loadingPercent.text = progress.ToString("P0");
+		}
 
         public void ShowBestScore(string text)
         {

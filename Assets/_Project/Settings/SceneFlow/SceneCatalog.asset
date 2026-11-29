@@ -17,7 +17,5 @@ MonoBehaviour:
     _path: Assets/_Project/Scenes/Boot.unity
   - _id: menu
     _path: Assets/_Project/Scenes/MainMenu.unity
-  - _id: loading
-    _path: Assets/_Project/Scenes/Loading.unity
   - _id: game
     _path: Assets/_Project/Scenes/Game.unity

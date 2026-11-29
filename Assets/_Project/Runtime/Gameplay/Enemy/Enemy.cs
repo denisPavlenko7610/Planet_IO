@@ -218,7 +218,7 @@ namespace PlanetIO
 			}
 
 			AbsorbVictim(player);
-			player.Defeat(DisplayName);
+			player.Defeat(DisplayName, killerTier: Tier);
 		}
 
         private void SetDeterministicSprite()

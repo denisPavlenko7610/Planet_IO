@@ -34,9 +34,30 @@ namespace PlanetIO.Tests
 
 			Button soloButton = FindButton("play-with-bots");
 			Assert.That(soloButton, Is.Not.Null);
-			Click(soloButton);
+			INetworkSessionService session = Resolve<INetworkSessionService>();
+			VisualElement loadingOverlay = soloButton.panel.visualTree.Q<VisualElement>("session-loading");
+			bool showedLoadingProgress = false;
+			void ObserveLoading(NetworkSessionState state, string _)
+			{
+				if (state == NetworkSessionState.Loading)
+				{
+					showedLoadingProgress = loadingOverlay.style.display == DisplayStyle.Flex &&
+						session.LoadingProgress > 0f;
+				}
+			}
 
-			yield return WaitForScene(SceneNames.Game, 18f);
+			session.StateChanged += ObserveLoading;
+			try
+			{
+				Click(soloButton);
+				yield return WaitForScene(SceneNames.Game, 18f);
+			}
+			finally
+			{
+				session.StateChanged -= ObserveLoading;
+			}
+
+			Assert.That(showedLoadingProgress, Is.True, "The menu should show progress while NGO loads Game.");
 			yield return WaitForOpponentCount(20, 5f);
 			yield return WaitForMusicClip(new[] { "GameTheme", "ExplorationTheme" }, 5f);
 
@@ -399,6 +420,24 @@ namespace PlanetIO.Tests
 
 		[UnityTest]
 		[Timeout(45000)]
+		public IEnumerator LeavingDuringGameLoad_ReturnsToMenuAndRestoresInteraction()
+		{
+			yield return OpenMenu();
+
+			INetworkSessionService session = Resolve<INetworkSessionService>();
+			Button soloButton = FindButton("play-with-bots");
+			Click(soloButton);
+			yield return WaitUntil(() => session.State == NetworkSessionState.Loading, 5f);
+
+			_ = session.ShutdownAndReturnToMenuAsync();
+			yield return WaitUntil(() => session.State == NetworkSessionState.Offline, 10f);
+			Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(SceneNames.Menu));
+			Assert.That(session.State, Is.EqualTo(NetworkSessionState.Offline));
+			Assert.That(FindButton("play-with-bots").enabledInHierarchy, Is.True);
+		}
+
+		[UnityTest]
+		[Timeout(45000)]
 		public IEnumerator RejectedGameSceneLoad_ReturnsToMenuAndAllowsAnotherMatch()
 		{
 			yield return OpenMenu();
@@ -410,7 +449,7 @@ namespace PlanetIO.Tests
 
 			bool started = false;
 			yield return Await(starting, result => started = result);
-			Assert.That(started, Is.True, "The Loading scene transition should be accepted.");
+			Assert.That(started, Is.False, "A rejected Game load should fail the start request.");
 			yield return WaitUntil(
 				() => session.State == NetworkSessionState.Failed && session.Mode == NetworkSessionMode.None, 15f);
 
@@ -562,6 +601,11 @@ namespace PlanetIO.Tests
 
 			_sharedWorldActive = false;
 			yield return ShutdownSession();
+			if (_restoreMenuAfterSkinPurchase)
+			{
+				_restoreMenuAfterSkinPurchase = false;
+				yield return SceneManager.LoadSceneAsync(SceneNames.Menu);
+			}
 		}
 
 		private static IEnumerator ShutdownSession()

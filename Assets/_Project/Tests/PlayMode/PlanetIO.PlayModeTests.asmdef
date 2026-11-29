@@ -14,6 +14,7 @@
     "VContainer",
     "RD.Settings",
     "RD.Haptics",
+    "RD.Save",
     "RD.Localization"
   ],
   "includePlatforms": [],

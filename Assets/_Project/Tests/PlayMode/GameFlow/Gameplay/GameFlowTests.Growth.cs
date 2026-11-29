@@ -300,9 +300,12 @@ namespace PlanetIO.Tests
                 }
             }
             SessionHudView hud = Object.FindFirstObjectByType<SessionHudView>();
-            hud.SetPerkIcons(new[] { 0, 4, 2 });
-            hud.ShowPerkOffer("Choose a perk", new[] { "Ion trail", "Solar sail", "Heavy moons" },
-                new[] { "Boost +15%; trail 2 s; cost +25%", "Speed +12%; food -10%", "+1 moon; damage +50%; speed -5%" });
+			hud.ShowPerkOffer("Choose a perk", new PerkOfferCard[]
+			{
+				new(PerkId.IonTrail, "Ion trail", "Leave a trail while boosting."),
+				new(PerkId.SolarSail, "Solar sail", "Boost for longer."),
+				new(PerkId.HeavyMoons, "Heavy moons", "Strengthen your moons.")
+			});
             yield return null;
             yield return null;
             VisualElement root = hud.GetComponent<UIDocument>().rootVisualElement;

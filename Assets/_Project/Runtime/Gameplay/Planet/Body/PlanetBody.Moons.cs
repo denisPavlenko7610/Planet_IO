@@ -104,6 +104,8 @@ namespace PlanetIO
 
         protected ulong LastAttackerClientId { get; private set; } = Constants.UnassignedClientId;
 
+		protected int LastAttackerTier { get; private set; }
+
         protected virtual void ApplyKnockback(Vector2 velocity)
         {
             ApplyKnockbackLocal(velocity);
@@ -396,9 +398,11 @@ namespace PlanetIO
 
             LastAttackerName = attacker.DisplayName;
             LastAttackerClientId = attacker.AttributionClientId;
+			LastAttackerTier = attacker.Tier;
 			TakeDamage(MoonRules.Damage(before) * damageScale * IncomingDamageMultiplier, source);
             LastAttackerName = null;
             LastAttackerClientId = Constants.UnassignedClientId;
+			LastAttackerTier = 0;
 
             dealt = Mathf.Max(0f, before - Capacity);
 
