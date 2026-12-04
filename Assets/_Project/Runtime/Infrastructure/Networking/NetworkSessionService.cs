@@ -79,8 +79,12 @@ namespace PlanetIO.Infrastructure.Networking
         {
             if (!RoomRules.TryCreateConnectionSettings(roomCode, out RoomConnectionSettings room, out string validationError))
             {
-                FailStart(validationError);
-                return CompletedFalse();
+				if (CanStartSession())
+				{
+					FailStart(validationError);
+				}
+
+				return CompletedFalse();
             }
 
             return StartSessionAsync(NetworkSessionState.StartingClient, $"Connecting to {room.RoomCode}...",
@@ -332,10 +336,9 @@ namespace PlanetIO.Infrastructure.Networking
         private bool CanStartSession()
         {
 			if (_shutdownRequested || _connectingOnline || _networkManager.IsListening || _networkManager.ShutdownInProgress)
-            {
-                SetState(NetworkSessionState.Failed, "Network session is already running or shutting down");
-                return false;
-            }
+			{
+				return false;
+			}
 
             _shutdownRequested = false;
             SetProgress(0f);
@@ -544,15 +547,16 @@ namespace PlanetIO.Infrastructure.Networking
 			}
         }
 
-        private void OnSceneEvent(SceneEvent sceneEvent)
-        {
+		// InGame marks NGO scene completion. GameFlowService separately decides when the arena is ready.
+		private void OnSceneEvent(SceneEvent sceneEvent)
+		{
 			if (_shutdownRequested)
 			{
 				return;
 			}
 
-            switch (sceneEvent.SceneEventType)
-            {
+			switch (sceneEvent.SceneEventType)
+			{
 				case SceneEventType.Synchronize when !_networkManager.IsServer &&
 					sceneEvent.ClientId == _networkManager.LocalClientId:
 					IsSceneEventInProgress = true;
@@ -561,33 +565,48 @@ namespace PlanetIO.Infrastructure.Networking
 
 				case SceneEventType.SynchronizeComplete when !_networkManager.IsServer &&
 					sceneEvent.ClientId == _networkManager.LocalClientId:
-					IsSceneEventInProgress = false;
-					SetProgress(1f);
-					if (SceneManager.GetActiveScene().name == SceneNames.Game)
-					{
-						SetState(NetworkSessionState.InGame, $"Room {CurrentRoom.RoomCode}: game synchronized");
-					}
-
+					CompleteGuestSynchronization();
 					break;
 
 				case SceneEventType.Load when sceneEvent.SceneName == SceneNames.Game:
-					IsSceneEventInProgress = true;
-					_sceneLoad = sceneEvent.AsyncOperation;
-					SetProgress(ProgressSceneLoading);
-					SetState(NetworkSessionState.Loading, $"Loading {sceneEvent.SceneName}");
-					_ = TrackAsyncOperationAsync(_sceneLoad);
+					BeginGameSceneLoad(sceneEvent);
 					break;
 
 				case SceneEventType.LoadComplete when sceneEvent.SceneName == SceneNames.Game:
+					// Individual peer completion updates progress. NGO reports the end of the load separately.
 					SetProgress(Mathf.Max(LoadingProgress, ProgressSceneLoaded));
 					break;
 
 				case SceneEventType.LoadEventCompleted when sceneEvent.SceneName == SceneNames.Game:
-					IsSceneEventInProgress = false;
-					SetProgress(1f);
+					CompleteSceneEvent();
 					SetState(NetworkSessionState.InGame, $"Room {CurrentRoom.RoomCode}: game loaded");
 					break;
 			}
+		}
+
+		private void BeginGameSceneLoad(SceneEvent sceneEvent)
+		{
+			IsSceneEventInProgress = true;
+			_sceneLoad = sceneEvent.AsyncOperation;
+			SetProgress(ProgressSceneLoading);
+			SetState(NetworkSessionState.Loading, $"Loading {sceneEvent.SceneName}");
+			_ = TrackAsyncOperationAsync(_sceneLoad);
+		}
+
+		private void CompleteGuestSynchronization()
+		{
+			CompleteSceneEvent();
+
+			if (SceneManager.GetActiveScene().name == SceneNames.Game)
+			{
+				SetState(NetworkSessionState.InGame, $"Room {CurrentRoom.RoomCode}: game synchronized");
+			}
+		}
+
+		private void CompleteSceneEvent()
+		{
+			IsSceneEventInProgress = false;
+			SetProgress(1f);
 		}
 
         private async Awaitable TrackAsyncOperationAsync(AsyncOperation operation)

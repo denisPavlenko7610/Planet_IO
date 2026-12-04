@@ -14,7 +14,7 @@ namespace PlanetIO
 
     public static class EnemyDecisionRules
     {
-        public static EnemyIntent ChooseIntent(float ownCapacity, float nearestPlayerCapacity, bool hasVisibleFood,
+		public static EnemyIntent ChooseIntent(float ownCapacity, float targetPlanetCapacity, bool hasVisibleFood,
 			bool hasImmediateHazard, float huntSizeRatio, float threatSizeRatio,
 			bool canMoonRaid = false, bool isRaiding = false, bool sameRaidTarget = false)
 		{
@@ -33,16 +33,16 @@ namespace PlanetIO
 				return EnemyIntent.MoonRaid;
 			}
 
-            if (nearestPlayerCapacity > 0f)
+			if (targetPlanetCapacity > 0f)
             {
-                if (nearestPlayerCapacity >=
+				if (targetPlanetCapacity >=
                     ownCapacity * Mathf.Max(1f, threatSizeRatio))
                 {
                     return EnemyIntent.Evade;
                 }
 
                 if (ownCapacity >=
-                    nearestPlayerCapacity * Mathf.Max(1f, huntSizeRatio))
+					targetPlanetCapacity * Mathf.Max(1f, huntSizeRatio))
                 {
                     return EnemyIntent.Hunt;
                 }

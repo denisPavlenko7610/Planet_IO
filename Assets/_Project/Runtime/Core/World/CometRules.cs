@@ -13,7 +13,6 @@ namespace PlanetIO
         public const float MaximumSpeed = 3.5f;
         public const float SpawnClearance = 55f;
         public const float TrailInterval = 1.5f;
-        public const float FoodLifetime = 8f;
         public const int MaximumTrailFood = 90;
         public const float TailSeconds = 1.4f;
 

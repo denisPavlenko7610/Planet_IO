@@ -1,3 +1,4 @@
+[CmdletBinding(SupportsShouldProcess = $true)]
 param([string] $TemplateProject = '../UnityTemplates')
 
 $ErrorActionPreference = 'Stop'
@@ -7,6 +8,12 @@ $templateProjectRoot = if ([IO.Path]::IsPathRooted($TemplateProject)) {
 } else {
     [IO.Path]::GetFullPath((Join-Path $projectRoot $TemplateProject))
 }
+$revision = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'UnityTemplates.revision') -Raw).Trim()
+git -C $templateProjectRoot merge-base --is-ancestor $revision HEAD
+if ($LASTEXITCODE -ne 0) {
+    throw "UnityTemplates at '$templateProjectRoot' must contain revision $revision."
+}
+
 $destinationAliases = @{
     'Modules/Core/SceneFlow' = 'Modules/Framework/SceneFlow'
     'Modules/Core/Settings' = 'Modules/Framework/Settings'
@@ -19,7 +26,7 @@ $units = @(
     'Modules/Core/SceneFlow',
     'Modules/Core/Settings',
     'Modules/Framework/Localization',
-    'Modules/Framework/Tutorials',
+    'Modules/Framework/Tutorials/Runtime',
     'Modules/Framework/Addressables',
     'Modules/Core/Save',
     'Modules/Core/Startup',
@@ -29,4 +36,9 @@ $units = @(
 )
 
 $templateRoot = Join-Path $templateProjectRoot 'Assets/UnityTemplates'
-& (Join-Path $templateProjectRoot 'Tools/Link-UnityTemplates.ps1') -Project $projectRoot -Source $templateRoot -MountName TemplateSources -Folders $units -DestinationAliases $destinationAliases
+$localizationIntegration = Join-Path $templateRoot 'Modules/Framework/Localization/Runtime/UnityIntegration/RD.Localization.Unity.asmdef'
+if (-not (Test-Path -LiteralPath $localizationIntegration -PathType Leaf)) {
+    throw "UnityTemplates at '$templateProjectRoot' must include the RD.Localization.Unity runtime integration."
+}
+
+& (Join-Path $templateProjectRoot 'Tools/Link-UnityTemplates.ps1') -Project $projectRoot -Source $templateRoot -MountName TemplateSources -Folders $units -DestinationAliases $destinationAliases -WhatIf:$WhatIfPreference

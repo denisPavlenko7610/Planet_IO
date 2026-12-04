@@ -23,7 +23,7 @@ namespace PlanetIO
 			DefeatWithMass(Capacity, killerName, killerClientId, killerTier);
 		}
 
-		private void DefeatWithMass(float restoreCapacity, string killerName, ulong killerClientId, int killerTier)
+		internal void DefeatWithMass(float restoreCapacity, string killerName, ulong killerClientId, int killerTier, float? lootSource = null)
 		{
             if (!IsServer || IsDefeated)
             {
@@ -35,9 +35,10 @@ namespace PlanetIO
 				AnnounceDefeatRpc(killerName, killerClientId, killerTier);
             }
 
+			ClearCapture();
             ResetBoost();
 			_capacityAtDefeat = restoreCapacity;
-            _lootDrop = _lootSpawnService?.SpawnLoot(transform.position, Capacity);
+            _lootDrop = _lootSpawnService?.SpawnLoot(transform.position, lootSource ?? Capacity);
 
             if (_rigidbody2D != null)
             {
@@ -119,6 +120,7 @@ namespace PlanetIO
             ResetBoost();
 			ResetPerksForNewLife();
 			Capacity = InitialCapacity;
+			ResetMoonMilestone();
 			Teleport(PickRespawnPosition());
 			Revive(_spawnInvincibilityTime, InitialCapacity);
         }

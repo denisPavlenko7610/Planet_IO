@@ -15,6 +15,8 @@ namespace PlanetIO
             NetworkVariableReadPermission.Everyone,
             NetworkVariableWritePermission.Server);
 
+		private readonly NetworkVariable<byte> _perkProgress = new(0, NetworkVariableReadPermission.Owner);
+
         private readonly byte[] _offer = new byte[PerkRules.OfferSize];
 
         private PlanetGravity _gravity;
@@ -28,6 +30,17 @@ namespace PlanetIO
 
         public float SpeedMultiplier =>
             PerkRules.SpeedMultiplier(PerkMask) * (1f + (Gravity != null ? Gravity.SlingshotBoost : 0f));
+
+		public int NextPerkTier => TierRules.MinTier + (_perkProgress.Value >> 4) + 1;
+
+		public int PendingPerkChoices => _perkProgress.Value & 0x0f;
+
+		public float MagnetReach => FoodMagnetRules.Reach(BodyRadius, _foodAttractionRadius,
+			PerkRules.MagnetRadiusMultiplier(PerkMask), Capacity);
+
+		public override float MoonOrbitMultiplier => PerkRules.MoonOrbitMultiplier(PerkMask);
+
+		public override float MoonOrbitSpeedMultiplier => PerkRules.MoonOrbitSpeedMultiplier(PerkMask);
 
         public override int MoonSlotBonus => PerkRules.MoonSlotBonus(PerkMask);
 
@@ -145,6 +158,7 @@ namespace PlanetIO
 
             _pendingOffers += newTier - firstNewTier + 1;
             _highestTier = newTier;
+			PublishPerkProgress();
         }
 
         private void SubscribePerks()
@@ -207,6 +221,7 @@ namespace PlanetIO
         {
             _pendingOffers--;
             _offerCount = PerkRules.FillOffer(PerkMask, Random.Range(int.MinValue, int.MaxValue), _offer);
+			PublishPerkProgress();
             if (_offerCount == 0)
             {
                 return;
@@ -226,8 +241,15 @@ namespace PlanetIO
             _offerCount = 0;
             _networkPerks.Value = PerkRules.With(_networkPerks.Value, chosen);
             RefreshMoonSlots();
+			PublishPerkProgress();
             ClosePerkOfferRpc();
         }
+
+		private void PublishPerkProgress()
+		{
+			int choices = _pendingOffers + (_offerCount > 0 ? 1 : 0);
+			_perkProgress.Value = (byte)((_highestTier - TierRules.MinTier) << 4 | choices);
+		}
 
         private void ClearOffers()
         {
@@ -237,6 +259,8 @@ namespace PlanetIO
                 _offerCount = 0;
                 ClosePerkOfferRpc();
             }
+
+			PublishPerkProgress();
         }
 
         private void ResetPerksForNewLife()
@@ -245,9 +269,9 @@ namespace PlanetIO
             _pendingCapacityRestore = 0f;
 			ClearCometHealCooldown();
             _highestTier = TierRules.MinTier;
+			PublishPerkProgress();
             _networkPerks.Value = 0;
             ResetAbilitiesForNewLife();
-            RefreshMoonSlots();
         }
 
         [Rpc(SendTo.Owner)]

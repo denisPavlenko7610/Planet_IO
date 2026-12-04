@@ -620,6 +620,74 @@ MonoBehaviour:
     m_Localized: Impossibile caricare la partita. Riprova.
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076552101888
+    m_Localized: Pianeta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679744
+    m_Localized: Massa / limite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679745
+    m_Localized: "Velocit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679746
+    m_Localized: "Velocit\xE0 in scatto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679747
+    m_Localized: Raggio del magnete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679748
+    m_Localized: Lune pronte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679749
+    m_Localized: Le lune intercettano comete e interrompono le catture.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679750
+    m_Localized: Nessun bonus attivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679751
+    m_Localized: 'Bonus da scegliere: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679752
+    m_Localized: Prossimo bonus a massa {0:0.##}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679753
+    m_Localized: Tutte le soglie dei bonus raggiunte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679754
+    m_Localized: Scatto di fuga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679755
+    m_Localized: "+12% di velocit\xE0 in scatto e risposta di sterzata 25% pi\xF9 breve. Costo +35%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679756
+    m_Localized: Orbita ampia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679757
+    m_Localized: "Raggio orbitale delle lune +25%. Velocit\xE0 orbitale \u221225%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679758
+    m_Localized: Esploratore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076719874048
+    m_Localized: "Segna sulla minimappa i gruppi di cibo vicini. Portata extra del magnete \u221225%."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

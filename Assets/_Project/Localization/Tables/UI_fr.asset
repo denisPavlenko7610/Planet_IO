@@ -620,6 +620,74 @@ MonoBehaviour:
     m_Localized: "Impossible de charger la partie. R\xE9essayez."
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076552101888
+    m_Localized: "Plan\xE8te"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679744
+    m_Localized: Masse / max.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679745
+    m_Localized: Vitesse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679746
+    m_Localized: Vitesse de boost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679747
+    m_Localized: "Port\xE9e de l\u2019aimant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679748
+    m_Localized: "Lunes pr\xEAtes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679749
+    m_Localized: "Les lunes interceptent les com\xE8tes et interrompent les captures."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679750
+    m_Localized: Aucun atout actif
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679751
+    m_Localized: "Atouts \xE0 choisir : {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679752
+    m_Localized: "Prochain atout \xE0 {0:0.##} de masse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679753
+    m_Localized: "Tous les paliers d\u2019atouts atteints"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679754
+    m_Localized: "Pouss\xE9e d\u2019\xE9vasion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679755
+    m_Localized: "+12 % de vitesse de boost et r\xE9ponse de virage 25 % plus courte. Co\xFBt du boost +35 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679756
+    m_Localized: Orbite large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679757
+    m_Localized: "Rayon d\u2019orbite des lunes +25 %. Vitesse orbitale \u221225 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679758
+    m_Localized: "\xC9claireur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076719874048
+    m_Localized: "Signale les amas de nourriture proches sur la minicarte. Extension de l\u2019aimant \u221225 %."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

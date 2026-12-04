@@ -14,13 +14,14 @@ namespace PlanetIO.Tests
 		public IEnumerator EffectsVolume_MutesActiveBoostWithoutMutingMusic()
 		{
 			yield return OpenMenu();
-			yield return WaitForMusicClip(new[] { "MenuTheme", "ExplorationTheme", "StellerDreams" }, 5f);
-			yield return new WaitForSecondsRealtime(0.35f);
+			yield return WaitForMusicClip(new[] { "MenuTheme", "StellerDreams" }, 5f);
 
 			ISettingsService settings = Resolve<ISettingsService>();
 			float originalSfx = settings.Get(GameSettingKeys.SfxVolume);
 			AudioSource music = GameObject.Find("Addressable Music").GetComponent<AudioSource>();
-			float originalMusic = music.volume;
+			float originalMusic = settings.Get(GameSettingKeys.MusicVolume) * 0.45f;
+			yield return WaitUntil(() => Mathf.Abs(music.volume - originalMusic) <= 0.001f, 2f);
+			Assert.That(music.volume, Is.EqualTo(originalMusic).Within(0.001f));
 			GameObject target = new("Boost Audio Test");
 			System.IDisposable loop = null;
 			try

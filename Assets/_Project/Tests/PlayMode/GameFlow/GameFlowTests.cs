@@ -59,7 +59,7 @@ namespace PlanetIO.Tests
 
 			Assert.That(showedLoadingProgress, Is.True, "The menu should show progress while NGO loads Game.");
 			yield return WaitForOpponentCount(20, 5f);
-			yield return WaitForMusicClip(new[] { "GameTheme", "ExplorationTheme" }, 5f);
+			yield return WaitForMusicClip(new[] { "GameTheme", "ExplorationTheme", "SpaceEcho", "OuterSpaceLoop" }, 5f);
 
 			Assert.That(GameObject.Find("SessionHud"), Is.Not.Null);
 			Assert.That(
@@ -464,20 +464,26 @@ namespace PlanetIO.Tests
 
 		[UnityTest]
 		[Timeout(45000)]
-		public IEnumerator RejectedSessionStart_DoesNotChangeActiveRoom()
+		public IEnumerator RejectedSessionStart_DoesNotChangeActiveSession([Values("ABCD", "")] string roomCode)
 		{
 			yield return StartSoloGame();
 
 			INetworkSessionService session = Resolve<INetworkSessionService>();
 			RoomConnectionSettings activeRoom = session.CurrentRoom;
 			NetworkSessionMode activeMode = session.Mode;
+			NetworkSessionState activeState = session.State;
+			SessionFailure activeFailure = session.LastFailure;
+			string activeStatus = session.Status;
 			bool started = true;
 
-			yield return Await(session.StartClientAsync("ABCD"), result => started = result);
+			yield return Await(session.StartClientAsync(roomCode), result => started = result);
 
 			Assert.That(started, Is.False);
 			Assert.That(session.CurrentRoom, Is.EqualTo(activeRoom));
 			Assert.That(session.Mode, Is.EqualTo(activeMode));
+			Assert.That(session.State, Is.EqualTo(activeState));
+			Assert.That(session.LastFailure, Is.EqualTo(activeFailure));
+			Assert.That(session.Status, Is.EqualTo(activeStatus));
 
 			yield return LeaveToMenu();
 		}
@@ -681,6 +687,12 @@ namespace PlanetIO.Tests
 			}
 
 			Assert.Fail("Gameplay did not become active in time.");
+		}
+
+		private static void CompletePlanetCapture(PlanetBody attacker, PlanetBody victim)
+		{
+			MethodInfo resolved = attacker.GetType().GetMethod("ResolvePlanetContact", BindingFlags.Instance | BindingFlags.NonPublic);
+			resolved.Invoke(attacker, new object[] { victim });
 		}
 
 		private static void TouchWith(Player player, Collider2D other)

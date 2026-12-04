@@ -10,18 +10,28 @@ namespace PlanetIO.Tests
 {
     public sealed partial class GameFlowTests
     {
-        [UnityTest, SharedWorld, Timeout(45000)]
-        public IEnumerator Moons_ServerPublishesSlotsWhenCrossingTiers()
-        {
-            yield return StartSharedMoonGame();
-            Player player = FindLocalPlayer();
-            foreach (var entry in new[] { (0.1f, 1, 0), (0.35f, 2, 3), (0.8f, 3, 15), (1.4f, 4, 63), (0.1f, 1, 0) })
-            {
-                player.Capacity = entry.Item1;
-                Assert.That(player.Tier, Is.EqualTo(entry.Item2));
-                Assert.That(player.MoonMask, Is.EqualTo(entry.Item3));
-            }
-        }
+		[UnityTest, SharedWorld, Timeout(45000)]
+		public IEnumerator Moons_FirstMilestoneUnlocksTwoAndLaterTiersKeepTheirState()
+		{
+			yield return StartSharedMoonGame();
+			Player player = FindLocalPlayer();
+			player.Defeat();
+			player.RespawnRpc();
+
+			foreach ((float mass, int tier, int mask) in new[] { (0.1f, 1, 0), (0.35f, 2, 3), (0.8f, 3, 3), (1.4f, 4, 3), (0.1f, 1, 3) })
+			{
+				player.Capacity = mass;
+				Assert.That(player.Tier, Is.EqualTo(tier));
+				Assert.That(player.MoonMask, Is.EqualTo(mask));
+			}
+
+			GrantPerk(player, PerkId.HeavyMoons);
+			Assert.That(player.MoonSlots, Is.EqualTo(3));
+			player.Defeat();
+			player.RespawnRpc();
+			Assert.That(player.MoonSlots, Is.Zero);
+			Assert.That(player.MoonMask, Is.Zero);
+		}
 
         [UnityTest, SharedWorld, Timeout(45000)]
         public IEnumerator Moons_StrikeTransfersHalfDamageAndImmunityPreventsSecondHit()
@@ -112,7 +122,12 @@ namespace PlanetIO.Tests
 			MoonLoadout loadout = (MoonLoadout)typeof(PlanetBody).GetField("_moons", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(player);
             for (int hit = 0; hit < MoonRules.MaxDurability; hit++) loadout.Hit(0);
 			typeof(PlanetBody).GetMethod("PublishMoonMask", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(player, null);
-            Assert.That(player.MoonMask, Is.EqualTo(14));
+            Assert.That(player.MoonMask, Is.EqualTo(2));
+			ViewBounds.Clear();
+			MoonRingView view = player.GetComponent<MoonRingView>();
+			typeof(MoonRingView).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(view, null);
+			Transform ring = (Transform)typeof(MoonRingView).GetField("_root", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view);
+			Assert.That(ring.Find("Moon_0").GetComponent<SpriteRenderer>().sprite, Is.SameAs(OverlaySprites.ThickRing));
 
             player.Defeat();
             player.ContinueRpc();
@@ -120,7 +135,7 @@ namespace PlanetIO.Tests
             Assert.That(player.IsDefeated, Is.False);
 			Assert.That(player.Capacity, Is.EqualTo(1f).Within(1e-5f));
 			Assert.That(player.Tier, Is.EqualTo(3));
-			Assert.That(player.MoonMask, Is.EqualTo(15), "Continue rebuilds all moons for the restored tier.");
+			Assert.That(player.MoonMask, Is.EqualTo(3), "Continue rebuilds the two unlocked moons.");
         }
 
 		[UnityTest, SharedWorld, Timeout(45000)]
@@ -181,7 +196,7 @@ namespace PlanetIO.Tests
 		private static Vector2 PlaceAtMoon(PlanetBody owner, Transform target)
         {
             Vector2 position = MoonRules.Position(owner.transform.position, owner.BodyRadius, 0,
-                TierRules.MoonSlots(owner.Tier), OrbitClock.Now, owner.MoonPhaseDegrees);
+                owner.MoonSlots, OrbitClock.Now, owner.MoonPhaseDegrees, owner.MoonOrbitMultiplier, owner.MoonOrbitSpeedMultiplier);
             target.position = position;
             Physics2D.SyncTransforms();
             return position;

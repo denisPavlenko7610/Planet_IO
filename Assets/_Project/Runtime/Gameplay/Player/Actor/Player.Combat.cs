@@ -61,8 +61,9 @@ namespace PlanetIO
 				return;
 			}
 
-			AbsorbVictim(enemy);
+			float lootSource = AbsorbVictim(enemy);
 			NotifyKillRpc(enemy.DisplayName, Constants.CapacityToScore(enemy.Capacity));
+			enemy.SetCaptureLootSource(lootSource);
 			_enemyRespawnService.Respawn(enemy);
 		}
 
@@ -75,23 +76,10 @@ namespace PlanetIO
                 return;
             }
 
-            bool protectedFromHarm = IsSpawnProtected;
-
-            if (other.TryGetComponent(out Player otherPlayer))
-            {
-                if (!protectedFromHarm)
-                {
-                    TryEatPlayer(otherPlayer);
-                }
-            }
-            else if (other.TryGetComponent(out Enemy enemy))
-            {
-				TryEatEnemy(enemy);
-            }
-            else if (!protectedFromHarm)
-            {
-                HandleEntityCollision(other);
-            }
+			if (!IsSpawnProtected && !other.TryGetComponent(out PlanetBody _))
+			{
+				HandleEntityCollision(other);
+			}
         }
 
         private void TryEatPlayer(Player otherPlayer)
@@ -111,8 +99,8 @@ namespace PlanetIO
 
             int score = Constants.CapacityToScore(otherPlayer.Capacity);
             NotifyKillRpc(otherPlayer.DisplayName, score);
-            AbsorbVictim(otherPlayer);
-			otherPlayer.Defeat(DisplayName, OwnerClientId, Tier);
+			float lootSource = AbsorbVictim(otherPlayer);
+			otherPlayer.DefeatWithMass(otherPlayer.Capacity, DisplayName, OwnerClientId, Tier, lootSource);
         }
 
         [Rpc(SendTo.Everyone)]

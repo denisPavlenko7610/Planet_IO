@@ -21,7 +21,7 @@ namespace PlanetIO
 			}
 
 			Vector2 center = transform.position;
-			float reach = FoodMagnetRules.Reach(BodyRadius, baseReach, perkMultiplier);
+			float reach = FoodMagnetRules.Reach(BodyRadius, baseReach, perkMultiplier, Capacity);
 			FoodRespawnService.Query(center, reach, _magnetFood);
 			float step = pullSpeed * deltaTime;
 

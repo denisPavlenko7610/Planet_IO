@@ -91,6 +91,53 @@ namespace PlanetIO
 
         public Vector2 GetFieldCenter(int fieldIndex) => _fields[fieldIndex].Center;
 
+		public const float SurveyRadius = 56f;
+
+		public static bool TryFindSurveySector(Vector2 center, IReadOnlyList<FoodRecord> nearby, out Vector2 target)
+		{
+			const int width = 7;
+			const int minimumFood = 4;
+			const float cellSize = SurveyRadius * 2f / width;
+			Vector2 origin = center - Vector2.one * SurveyRadius;
+			Span<int> counts = stackalloc int[width * width];
+			Span<Vector2> sums = stackalloc Vector2[width * width];
+			counts.Clear();
+			sums.Clear();
+			for (int index = 0; index < nearby.Count; index++)
+			{
+				Vector2 position = nearby[index].Position;
+				Vector2 cell = (position - origin) / cellSize;
+				int column = Mathf.Clamp(Mathf.FloorToInt(cell.x), 0, width - 1);
+				int row = Mathf.Clamp(Mathf.FloorToInt(cell.y), 0, width - 1);
+				int bucket = row * width + column;
+				counts[bucket]++;
+				sums[bucket] += position;
+			}
+
+			int bestCount = 0;
+			float bestDistance = float.PositiveInfinity;
+			target = default;
+			for (int index = 0; index < counts.Length; index++)
+			{
+				int count = counts[index];
+				if (count < minimumFood || count < bestCount)
+				{
+					continue;
+				}
+
+				Vector2 point = sums[index] / count;
+				float distance = (point - center).sqrMagnitude;
+				if (count > bestCount || distance < bestDistance)
+				{
+					bestCount = count;
+					bestDistance = distance;
+					target = point;
+				}
+			}
+
+			return bestCount >= minimumFood;
+		}
+
         public int CellOf(Vector2 position)
         {
             int column = Mathf.Clamp(Mathf.FloorToInt((position.x - _bounds.xMin) / _cellWidth), 0, _columns - 1);
@@ -119,6 +166,11 @@ namespace PlanetIO
 
         public Vector2 SamplePosition(int cell)
         {
+			if (_counts[cell] == 1)
+			{
+				return Vector2.Lerp(CellCenter(cell), RandomPointInCell(cell), 0.75f);
+			}
+
             if (_clumpRemaining[cell] <= 0)
             {
                 _clumpAnchors[cell] = RandomPointInCell(cell);
@@ -128,7 +180,14 @@ namespace PlanetIO
 
             _clumpRemaining[cell]--;
             Vector2 position = _clumpAnchors[cell] + RandomInsideCircle() * _settings.ClumpRadius;
-            return ClampToBounds(position);
+			Vector2 center = CellCenter(cell);
+			float halfWidth = _cellWidth * 0.499f;
+			float halfHeight = _cellHeight * 0.499f;
+
+			return new Vector2(
+				Mathf.Clamp(position.x, center.x - halfWidth, center.x + halfWidth),
+				Mathf.Clamp(position.y, center.y - halfHeight, center.y + halfHeight)
+			);
         }
 
         public bool RelocateField()
@@ -200,12 +259,14 @@ namespace PlanetIO
 
         private void AddHomeField()
         {
-            _fields.Add(new Field
+			_fields.Add(
+				new Field
             {
                 Center = ClampToBounds(_settings.HomeCenter),
                 Radius = _settings.HomeRadius,
                 IsPermanent = true
-            });
+				}
+			);
         }
 
         private Field CreateField(Field replacing)
@@ -220,7 +281,8 @@ namespace PlanetIO
             {
                 center = new Vector2(
                     Mathf.Lerp(_bounds.xMin + insetX, _bounds.xMax - insetX, NextFloat()),
-                    Mathf.Lerp(_bounds.yMin + insetY, _bounds.yMax - insetY, NextFloat()));
+					Mathf.Lerp(_bounds.yMin + insetY, _bounds.yMax - insetY, NextFloat())
+				);
 
                 if (!OverlapsExistingField(center, radius, replacing))
                 {
@@ -276,9 +338,10 @@ namespace PlanetIO
                 fieldSum += weight;
             }
 
-            float ambientShare = _settings.AmbientShare;
-            float ambientPerCell = _totalFood * ambientShare / _targets.Length;
-            float fieldTotal = _totalFood * (1f - ambientShare);
+			int baseline = _totalFood >= CellCount ? CellCount : 0;
+			int surplus = _totalFood - baseline;
+			float ambientPerCell = (baseline + surplus * _settings.AmbientShare) / CellCount;
+			float fieldTotal = surplus * (1f - _settings.AmbientShare);
 
             for (int cell = 0; cell < _targets.Length; cell++)
             {
@@ -313,6 +376,7 @@ namespace PlanetIO
 
         private void BalanceQuotas(int difference)
         {
+			int minimum = _totalFood >= CellCount ? 1 : 0;
             for (int cell = 0; cell < _order.Length; cell++)
             {
                 _order[cell] = cell;
@@ -334,7 +398,7 @@ namespace PlanetIO
                 else
                 {
                     int cell = _order[cursor % _order.Length];
-                    if (_quotas[cell] > 0)
+					if (_quotas[cell] > minimum)
                     {
                         _quotas[cell]--;
                         difference++;
@@ -347,6 +411,19 @@ namespace PlanetIO
 
         private int PickCell(int sourceCell)
         {
+			if (_totalFood >= CellCount && _placed < _totalFood)
+			{
+				int start = _random.Next(CellCount);
+				for (int offset = 0; offset < CellCount; offset++)
+				{
+					int candidate = (start + offset) % CellCount;
+					if (_counts[candidate] == 0)
+					{
+						return candidate;
+					}
+				}
+			}
+
             bool avoidSource = sourceCell != NoCell && NextFloat() >= _settings.LocalRegrowChance;
 
             float total = FillWeights(sourceCell, avoidSource, true);
@@ -411,21 +488,24 @@ namespace PlanetIO
         {
             return new Vector2(
                 _bounds.xMin + (cell % _columns + 0.5f) * _cellWidth,
-                _bounds.yMin + (cell / _columns + 0.5f) * _cellHeight);
+				_bounds.yMin + (cell / _columns + 0.5f) * _cellHeight
+			);
         }
 
         private Vector2 RandomPointInCell(int cell)
         {
             return new Vector2(
                 _bounds.xMin + (cell % _columns + NextFloat()) * _cellWidth,
-                _bounds.yMin + (cell / _columns + NextFloat()) * _cellHeight);
+				_bounds.yMin + (cell / _columns + NextFloat()) * _cellHeight
+			);
         }
 
         private Vector2 ClampToBounds(Vector2 position)
         {
             return new Vector2(
                 Mathf.Clamp(position.x, _bounds.xMin, _bounds.xMax),
-                Mathf.Clamp(position.y, _bounds.yMin, _bounds.yMax));
+				Mathf.Clamp(position.y, _bounds.yMin, _bounds.yMax)
+			);
         }
 
         private Vector2 RandomInsideCircle()

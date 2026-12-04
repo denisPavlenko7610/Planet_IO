@@ -212,7 +212,7 @@ MonoBehaviour:
   _spriteRenderer: {fileID: 163752541173436847}
   _enemyFoodGrowthMultiplier: 0.01
   _enemyCometDamageMultiplier: 0.5
-  _eatSizeRatio: 1.08
+  _eatSizeRatio: 1.2
   _initialCapacity: 0.1
 --- !u!114 &2383583056927174933
 MonoBehaviour:

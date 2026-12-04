@@ -139,22 +139,44 @@ namespace PlanetIO.Tests
         [UnityTest, Explicit("Manual balance measurement: ten simulated minutes of uninterrupted feeding."), Timeout(240000)]
         public IEnumerator GrowthPace_ContinuousFeedingRecordsMilestones()
         {
-            yield return StartMoonGame();
-            Player player = FindLocalPlayer();
-            player.Capacity = 0.081f;
-            SetMoonField(player, "_invincibilityTimeRemaining", 10000f);
-            foreach (Enemy enemy in Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude))
-            {
-                enemy.GetComponent<Collider2D>().enabled = false;
-                enemy.GetComponent<EnemyMovement>().enabled = false;
-                enemy.enabled = false;
-            }
-            foreach (Comet comet in Object.FindObjectsByType<Comet>(FindObjectsInactive.Exclude))
-                comet.GetComponent<Collider2D>().enabled = false;
-            player.GetComponent<PlanetGravity>().enabled = false;
-            var scope = Object.FindFirstObjectByType<PlanetIO.Bootstrap.GameLifetimeScope>();
-            ((System.IDisposable)scope.Container.Resolve<IWorldEvents>()).Dispose();
-            MapFeatureField.Reset();
+			yield return RecordGrowthPace(false, PlanetSizeRules.MaximumCapacity);
+		}
+
+		[UnityTest, Explicit("Automated pilot with opponents and comets for the candidate mass cap."), Timeout(240000)]
+		public IEnumerator GrowthPace_CandidateCapWithBotsAndComets()
+		{
+			yield return RecordGrowthPace(true, 16f);
+		}
+
+		[UnityTest, Explicit("Automated growth check for perks that change orbit framing and magnet reach."), Timeout(240000)]
+		public IEnumerator GrowthPace_OrbitAndSurveyorDuringControlledFeeding()
+		{
+			yield return RecordGrowthPace(false, PlanetSizeRules.MaximumCapacity, selectSpecializations: true);
+		}
+
+		private static IEnumerator RecordGrowthPace(bool liveArena, float cap, bool selectSpecializations = false)
+		{
+			yield return StartMoonGame(dailyWorld: liveArena);
+			Player player = FindLocalPlayer();
+			SetMoonField(player, "_maxCapacity", cap);
+			player.Capacity = 0.081f;
+			if (!liveArena)
+			{
+				SetMoonField(player, "_invincibilityTimeRemaining", 10000f);
+				foreach (Enemy enemy in Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude))
+				{
+					enemy.GetComponent<Collider2D>().enabled = false;
+					enemy.GetComponent<EnemyMovement>().enabled = false;
+					enemy.enabled = false;
+				}
+				foreach (Comet comet in Object.FindObjectsByType<Comet>(FindObjectsInactive.Exclude))
+					comet.GetComponent<Collider2D>().enabled = false;
+				player.GetComponent<PlanetGravity>().enabled = false;
+				PlanetIO.Bootstrap.GameLifetimeScope scope = Object.FindFirstObjectByType<PlanetIO.Bootstrap.GameLifetimeScope>();
+				((System.IDisposable)scope.Container.Resolve<IWorldEvents>()).Dispose();
+				MapFeatureField.Reset();
+			}
+
             FoodRecord[] foods = AllFood();
             PlayerMovement movement = player.GetComponent<PlayerMovement>();
             FoodRecord target = foods.OrderBy(food => (food.Position - (Vector2)player.transform.position).sqrMagnitude).First();
@@ -163,15 +185,20 @@ namespace PlanetIO.Tests
             float start = Time.time;
             float oldScale = Time.timeScale;
             float oldMaximum = Time.maximumDeltaTime;
-            float[] thresholds = { 0.35f, 0.8f, 1.4f, 2f, 4f, 8f };
-            float[] reached = { -1f, -1f, -1f, -1f, -1f, -1f };
+            float[] thresholds = { 0.35f, 0.8f, 1.4f, 2f, 4f, 8f, 16f };
+            float[] reached = { -1f, -1f, -1f, -1f, -1f, -1f, -1f };
             int[] sampleTimes = { 60, 180, 240, 360, 480, 600 };
             int sample = 0;
             float lastDiagnostic = -20f;
             float lastGrowthMass = player.Capacity;
             float lastGrowthTime = 0f;
-            var skippedUntil = new System.Collections.Generic.Dictionary<FoodRecord, float>();
-            var report = new System.Text.StringBuilder("Automated nearest-food pilot; no boosts, opponents or events; no perks; 8x simulation.\n");
+            System.Collections.Generic.Dictionary<FoodRecord, float> skippedUntil = new();
+			string path = selectSpecializations
+				? "Logs/GrowthPace-Specializations.txt"
+				: liveArena ? "Logs/GrowthPace-Live.txt" : "Logs/GrowthPace.txt";
+			string perks = selectSpecializations ? "Wide Orbit and Surveyor from tier II" : "no perks";
+			System.Text.StringBuilder report = new($"Automated nearest-food pilot, cap={cap:F0}, live arena={liveArena}; no boosts, {perks}; 8x simulation.\n");
+			bool selected = false;
             Time.timeScale = 8f;
             Time.maximumDeltaTime = 0.1f;
             try
@@ -179,6 +206,14 @@ namespace PlanetIO.Tests
                 while (Time.time - start < 600f && !player.IsDefeated)
                 {
                     float elapsed = Time.time - start;
+					if (selectSpecializations && !selected && player.Tier >= 2)
+					{
+						GrantPerk(player, PerkId.WideOrbit);
+						GrantPerk(player, PerkId.Surveyor);
+						selected = true;
+						report.AppendLine($"Selected Wide Orbit and Surveyor at t={elapsed:F1}s.");
+					}
+
                     for (int i = 0; i < thresholds.Length; i++)
                         if (reached[i] < 0f && player.Capacity >= thresholds[i]) reached[i] = elapsed;
                     if (sample < sampleTimes.Length && elapsed >= sampleTimes[sample])
@@ -186,7 +221,7 @@ namespace PlanetIO.Tests
                         report.AppendLine($"t={sampleTimes[sample]}s mass={player.Capacity:F4}");
                         sample++;
 						System.IO.Directory.CreateDirectory("Logs");
-						System.IO.File.WriteAllText("Logs/GrowthPace.txt", report.ToString());
+						System.IO.File.WriteAllText(path, report.ToString());
                     }
                     if (player.Capacity > lastGrowthMass + 0.001f)
                     {
@@ -225,10 +260,18 @@ namespace PlanetIO.Tests
                 report.AppendLine($"End: t={Time.time - start:F1}s mass={player.Capacity:F4}; defeated={player.IsDefeated}");
                 for (int i = 0; i < thresholds.Length; i++) report.AppendLine($"mass={thresholds[i]:F2} reached={reached[i]:F1}s (-1 = not reached)");
 				System.IO.Directory.CreateDirectory("Logs");
-				System.IO.File.WriteAllText("Logs/GrowthPace.txt", report.ToString());
+				System.IO.File.WriteAllText(path, report.ToString());
                 Debug.Log(report.ToString());
-                Assert.That(player.IsDefeated, Is.False);
-                Assert.That(player.Capacity, Is.GreaterThan(0.081f));
+				if (selectSpecializations)
+				{
+					Assert.That(selected, Is.True);
+				}
+
+				if (!liveArena)
+				{
+					Assert.That(player.IsDefeated, Is.False);
+					Assert.That(player.Capacity, Is.GreaterThan(0.081f));
+				}
             }
             finally
             {
@@ -281,7 +324,8 @@ namespace PlanetIO.Tests
             Camera camera = Camera.main;
             float baseline = 0f;
             float previousMaximumDiameter = 0f;
-            foreach (float mass in new[] { 0.081f, 2f, 8f })
+			SetMoonField(player, "_maxCapacity", 16f);
+            foreach (float mass in new[] { 0.081f, 2f, 8f, 16f })
             {
                 player.Capacity = mass;
                 yield return new WaitForSeconds(mass < 1f ? 1.5f : 3.5f);
@@ -297,8 +341,40 @@ namespace PlanetIO.Tests
                 {
                     Assert.That(player.Capacity, Is.EqualTo(8f));
                     Assert.That(diameter, Is.GreaterThan(previousMaximumDiameter));
+					previousMaximumDiameter = diameter;
                 }
+
+				if (mass == 16f)
+				{
+					player.Capacity = 17f;
+					Assert.That(player.Capacity, Is.EqualTo(16f));
+					Assert.That(diameter, Is.GreaterThanOrEqualTo(previousMaximumDiameter * 0.98f));
+					Assert.That(player.BodyRadius, Is.GreaterThan(2f));
+					float originalAspect = camera.aspect;
+					try
+					{
+						foreach (float aspect in new[] { 16f / 9f, 9f / 16f })
+						{
+							camera.aspect = aspect;
+							yield return new WaitForSeconds(1.25f);
+							float orbit = MoonRules.OuterExtent(player.BodyRadius);
+							Vector3 center = player.transform.position;
+							Vector3 minimum = camera.WorldToViewportPoint(center - new Vector3(orbit, orbit));
+							Vector3 maximum = camera.WorldToViewportPoint(center + new Vector3(orbit, orbit));
+							Assert.That(minimum.x, Is.GreaterThan(0f));
+							Assert.That(minimum.y, Is.GreaterThan(0f));
+							Assert.That(maximum.x, Is.LessThan(1f));
+							Assert.That(maximum.y, Is.LessThan(1f));
+							Debug.Log($"Candidate cap 16: aspect={aspect:F3}, zoom={camera.orthographicSize:F3}, moon extent={orbit:F3}");
+						}
+					}
+					finally
+					{
+						camera.aspect = originalAspect;
+					}
+				}
             }
+
             SessionHudView hud = Object.FindFirstObjectByType<SessionHudView>();
 			hud.ShowPerkOffer("Choose a perk", new PerkOfferCard[]
 			{

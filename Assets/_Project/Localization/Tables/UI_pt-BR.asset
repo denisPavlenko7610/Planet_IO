@@ -620,6 +620,74 @@ MonoBehaviour:
     m_Localized: "N\xE3o foi poss\xEDvel carregar a partida. Tente novamente."
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076552101888
+    m_Localized: Planeta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679744
+    m_Localized: Massa / limite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679745
+    m_Localized: Velocidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679746
+    m_Localized: Velocidade no impulso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679747
+    m_Localized: "Alcance do \xEDm\xE3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679748
+    m_Localized: Luas prontas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679749
+    m_Localized: As luas interceptam cometas e interrompem capturas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679750
+    m_Localized: Sem vantagens ativas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679751
+    m_Localized: 'Vantagens para escolher: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679752
+    m_Localized: "Pr\xF3xima vantagem com massa {0:0.##}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679753
+    m_Localized: Todos os marcos de vantagens atingidos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679754
+    m_Localized: Impulso de fuga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679755
+    m_Localized: +12% de velocidade no impulso e resposta de curva 25% mais curta. Custo +35%.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679756
+    m_Localized: "\xD3rbita ampla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679757
+    m_Localized: "Raio da \xF3rbita das luas +25%. Velocidade orbital \u221225%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679758
+    m_Localized: Explorador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076719874048
+    m_Localized: "Marca grupos de comida pr\xF3ximos no minimapa. Alcance extra do \xEDm\xE3 \u221225%."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

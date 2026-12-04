@@ -83,6 +83,36 @@ namespace PlanetIO.Tests
             }
         }
 
+		[Test]
+		public void Coverage_SeedsEachSectorAndRestoresAnEmptySectorBeforeRichFields()
+		{
+			FoodFieldMap map = CreateMap();
+			for (int index = 0; index < map.CellCount; index++)
+			{
+				int cell = map.Reserve(FoodFieldMap.NoCell);
+				Assert.That(map.CellOf(map.SamplePosition(cell)), Is.EqualTo(cell));
+			}
+
+			for (int cell = 0; cell < map.CellCount; cell++)
+			{
+				Assert.That(map.GetCount(cell), Is.EqualTo(1));
+			}
+
+			while (map.PlacedCount < TotalFood)
+			{
+				map.Reserve(FoodFieldMap.NoCell);
+			}
+
+			int edge = map.CellOf(new Vector2(-209f, -124f));
+			while (map.GetCount(edge) > 0)
+			{
+				map.Release(edge);
+			}
+
+			Assert.That(map.RelocateField(), Is.True);
+			Assert.That(map.Reserve(edge), Is.EqualTo(edge));
+		}
+
         [Test]
         public void DepletedCell_AttractsTheNextRespawns()
         {

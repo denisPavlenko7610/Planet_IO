@@ -115,40 +115,40 @@ namespace PlanetIO.Tests
             Assert.That(CometRules.IsOutsideView(comet.transform.position, player.transform.position), Is.True);
         }
 
-        [UnityTest, Timeout(60000)]
-        public IEnumerator Comets_FoodReusesAmbientMassHonorsBudgetAndReturnsToFields()
-        {
-            yield return StartMoonGame();
-            FoodSpawner spawner = Object.FindFirstObjectByType<FoodSpawner>();
-            var trail = (Dictionary<FoodRecord, float>)typeof(FoodSpawner)
-                .GetField("_cometFood", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(spawner);
-            foreach (FoodRecord food in trail.Keys.ToArray()) spawner.Respawn(food);
-            FoodRecord[] before = AllFood();
-            var positions = before.ToDictionary(food => food, food => food.Position);
-            float totalMass = before.Sum(food => food.GetGrowth(0.002f));
-            Vector2 destination = new(170f, 110f);
-            for (int index = 0; index < CometRules.MaximumTrailFood + 5; index++)
-            {
-                spawner.TryLeaveCometFood(destination);
-            }
+		[UnityTest, Timeout(60000)]
+		public IEnumerator Comets_TrailUsesSeparatePersistentSlotsAndLeavesAmbientFoodInPlace()
+		{
+			yield return StartMoonGame();
+			FoodSpawner spawner = Object.FindFirstObjectByType<FoodSpawner>();
+			foreach (FoodRecord trail in AllFood().Where(food => food.IsCometTrail))
+			{
+				spawner.Respawn(trail);
+			}
 
-            Assert.That(trail.Count, Is.InRange(1, CometRules.MaximumTrailFood));
-            FoodRecord[] after = AllFood();
-            Assert.That(after.Length, Is.EqualTo(before.Length));
-            Assert.That(after.Sum(food => food.GetGrowth(0.002f)), Is.EqualTo(totalMass).Within(1e-5f));
-            foreach (FoodRecord food in trail.Keys)
-            {
-                Assert.That(food.ValueMultiplier, Is.EqualTo(1f));
-                Assert.That(food.IsDropped, Is.False);
-                Assert.That(food.DensityCell, Is.EqualTo(-1));
-                Assert.That(food.Position, Is.Not.EqualTo(positions[food]));
-            }
+			Dictionary<ulong, Vector2> ambient = AllFood().Where(food => !food.IsDropped)
+				.ToDictionary(food => food.Id, food => food.Position);
+			Vector2 destination = new(170f, 110f);
+			for (int index = 0; index < CometRules.MaximumTrailFood + 5; index++)
+			{
+				spawner.TryLeaveCometFood(destination);
+			}
 
-            FoodRecord[] moved = trail.Keys.ToArray();
-            spawner.World.Advance(CometRules.FoodLifetime + 0.01f);
-            typeof(FoodSpawner).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(spawner, null);
-            Assert.That(trail.Count, Is.Zero);
-            Assert.That(moved.All(food => food.DensityCell >= 0), Is.True);
-        }
-    }
+			FoodRecord[] trails = AllFood().Where(food => food.IsCometTrail).ToArray();
+			Assert.That(trails, Has.Length.EqualTo(CometRules.MaximumTrailFood));
+			Assert.That(trails.All(food => food.Position == destination && food.ValueMultiplier == 1f && !food.IsDropped), Is.True);
+			foreach ((ulong id, Vector2 position) in ambient)
+			{
+				Assert.That(spawner.World.Find(id).Position, Is.EqualTo(position));
+			}
+
+			ulong[] ids = trails.Select(food => food.Id).ToArray();
+			spawner.World.Advance(120f);
+			typeof(FoodSpawner).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(spawner, null);
+			Assert.That(ids.All(id => spawner.World.Find(id)?.Position == destination), Is.True);
+
+			spawner.Respawn(trails[0]);
+			Assert.That(spawner.World.Find(ids[0]), Is.Null);
+			Assert.That(spawner.TryLeaveCometFood(destination), Is.True);
+		}
+	}
 }

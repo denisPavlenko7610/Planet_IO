@@ -10,12 +10,17 @@ namespace PlanetIO
 		public const float BaseReach = 0.2f;
 		public const float PullSpeed = 5f;
 
-        public static float Reach(float bodyRadius, float baseReach, float perkMultiplier)
-        {
-            float growth = Mathf.Pow(
-                Mathf.Max(1f, bodyRadius / ReferenceBodyRadius),
-                ReachGrowthExponent);
-            return bodyRadius + baseReach * Mathf.Max(0f, perkMultiplier) * growth;
-        }
+		public static float Reach(float bodyRadius, float baseReach, float perkMultiplier, float capacity = 0f)
+		{
+			float growthRadius = bodyRadius;
+			if (capacity > PlanetSizeRules.LateGrowthCapacity)
+			{
+				growthRadius *= PlanetSizeRules.Scale(PlanetSizeRules.LateGrowthCapacity) / PlanetSizeRules.Scale(capacity);
+			}
+
+			float growth = Mathf.Pow(Mathf.Max(1f, growthRadius / ReferenceBodyRadius), ReachGrowthExponent);
+
+			return bodyRadius + baseReach * Mathf.Max(0f, perkMultiplier) * growth;
+		}
     }
 }

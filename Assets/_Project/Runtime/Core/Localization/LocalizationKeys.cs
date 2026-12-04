@@ -159,6 +159,24 @@ namespace PlanetIO
         public const string PerkPredatorName = "perk.predator.name";
         public const string PerkPredatorDesc = "perk.predator.desc";
 
+		public const string HudPlanet = "hud.planet";
+		public const string HudPlanetMass = "hud.planet.mass";
+		public const string HudPlanetSpeed = "hud.planet.speed";
+		public const string HudPlanetBoost = "hud.planet.boost";
+		public const string HudPlanetMagnet = "hud.planet.magnet";
+		public const string HudPlanetMoons = "hud.planet.moons";
+		public const string HudMoonRole = "hud.planet.moon_role";
+		public const string HudPlanetNoPerks = "hud.planet.empty";
+		public const string HudPlanetChoices = "hud.planet.choices";
+		public const string HudPlanetNext = "hud.planet.next";
+		public const string HudPlanetComplete = "hud.planet.complete";
+		public const string PerkEscapeBurnName = "perk.escape_burn.name";
+		public const string PerkEscapeBurnDesc = "perk.escape_burn.desc";
+		public const string PerkWideOrbitName = "perk.wide_orbit.name";
+		public const string PerkWideOrbitDesc = "perk.wide_orbit.desc";
+		public const string PerkSurveyorName = "perk.surveyor.name";
+		public const string PerkSurveyorDesc = "perk.surveyor.desc";
+
         public static string PerkName(PerkId id) => id switch
         {
             PerkId.IonTrail => PerkIonTrailName,
@@ -169,6 +187,9 @@ namespace PlanetIO
             PerkId.GravityWell => PerkGravityWellName,
             PerkId.NebulaVeil => PerkNebulaVeilName,
             PerkId.CometRider => PerkCometRiderName,
+			PerkId.EscapeBurn => PerkEscapeBurnName,
+			PerkId.WideOrbit => PerkWideOrbitName,
+			PerkId.Surveyor => PerkSurveyorName,
             _ => PerkPredatorName
         };
 
@@ -182,6 +203,9 @@ namespace PlanetIO
             PerkId.GravityWell => PerkGravityWellDesc,
             PerkId.NebulaVeil => PerkNebulaVeilDesc,
             PerkId.CometRider => PerkCometRiderDesc,
+			PerkId.EscapeBurn => PerkEscapeBurnDesc,
+			PerkId.WideOrbit => PerkWideOrbitDesc,
+			PerkId.Surveyor => PerkSurveyorDesc,
             _ => PerkPredatorDesc
         };
 
@@ -238,7 +262,12 @@ namespace PlanetIO
             PerkHeavyMoonsName, PerkHeavyMoonsDesc, PerkAblativeCrustName, PerkAblativeCrustDesc,
             PerkSolarSailName, PerkSolarSailDesc, PerkGravityWellName, PerkGravityWellDesc,
             PerkNebulaVeilName, PerkNebulaVeilDesc, PerkCometRiderName, PerkCometRiderDesc,
-            PerkPredatorName, PerkPredatorDesc
+            PerkPredatorName, PerkPredatorDesc,
+			HudPlanet, HudPlanetMass, HudPlanetSpeed, HudPlanetBoost,
+			HudPlanetMagnet, HudPlanetMoons, HudMoonRole, HudPlanetNoPerks,
+			HudPlanetChoices, HudPlanetNext, HudPlanetComplete, PerkEscapeBurnName,
+			PerkEscapeBurnDesc, PerkWideOrbitName, PerkWideOrbitDesc, PerkSurveyorName,
+			PerkSurveyorDesc
         };
     }
 }

@@ -6,6 +6,7 @@ using System.Threading;
 using NUnit.Framework;
 using PlanetIO.Application;
 using PlanetIO.Bootstrap;
+using PlanetIO.UI.Hud;
 using RD.Save;
 using RD.Settings;
 using UnityEngine;
@@ -157,6 +158,102 @@ namespace PlanetIO.Tests
 
             Assert.That(progression.Xp - afterFirst, Is.EqualTo(XpRules.RunXp(stats.Current)));
         }
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator DefeatPanel_ReenableBindsPlayAgainOnceAndAnimatesRank()
+		{
+			yield return StartMoonGame();
+
+			SessionHudView view = Object.FindAnyObjectByType<SessionHudView>();
+			view.enabled = false;
+			view.enabled = true;
+			Assert.That(view.IsDefeatVisible, Is.False);
+
+			view.ShowDefeat("Defeat", "Run finished");
+			view.ShowRunResult("Details", "Rank", 0.2f, 0.6f, true, "Reward");
+			VisualElement rankFill = view.GetComponent<UIDocument>().rootVisualElement.Q("rank-fill");
+			Assert.That(rankFill.style.width.value.value, Is.EqualTo(20f).Within(0.01f));
+
+			yield return new WaitForSecondsRealtime(1.4f);
+
+			Assert.That(rankFill.style.width.value.value, Is.EqualTo(60f).Within(0.01f));
+			int requests = 0;
+			void CountRequest() => requests++;
+
+			view.PlayAgainRequested += CountRequest;
+			try
+			{
+				Click(FindButton("play-again"));
+				Assert.That(requests, Is.EqualTo(1));
+			}
+			finally
+			{
+				view.PlayAgainRequested -= CountRequest;
+				view.HideDefeat();
+			}
+		}
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator Progress_DoubleDustIgnoresAnAdFromThePreviousDefeat()
+		{
+			yield return StartMoonGame();
+
+			Player player = PrepareMoonPlayer();
+			IProgressionService progression = Resolve<IProgressionService>();
+			DeferredRewardedAd ads = new();
+			using RunResultService results = new(
+				Resolve<IPlayerProfileService>(),
+				new FixedRunReward(),
+				ResolveGame<ILocalPlayerProvider>(),
+				progression,
+				ads,
+				Resolve<IAnalyticsService>()
+			);
+			results.Start();
+
+			player.Defeat();
+			results.DoubleDust();
+			Action<bool> previousAd = ads.Completion;
+			Assert.That(previousAd, Is.Not.Null);
+
+			results.PlayAgain();
+			yield return null;
+
+			results.Tick();
+
+			SetMoonField(player, "_invincibilityTimeRemaining", 0f);
+			player.Defeat();
+			results.DoubleDust();
+			Action<bool> currentAd = ads.Completion;
+			int dustBefore = progression.Dust;
+
+			Assert.That(currentAd, Is.Not.Null.And.Not.SameAs(previousAd));
+			previousAd(true);
+			Assert.That(progression.Dust, Is.EqualTo(dustBefore));
+
+			currentAd(true);
+			Assert.That(progression.Dust, Is.EqualTo(dustBefore + FixedRunReward.Dust));
+		}
+
+		private sealed class DeferredRewardedAd : IRewardedAdsService
+		{
+			public bool CanShowAd => true;
+
+			public Action<bool> Completion { get; private set; }
+
+			public void Initialize() { }
+
+			public void LoadAd() { }
+
+			public void Show(Action<bool> onCompleted) => Completion = onCompleted;
+		}
+
+		private sealed class FixedRunReward : IRunCompletionService
+		{
+			public const int Dust = 10;
+
+			public RunReward Complete(RunSummary summary, int killerTier) => new(0, Dust, 0, 0, 1, 1, 0);
+		}
 
         [UnityTest, Timeout(60000)]
         public IEnumerator Progress_TrackerCountsKillsPerksAndTier()

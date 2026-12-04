@@ -15,11 +15,8 @@ namespace PlanetIO.Application
 		private const double GuestReadinessTimeoutSeconds = 15d;
 
         private readonly FoodSpawner _foodSpawner;
-        private readonly CometSpawner _cometSpawner;
-        private readonly EnemySpawner _enemySpawner;
+		private readonly MatchWorldInitializer _worldInitializer;
         private readonly FoodPool _foodsPool;
-        private readonly ObjectPool<Comet> _cometsPool;
-        private readonly ObjectPool<Enemy> _enemyPool;
         private readonly NetworkManager _networkManager;
         private readonly NetworkWorldReadyState _worldReadyState;
         private readonly IGameLoadingView _loadingView;
@@ -43,14 +40,12 @@ namespace PlanetIO.Application
 		)
         {
             _foodSpawner = pointSpawner ?? throw new ArgumentNullException(nameof(pointSpawner));
-            _cometSpawner = cometSpawner ?? throw new ArgumentNullException(nameof(cometSpawner));
-            _enemySpawner = enemySpawner ?? throw new ArgumentNullException(nameof(enemySpawner));
-            _foodsPool = pointsPool ?? throw new ArgumentNullException(nameof(pointsPool));
-            _cometsPool = cometsPool ?? throw new ArgumentNullException(nameof(cometsPool));
-            _enemyPool = enemyPool ?? throw new ArgumentNullException(nameof(enemyPool));
+			_foodsPool = pointsPool ?? throw new ArgumentNullException(nameof(pointsPool));
             _networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
             _worldReadyState = worldReadyState ?? throw new ArgumentNullException(nameof(worldReadyState));
-            _loadingView = loadingView ?? throw new ArgumentNullException(nameof(loadingView));
+			_loadingView = loadingView ?? throw new ArgumentNullException(nameof(loadingView));
+			_worldInitializer = new MatchWorldInitializer(
+				_foodSpawner, cometSpawner, enemySpawner, _foodsPool, cometsPool, enemyPool, _worldReadyState);
         }
 
         public event Action<GameState, GameState> StateChanged;
@@ -117,7 +112,7 @@ namespace PlanetIO.Application
             if (State == GameState.Playing) _loadingView.Hide();
             switch (State)
             {
-                case GameState.WaitingForPlayers when IsSessionReady():
+				case GameState.WaitingForPlayers when IsArenaReady():
                     TransitionTo(GameState.Playing);
                     _loadingView.Hide();
                     break;
@@ -171,69 +166,7 @@ namespace PlanetIO.Application
 				return State == GameState.Initializing && _networkManager.IsListening;
 			}
 
-            if (!CanInitializeWorld())
-            {
-                return false;
-            }
-
-            _cometSpawner.Initialize(_cometsPool);
-            _enemySpawner.Initialize(_enemyPool);
-
-			if (!await SpawnFreshWorldAsync(cancellation))
-			{
-				return false;
-			}
-
-			if (!CanInitializeWorld())
-			{
-				return false;
-			}
-
-			_foodSpawner.MarkWorldReady();
-			_worldReadyState.MarkReady();
-
-			return true;
-		}
-
-		private async Awaitable<bool> SpawnFreshWorldAsync(CancellationToken cancellation)
-		{
-			const int spawnBatchSize = 20;
-			int pointsCount = _foodsPool.Capacity;
-			int cometsCount = _cometsPool.Capacity;
-			int enemiesCount = _enemyPool.Capacity;
-			int maxCount = Mathf.Max(pointsCount, cometsCount, enemiesCount);
-
-			for (int i = 0; i < maxCount; i++)
-			{
-				cancellation.ThrowIfCancellationRequested();
-
-				if (!CanInitializeWorld())
-				{
-					return false;
-				}
-
-				if (i < pointsCount)
-				{
-					_foodSpawner.CreateObject();
-				}
-
-				if (i < cometsCount)
-				{
-					_cometSpawner.CreateObject();
-				}
-
-				if (i < enemiesCount)
-				{
-					_enemySpawner.CreateObject();
-				}
-
-				if (i % spawnBatchSize == spawnBatchSize - 1)
-				{
-					await Awaitable.NextFrameAsync(cancellation);
-				}
-			}
-
-			return true;
+			return await _worldInitializer.InitializeAsync(CanInitializeWorld, cancellation);
 		}
 
         private bool CanInitializeWorld() =>
@@ -241,7 +174,7 @@ namespace PlanetIO.Application
             _networkManager.IsListening &&
             _networkManager.IsServer;
 
-        private bool IsSessionReady()
+		private bool IsArenaReady()
         {
             if (!IsSessionAlive() || !_worldReadyState.IsReady || !_foodSpawner.IsReplicaReady)
             {

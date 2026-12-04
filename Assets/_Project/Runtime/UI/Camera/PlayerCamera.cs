@@ -85,7 +85,7 @@ namespace PlanetIO.UI.Camera
 
 			float requiredView = _player.MoonSlots > 0
 				? CameraZoomRules.MoonView(
-					MoonRules.OuterExtent(_player.BodyRadius),
+					_player.MoonExtent,
 					_moonViewMargin,
 					Camera.aspect,
 					_lookAheadFactor

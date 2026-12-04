@@ -618,6 +618,74 @@ MonoBehaviour:
     m_Localized: "No se pudo cargar la partida. Int\xE9ntalo de nuevo."
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076552101888
+    m_Localized: Planeta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679744
+    m_Localized: "Masa / l\xEDmite"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679745
+    m_Localized: Velocidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679746
+    m_Localized: Velocidad de impulso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679747
+    m_Localized: "Alcance del im\xE1n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679748
+    m_Localized: Lunas listas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679749
+    m_Localized: Las lunas interceptan cometas e interrumpen capturas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679750
+    m_Localized: Sin ventajas activas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679751
+    m_Localized: 'Ventajas por elegir: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679752
+    m_Localized: "Pr\xF3xima ventaja con {0:0.##} de masa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679753
+    m_Localized: Todos los hitos de ventajas alcanzados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679754
+    m_Localized: Impulso de escape
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679755
+    m_Localized: "+12 % de velocidad de impulso y respuesta de giro 25 % m\xE1s corta. Coste +35 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679756
+    m_Localized: "\xD3rbita amplia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679757
+    m_Localized: "Radio orbital de las lunas +25 %. Velocidad orbital \u221225 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679758
+    m_Localized: Explorador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076719874048
+    m_Localized: "Marca grupos cercanos de comida en el minimapa. Alcance extra del im\xE1n \u221225 %."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

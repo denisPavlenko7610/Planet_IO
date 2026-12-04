@@ -113,9 +113,14 @@ namespace PlanetIO
                 return;
             }
 
-            UpdateDirection();
+			bool boosting = _isBoosting && _player.IsBoosting && _player.CanBoost;
+			UpdateDirection(boosting);
+			_currentSpeed = EffectiveSpeed(boosting);
+			Move();
+		}
 
-            bool boosting = _isBoosting && _player.IsBoosting && _player.CanBoost;
+		public float EffectiveSpeed(bool boosting)
+		{
             float targetSpeed = boosting
                 ? _boostSpeed * PerkRules.BoostSpeedMultiplier(_player.PerkMask)
                 : _normalSpeed;
@@ -126,9 +131,8 @@ namespace PlanetIO
                 _minimumSpeedMultiplier
             );
 
-            _currentSpeed = targetSpeed * speedMultiplier * _player.SpeedMultiplier;
-            Move();
-        }
+			return targetSpeed * speedMultiplier * _player.SpeedMultiplier;
+		}
 
         public void Move()
         {
@@ -147,7 +151,7 @@ namespace PlanetIO
             }
         }
 
-        private void UpdateDirection()
+		private void UpdateDirection(bool boosting)
         {
             float current = Mathf.Atan2(Direction.y, Direction.x) * Mathf.Rad2Deg;
             float target = Mathf.Atan2(_desiredDirection.y, _desiredDirection.x) * Mathf.Rad2Deg;
@@ -155,7 +159,7 @@ namespace PlanetIO
                 current,
                 target,
                 ref _turnVelocity,
-                _turnSmoothTime,
+				_turnSmoothTime * (boosting ? PerkRules.BoostTurnTimeMultiplier(_player.PerkMask) : 1f),
                 _turnSpeed,
                 Time.fixedDeltaTime
             );

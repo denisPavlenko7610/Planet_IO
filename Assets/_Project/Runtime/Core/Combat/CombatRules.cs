@@ -4,7 +4,10 @@ namespace PlanetIO
 {
     public static class CombatRules
     {
-        public const float DefaultEatSizeRatio = 1.08f;
+        public const float DefaultEatSizeRatio = 1.20f;
+		public const float CaptureSeconds = 0.45f;
+		public const float CaptureRecoverySeconds = 0.25f;
+		public const float MaximumDirectCaptureFraction = 0.10f;
         public const float LeaderBountyMultiplier = 1.25f;
         public const float LootMassFraction = 0.6f;
 
@@ -17,6 +20,16 @@ namespace PlanetIO
         {
             return Mathf.Max(0f, victimCapacity) * Mathf.Clamp01(absorbFraction);
         }
+
+		public static float DirectCaptureMass(float attackerCapacity, float absorbableMass)
+		{
+			return Mathf.Min(Mathf.Max(0f, absorbableMass), Mathf.Max(0f, attackerCapacity) * MaximumDirectCaptureFraction);
+		}
+
+		public static float CaptureLoot(float victimMass, float absorbableMass, float baseAbsorbableMass, float gainedMass)
+		{
+			return Mathf.Max(0f, victimMass + (absorbableMass - baseAbsorbableMass) - gainedMass);
+		}
 
 		public static float LootSourceCapacity(float lostMass)
 		{

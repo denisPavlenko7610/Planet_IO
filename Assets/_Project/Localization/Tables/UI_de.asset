@@ -620,6 +620,74 @@ MonoBehaviour:
     m_Localized: Das Spiel konnte nicht geladen werden. Versuche es erneut.
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076552101888
+    m_Localized: Planet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679744
+    m_Localized: Masse / Limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679745
+    m_Localized: Tempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679746
+    m_Localized: Boosttempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679747
+    m_Localized: Magnetradius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679748
+    m_Localized: Monde bereit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679749
+    m_Localized: Monde fangen Kometen ab und unterbrechen Gefangennahmen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679750
+    m_Localized: Keine aktiven Extras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679751
+    m_Localized: 'Offene Extra-Wahlen: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679752
+    m_Localized: "N\xE4chstes Extra bei Masse {0:0.##}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679753
+    m_Localized: Alle Extra-Meilensteine erreicht
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679754
+    m_Localized: Fluchtboost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679755
+    m_Localized: "+12 % Boosttempo, 25 % k\xFCrzere Lenkreaktion. Boostkosten +35 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679756
+    m_Localized: Weite Umlaufbahn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679757
+    m_Localized: Mondbahn 25 % weiter. Monde kreisen 25 % langsamer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679758
+    m_Localized: "Sp\xE4her"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076719874048
+    m_Localized: "Markiert nahe Futterfelder auf der Minikarte. Zus\xE4tzliche Magnetreichweite \u221225 %."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1007,12 +1007,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 405c0dc0fc31438d8f9d8c53304081eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _minimumObjectScale: 0.4
-  _maximumObjectScale: 1
-  _horizontalSpawnRange: {x: -210, y: 210}
-  _verticalSpawnRange: {x: -125, y: 150}
-  _droppedPointLifetime: 10
-  _lootLifetime: 20
   _goldenChance: 0.04
 --- !u!114 &1158107521
 MonoBehaviour:

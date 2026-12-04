@@ -21,6 +21,8 @@ namespace PlanetIO
             NetworkVariableReadPermission.Everyone,
             NetworkVariableWritePermission.Server);
 
+		private readonly NetworkVariable<bool> _moonsUnlocked = new(false);
+
         private readonly MoonLoadout _moons = new();
         private readonly Collider2D[] _moonContacts = new Collider2D[MoonContactBuffer];
         private readonly Collider2D[] _clashContacts = new Collider2D[MoonClashBuffer];
@@ -36,7 +38,13 @@ namespace PlanetIO
 
         public byte MoonMask => IsSpawned ? _networkMoonMask.Value : (byte)0;
 
-        public int MoonSlots => SlotsForTier(Tier);
+		public int MoonSlots => IsSpawned && _moonsUnlocked.Value ? TierRules.MoonSlots(2) + MoonSlotBonus : 0;
+
+		public float MoonExtent => MoonRules.OuterExtent(BodyRadius, MoonOrbitMultiplier);
+
+		public virtual float MoonOrbitMultiplier => 1f;
+
+		public virtual float MoonOrbitSpeedMultiplier => 1f;
 
         public virtual int MoonSlotBonus => 0;
 
@@ -46,11 +54,16 @@ namespace PlanetIO
         {
         }
 
-        private int SlotsForTier(int tier)
-        {
-            int baseSlots = TierRules.MoonSlots(tier);
-            return baseSlots > 0 ? Mathf.Min(MoonLoadout.MaxSlots, baseSlots + MoonSlotBonus) : 0;
-        }
+		public void ResetMoonMilestone()
+		{
+			if (!IsServer || !IsSpawned)
+			{
+				return;
+			}
+
+			_moonsUnlocked.Value = false;
+			ResetMoons();
+		}
 
         protected void ResetMoons()
         {
@@ -65,7 +78,7 @@ namespace PlanetIO
 
         protected void RefreshMoonSlots()
         {
-            if (IsServer && IsSpawned && _moons.SetSlots(SlotsForTier(_networkTier.Value)))
+            if (IsServer && IsSpawned && _moons.SetSlots(MoonSlots))
             {
                 PublishMoonMask();
             }
@@ -139,10 +152,11 @@ namespace PlanetIO
 				_cometHealCooldown -= deltaTime;
 			}
 
-            if (!IsCombatActive)
-            {
-                return;
-            }
+			if (!IsCombatActive)
+			{
+				ClearCapture();
+				return;
+			}
 
             SweepFoodInsideBody(deltaTime);
 			SweepPlanetContacts(deltaTime);
@@ -202,7 +216,7 @@ namespace PlanetIO
                     continue;
                 }
 
-                Vector2 position = MoonRules.Position(center, bodyRadius, index, slots, time, phase);
+                Vector2 position = MoonRules.Position(center, bodyRadius, index, slots, time, phase, MoonOrbitMultiplier, MoonOrbitSpeedMultiplier);
                 float distanceSquared = (position - point).sqrMagnitude;
                 if (distanceSquared <= bestDistanceSquared)
                 {
@@ -263,10 +277,11 @@ namespace PlanetIO
                 _networkTier.Value = (byte)tier;
             }
 
-            if (_moons.SetSlots(SlotsForTier(tier)))
-            {
-                PublishMoonMask();
-            }
+			if (tier > TierRules.MinTier && !_moonsUnlocked.Value)
+			{
+				_moonsUnlocked.Value = true;
+				RefreshMoonSlots();
+			}
 
             if (tier > previous)
             {
@@ -325,7 +340,7 @@ namespace PlanetIO
                     continue;
                 }
 
-                Vector2 position = MoonRules.Position(center, bodyRadius, index, slots, time, phase);
+                Vector2 position = MoonRules.Position(center, bodyRadius, index, slots, time, phase, MoonOrbitMultiplier, MoonOrbitSpeedMultiplier);
                 int count = Physics2D.OverlapCircle(position, moonRadius, _moonFilter, _moonContacts);
 
                 for (int contact = 0; contact < count; contact++)
@@ -393,6 +408,11 @@ namespace PlanetIO
                 return false;
             }
 
+			if (source == DamageSource.Moon)
+			{
+				attacker.InterruptCaptureFrom(this);
+			}
+
             float before = Capacity;
             _moonImmunityRemaining = MoonRules.HitImmunitySeconds;
 
@@ -414,7 +434,7 @@ namespace PlanetIO
         private void ResolveMoonClashes()
         {
             Vector2 center = transform.position;
-            float searchRadius = MoonRules.OuterExtent(BodyRadius) + MoonRules.ClashSearchPadding;
+            float searchRadius = MoonExtent + MoonRules.ClashSearchPadding;
             int count = Physics2D.OverlapCircle(center, searchRadius, _moonFilter, _clashContacts);
             double time = OrbitClock.Now;
 
@@ -448,7 +468,7 @@ namespace PlanetIO
             Vector2 centerB = other.transform.position;
             float radiusA = BodyRadius;
             float radiusB = other.BodyRadius;
-            float reach = MoonRules.OuterExtent(radiusA) + MoonRules.OuterExtent(radiusB);
+            float reach = MoonExtent + other.MoonExtent;
             if ((centerA - centerB).sqrMagnitude > reach * reach)
             {
                 return false;
@@ -466,7 +486,7 @@ namespace PlanetIO
                     continue;
                 }
 
-                Vector2 positionA = MoonRules.Position(centerA, radiusA, a, _moons.Slots, time, phaseA);
+                Vector2 positionA = MoonRules.Position(centerA, radiusA, a, _moons.Slots, time, phaseA, MoonOrbitMultiplier, MoonOrbitSpeedMultiplier);
 
                 for (int b = 0; b < other._moons.Slots; b++)
                 {
@@ -475,7 +495,7 @@ namespace PlanetIO
                         continue;
                     }
 
-                    Vector2 positionB = MoonRules.Position(centerB, radiusB, b, other._moons.Slots, time, phaseB);
+                    Vector2 positionB = MoonRules.Position(centerB, radiusB, b, other._moons.Slots, time, phaseB, other.MoonOrbitMultiplier, other.MoonOrbitSpeedMultiplier);
                     if ((positionA - positionB).sqrMagnitude <= limitSquared)
                     {
                         ownMoon = a;

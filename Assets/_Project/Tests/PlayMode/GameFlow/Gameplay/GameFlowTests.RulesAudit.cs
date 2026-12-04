@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using RD.Settings;
 using UnityEngine;
@@ -11,31 +12,126 @@ namespace PlanetIO.Tests
 	public sealed partial class GameFlowTests
 	{
 		[UnityTest, SharedWorld, Timeout(45000)]
-		public IEnumerator Combat_EatsAnOverlappingPlanetOnceTheMassRatioReachesTheThreshold()
+		public IEnumerator Combat_RequiresSustainedContactAndRestartsAfterEscape()
 		{
 			yield return StartSharedMoonGame();
-			Player player = PrepareMoonPlayer();
+			Player hunter = PrepareMoonPlayer();
+			Enemy prey = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude).First();
+			StopCaptureActors(hunter, prey);
+			hunter.Capacity = 0.33f;
+			prey.Capacity = 0.3f;
+			PlaceCaptureActor(prey, hunter.transform.position);
+			yield return new WaitForSeconds(0.55f);
+
+			Assert.That(prey.IsBeingCaptured, Is.False, "A 1.1 mass ratio must not start a capture.");
+			Assert.That(prey.Capacity, Is.EqualTo(0.3f).Within(1e-4f));
+
+			hunter.Capacity = 0.39f;
+			yield return new WaitForSeconds(0.2f);
+			Assert.That(prey.IsBeingCaptured, Is.True);
+			Assert.That(prey.Capacity, Is.EqualTo(0.3f).Within(1e-4f));
+
+			PlaceCaptureActor(prey, (Vector2)hunter.transform.position + Vector2.right * 6f);
+			yield return new WaitForFixedUpdate();
+			yield return new WaitForFixedUpdate();
+			Assert.That(prey.IsBeingCaptured, Is.False);
+
+			PlaceCaptureActor(prey, hunter.transform.position);
+			yield return new WaitForSeconds(0.2f);
+			Assert.That(prey.IsBeingCaptured, Is.False, "A clean escape grants a recovery window.");
+			yield return new WaitForSeconds(0.25f);
+			Assert.That(prey.IsBeingCaptured, Is.True);
+			Assert.That(prey.Capacity, Is.EqualTo(0.3f).Within(1e-4f), "The first contact cannot count toward a retry.");
+
+			yield return WaitUntil(() => Mathf.Approximately(prey.Capacity, prey.InitialCapacity), 2f);
+			Assert.That(prey.Capacity, Is.EqualTo(prey.InitialCapacity).Within(1e-4f));
+		}
+
+		[UnityTest, SharedWorld, Timeout(45000)]
+		public IEnumerator Combat_TargetMoonStrikeInterruptsCaptureEvenAtTripleMass()
+		{
+			yield return StartSharedMoonGame();
+			Player prey = PrepareMoonPlayer();
+			Enemy hunter = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude).First();
+			StopCaptureActors(prey, hunter);
+			prey.Capacity = 0.4f;
+			hunter.Capacity = 1.2f;
+			SetMoonField(prey, "_moonStepTimer", 5f);
+			SetMoonField(hunter, "_moonStepTimer", 5f);
+			SetMoonField(prey, "_clashStepTimer", 5f);
+			SetMoonField(hunter, "_clashStepTimer", 5f);
+			yield return new WaitForSeconds(0.6f);
+			PlaceCaptureActor(hunter, prey.transform.position);
+			yield return WaitUntil(() => prey.IsBeingCaptured, 0.25f);
+			Assert.That(prey.IsBeingCaptured, Is.True);
+
+			MethodInfo strike = typeof(PlanetBody).GetMethod("TryReceiveStrike",
+				BindingFlags.Instance | BindingFlags.NonPublic);
+			SetMoonField(hunter, "_moonImmunityRemaining", 0f);
+			object[] args = { prey, (Vector2)prey.transform.position, 1f, PlanetBody.DamageSource.Moon, 0f };
+			Assert.That(strike.Invoke(hunter, args), Is.EqualTo(true));
+			Assert.That(prey.IsBeingCaptured, Is.False);
+			yield return new WaitForSeconds(0.17f);
+			Assert.That(prey.IsBeingCaptured, Is.False);
+			Assert.That(prey.IsDefeated, Is.False);
+		}
+
+		[UnityTest, SharedWorld, Timeout(45000)]
+		public IEnumerator Combat_PlayerBoostEscapesBeforeTripleMassHunterCanFinish()
+		{
+			yield return StartSharedMoonGame();
+			Player prey = PrepareMoonPlayer();
+			Enemy hunter = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude).First();
+			StopCaptureActors(prey, hunter);
+			prey.Capacity = 0.3f;
+			hunter.Capacity = 0.9f;
+			SetMoonField(hunter, "_moonStepTimer", 5f);
+			yield return new WaitForSeconds(0.6f);
+
+			PlayerMovement movement = prey.GetComponent<PlayerMovement>();
+			Vector2 escape = movement.Direction;
+			float depth = prey.BodyRadius + hunter.BodyRadius - 0.9f;
+			PlaceCaptureActor(hunter, (Vector2)prey.transform.position - escape * depth);
+			yield return new WaitForSeconds(0.12f);
+			Assert.That(prey.IsBeingCaptured, Is.True);
+			Assert.That(prey.transform.Find("CaptureRing").GetComponent<SpriteRenderer>().enabled, Is.True);
+
+			movement.SetDirection(escape);
+			movement.enabled = true;
+			MethodInfo boost = typeof(PlayerMovement).GetMethod("OnBoostChanged", BindingFlags.Instance | BindingFlags.NonPublic);
+			boost.Invoke(movement, new object[] { true });
+			yield return WaitUntil(() => !prey.IsBeingCaptured, 1f);
+
+			Assert.That(prey.IsBeingCaptured, Is.False);
+			Assert.That(prey.IsDefeated, Is.False);
+			Assert.That(Vector2.Distance(prey.transform.position, hunter.transform.position),
+				Is.GreaterThan(prey.BodyRadius + hunter.BodyRadius));
+			boost.Invoke(movement, new object[] { false });
+		}
+
+		private static void StopCaptureActors(Player player, Enemy enemy)
+		{
 			player.GetComponent<PlayerMovement>().enabled = false;
 			player.GetComponent<PlanetGravity>().enabled = false;
-			player.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
-			Enemy bot = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude).First();
-			bot.GetComponent<EnemyMovement>().enabled = false;
-			bot.GetComponent<PlanetGravity>().enabled = false;
-			bot.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
-			player.Capacity = 0.3f;
-			bot.Capacity = 0.3f;
-			bot.transform.position = player.transform.position;
+			enemy.GetComponent<EnemyMovement>().enabled = false;
+			enemy.GetComponent<PlanetGravity>().enabled = false;
+			Vector2 point = new(-40f, -40f);
+			foreach (FoodRecord food in AllFood().Where(food => (food.Position - point).sqrMagnitude < 144f))
+			{
+				food.Position = new Vector2(-100f, 110f);
+			}
+
+			PlaceCaptureActor(player, point);
+			PlaceCaptureActor(enemy, point + Vector2.right * 6f);
+		}
+
+		private static void PlaceCaptureActor(PlanetBody actor, Vector2 position)
+		{
+			Rigidbody2D body = actor.GetComponent<Rigidbody2D>();
+			body.linearVelocity = Vector2.zero;
+			body.position = position;
+			actor.transform.position = position;
 			Physics2D.SyncTransforms();
-			yield return new WaitForSeconds(0.3f);
-
-			Assert.That(player.Capacity, Is.EqualTo(0.3f).Within(1e-4f), "Equal planets must not eat each other.");
-			Assert.That(bot.Capacity, Is.EqualTo(0.3f).Within(1e-4f));
-
-			player.Capacity = 0.34f;
-			yield return new WaitForSeconds(0.3f);
-
-			Assert.That(player.Capacity, Is.GreaterThan(0.4f), "The overlap sweep must eat a victim the player outgrew while touching it.");
-			Assert.That(bot.Capacity, Is.EqualTo(bot.InitialCapacity).Within(1e-4f));
 		}
 
 		[UnityTest, SharedWorld, Timeout(45000)]

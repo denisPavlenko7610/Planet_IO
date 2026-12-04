@@ -6,6 +6,13 @@ namespace PlanetIO.Application
 {
 	public sealed class RunResultService : IRunStats, IStartable, ITickable, IDisposable
 	{
+		private enum ReviveAction
+		{
+			None,
+			Continue,
+			PlayAgain
+		}
+
 		public sealed class Result
 		{
 			public Result(
@@ -50,8 +57,7 @@ namespace PlanetIO.Application
 		private bool _usedEasyDifficulty;
 		private ushort _lastPerkMask;
 		private bool _continueUsed;
-		private bool _continuePending;
-		private bool _playAgainPending;
+		private ReviveAction _pendingRevive;
 		private bool _dustPending;
 		private bool _dustClaimed;
 
@@ -111,13 +117,9 @@ namespace PlanetIO.Application
 				return;
 			}
 
-			if (_playAgainPending)
+			if (_pendingRevive == ReviveAction.PlayAgain)
 			{
-				// The guest's revive flag can be applied before the replicated mass and tier.
-				_personalRecordPeak = _player.Capacity;
-				_continueUsed = false;
-				BeginRun();
-				ClearResult();
+				CompletePlayAgain();
 			}
 
 			_duration += Time.deltaTime;
@@ -181,68 +183,86 @@ namespace PlanetIO.Application
 
 		public void PlayAgain()
 		{
-			if (_result == null || _player == null || _continuePending || _playAgainPending)
+			if (_result == null || _player == null || _pendingRevive != ReviveAction.None)
 			{
 				return;
 			}
 
-			_playAgainPending = true;
+			_pendingRevive = ReviveAction.PlayAgain;
 			_player.RespawnRpc();
+		}
+
+		private void CompletePlayAgain()
+		{
+			// A guest can receive the revive event before replicated mass and tier. Start the run in Tick.
+			_personalRecordPeak = _player.Capacity;
+			_continueUsed = false;
+			BeginRun();
+			ClearResult();
 		}
 
 		public void Continue()
 		{
 			Result result = _result;
-			if (result == null || _player == null || _continuePending || _continueUsed || _playAgainPending)
+
+			if (result == null || _player == null || _continueUsed || _pendingRevive != ReviveAction.None)
 			{
 				return;
 			}
 
-			_continuePending = true;
-			_ads.Show(granted =>
+			_pendingRevive = ReviveAction.Continue;
+			_ads.Show(granted => OnContinueAdFinished(result, granted));
+		}
+
+		private void OnContinueAdFinished(Result result, bool granted)
+		{
+			TrackAdResult("continue", granted);
+			if (_result != result || _player == null)
 			{
-				TrackAdResult("continue", granted);
-				if (_result != result || _player == null)
-				{
-					return;
-				}
+				return;
+			}
 
-				if (!granted)
-				{
-					_continuePending = false;
-					return;
-				}
+			if (!granted)
+			{
+				_pendingRevive = ReviveAction.None;
 
-				_continueUsed = true;
-				_player.ContinueRpc();
-			});
+				return;
+			}
+
+			_continueUsed = true;
+			_player.ContinueRpc();
 		}
 
 		public void DoubleDust()
 		{
 			Result result = _result;
-			if (result == null || _dustPending || _dustClaimed || _playAgainPending || result.Reward.DustGained <= 0)
+
+			if (result == null || _dustPending || _dustClaimed || _pendingRevive == ReviveAction.PlayAgain || result.Reward.DustGained <= 0)
 			{
 				return;
 			}
 
 			_dustPending = true;
-			_ads.Show(granted =>
-			{
-				TrackAdResult("dust_x2", granted);
-				if (_result != result)
-				{
-					return;
-				}
+			_ads.Show(granted => OnDoubleDustAdFinished(result, granted));
+		}
 
-				_dustPending = false;
-				if (granted)
-				{
-					_dustClaimed = true;
-					_progression.AddDust(result.Reward.DustGained);
-					DustDoubled?.Invoke(result.Reward.DustGained * DustRules.DoubleMultiplier);
-				}
-			});
+		private void OnDoubleDustAdFinished(Result result, bool granted)
+		{
+			TrackAdResult("dust_x2", granted);
+			if (_result != result)
+			{
+				return;
+			}
+
+			_dustPending = false;
+			if (!granted)
+			{
+				return;
+			}
+
+			_dustClaimed = true;
+			_progression.AddDust(result.Reward.DustGained);
+			DustDoubled?.Invoke(result.Reward.DustGained * DustRules.DoubleMultiplier);
 		}
 
 		private void CompleteRun()
@@ -276,8 +296,7 @@ namespace PlanetIO.Application
 		{
 			bool hadResult = _result != null;
 			_result = null;
-			_continuePending = false;
-			_playAgainPending = false;
+			_pendingRevive = ReviveAction.None;
 			_dustPending = false;
 			_dustClaimed = false;
 			if (hadResult)
@@ -340,12 +359,14 @@ namespace PlanetIO.Application
 
 		private void OnRevived()
 		{
-			if (!_playAgainPending)
+			if (_pendingRevive == ReviveAction.PlayAgain)
 			{
-				KillerName = null;
-				KillerTier = 0;
-				ClearResult();
+				return;
 			}
+
+			KillerName = null;
+			KillerTier = 0;
+			ClearResult();
 		}
 
 		private void OnDefeatAnnounced(Player.DefeatAnnouncement announcement)

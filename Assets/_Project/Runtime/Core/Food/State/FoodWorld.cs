@@ -16,6 +16,9 @@ namespace PlanetIO
 		private readonly int _height;
 		private int _used;
 		private float _maximumRadius;
+		private readonly List<FoodRecord> _excluded = new();
+		private Vector2 _exclusionCenter;
+		private float _exclusionRadius;
 
 		public FoodWorld(bool authoritative, Rect bounds)
 		{
@@ -63,7 +66,7 @@ namespace PlanetIO
 			record.Id = MakeId(slot, record.Generation);
 			record.Active = true;
 			record.Claimed = false;
-			record.StoredPosition = position;
+			record.StoredPosition = ClearExclusion(position, capacity * 0.5f);
 			record.StoredCapacity = capacity;
 			record.Flavor = flavor;
 			record.Nutrition = 0f;
@@ -73,7 +76,6 @@ namespace PlanetIO
 			record.DensityCell = -1;
 			record.DropperId = ulong.MaxValue;
 			record.ImmuneUntil = 0f;
-			record.ExpiresAt = 0f;
 			ActiveCount++;
 			Link(record);
 			Touch(record);
@@ -129,6 +131,7 @@ namespace PlanetIO
 			RequireAuthority();
 			position.x = Mathf.Clamp(position.x, _bounds.xMin, _bounds.xMax);
 			position.y = Mathf.Clamp(position.y, _bounds.yMin, _bounds.yMax);
+			position = ClearExclusion(position, record.Radius);
 			if (!record.Active || record.World != this || position == record.StoredPosition)
 				return;
 
@@ -136,6 +139,58 @@ namespace PlanetIO
 			record.StoredPosition = position;
 			Link(record);
 			Touch(record);
+		}
+
+		public void SetExclusion(Vector2 center, float radius)
+		{
+			RequireAuthority();
+			if (center == _exclusionCenter && radius == _exclusionRadius)
+			{
+				return;
+			}
+
+			_exclusionCenter = center;
+			_exclusionRadius = radius;
+			if (radius <= 0f)
+			{
+				_excluded.Clear();
+				return;
+			}
+
+			Query(center, radius + _maximumRadius * (FoodViewScale.MaximumFactor - 1f), _excluded);
+			foreach (FoodRecord food in _excluded)
+			{
+				Move(food, food.Position);
+			}
+
+			_excluded.Clear();
+		}
+
+		private Vector2 ClearExclusion(Vector2 position, float radius)
+		{
+			return _exclusionRadius > 0f
+				? KeepOutside(position, _exclusionCenter, _exclusionRadius + radius * FoodViewScale.MaximumFactor, _bounds)
+				: position;
+		}
+
+		public static Vector2 KeepOutside(Vector2 position, Vector2 center, float reach, Rect bounds)
+		{
+			Vector2 offset = position - center;
+			if (offset.sqrMagnitude >= reach * reach)
+			{
+				return position;
+			}
+
+			// Extra distance gives the moving horizon time to pass before the next deflection.
+			float clearance = reach + 0.35f;
+			Vector2 target = center + Constants.NormalizedOrRight(offset) * clearance;
+			if (bounds.Contains(target))
+			{
+				return target;
+			}
+
+			// Near an arena edge, send the pellet inward rather than clamping it back into the core.
+			return center + Constants.NormalizedOrRight(bounds.center - center) * clearance;
 		}
 
 		public void Touch(FoodRecord record)
@@ -177,7 +232,7 @@ namespace PlanetIO
 			}
 		}
 
-		public void Configure(FoodRecord record, bool dropped, bool comet, int cell, float nutrition, float value, float lifetime = 0f)
+		public void Configure(FoodRecord record, bool dropped, bool comet, int cell, float nutrition, float value)
 		{
 			RequireAuthority();
 			record.IsDropped = dropped;
@@ -185,7 +240,6 @@ namespace PlanetIO
 			record.DensityCell = cell;
 			record.Nutrition = Mathf.Max(0f, nutrition);
 			record.ValueMultiplier = Mathf.Max(1f, value);
-			record.ExpiresAt = lifetime > 0f ? Clock + lifetime : 0f;
 			Touch(record);
 		}
 
