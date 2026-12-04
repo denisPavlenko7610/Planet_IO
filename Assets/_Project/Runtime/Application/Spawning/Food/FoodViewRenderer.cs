@@ -31,6 +31,8 @@ namespace PlanetIO
 			float height = _camera.orthographicSize + 4f, width = _camera.orthographicSize * _camera.aspect + 4f;
 			Rect rect = new(center.x - width, center.y - height, width * 2f, height * 2f);
 			world.QueryRect(rect, _query);
+			MapFeatureField.Anchor hole = MapFeatureField.Anchors[MapFeatureField.BlackHoleSlot];
+			float viewScale = FoodViewScale.Factor;
 			float blend = 1f - Mathf.Exp(-deltaTime / 0.06f);
 			foreach (FoodRecord food in _query)
 			{
@@ -48,9 +50,18 @@ namespace PlanetIO
 				Vector3 position = transform.position;
 				bool snap = world.Authoritative || view.Id != food.Id || (position - target).sqrMagnitude > 4f;
 				Vector3 next = snap ? target : Vector3.Lerp(position, target, blend);
-				if (position != next) transform.position = next;
+				if (hole.Radius > 0f)
+				{
+					next = FoodWorld.KeepOutside(next, hole.Position, hole.Radius + food.Radius * viewScale, WorldBounds.Area);
+				}
+
+				if (position != next)
+				{
+					transform.position = next;
+				}
+
 				view.Id = food.Id;
-				Vector3 scale = new(food.Capacity * FoodViewScale.Factor, food.Capacity * FoodViewScale.Factor, 1f);
+				Vector3 scale = new(food.Capacity * viewScale, food.Capacity * viewScale, 1f);
 				if (transform.localScale != scale) transform.localScale = scale;
 				Color color = food.ValueMultiplier > 1f ? new Color(1f, 0.82f, 0.25f) : FoodPool.Colors[food.Flavor % FoodPool.Colors.Length];
 				if (view.Renderer.color != color) view.Renderer.color = color;

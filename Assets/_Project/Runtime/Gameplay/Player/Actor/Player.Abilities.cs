@@ -34,10 +34,11 @@ namespace PlanetIO
 
         public override bool IsHiddenFromRivals => IsStealthed || base.IsHiddenFromRivals;
 
-        public override void Teleport(Vector2 position)
-        {
-            TeleportRpc(position);
-        }
+		public override void Teleport(Vector2 position)
+		{
+			ClearCapture();
+			TeleportRpc(position);
+		}
 
         [Rpc(SendTo.Owner)]
         private void TeleportRpc(Vector2 position)

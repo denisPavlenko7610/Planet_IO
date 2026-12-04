@@ -7,15 +7,12 @@ namespace PlanetIO.Application
         private static readonly Color StarColor = new(1f, 0.85f, 0.35f, 0.9f);
         private static readonly Color WormholeColor = new(0.7f, 0.4f, 1f, 0.9f);
         private static readonly Color NebulaColor = new(0.4f, 0.55f, 1f, 0.14f);
-        private static readonly Color BlackHoleColor = new(0.04f, 0f, 0.1f, 1f);
         private static readonly Color BandColor = new(1f, 0.55f, 0.2f, 0.12f);
 
         private Transform _root;
         private SpriteRenderer _band;
         private SpriteRenderer _supernova;
-        private SpriteRenderer _blackHole;
-        private SpriteRenderer _blackHoleRing;
-        private SpriteRenderer _blackHoleZone;
+		private BlackHoleVisual _blackHole;
         private SpriteRenderer _portalARing;
         private SpriteRenderer _portalBRing;
 
@@ -46,15 +43,14 @@ namespace PlanetIO.Application
 
             _band = Create("MeteorBand", OverlaySprites.Dot, BandColor, -20);
             _supernova = Create("Supernova", OverlaySprites.Dot, StarColor, -4);
-            _blackHole = Create("BlackHole", OverlaySprites.Dot, BlackHoleColor, -3);
-            _blackHoleRing = Create("BlackHoleRing", OverlaySprites.Ring, WormholeColor, -2);
-            _blackHoleZone = Create("BlackHoleZone", OverlaySprites.Ring, new Color(0.7f, 0.4f, 1f, 0.16f), -41);
+			_blackHole = new BlackHoleVisual(_root);
             SetVisible(false, _band, _supernova);
-            SetVisible(false, _blackHole, _blackHoleRing, _blackHoleZone);
         }
 
         private void DestroyVisuals()
         {
+			_blackHole?.Dispose();
+			_blackHole = null;
             if (_root != null)
             {
                 Object.Destroy(_root.gameObject);
@@ -73,8 +69,8 @@ namespace PlanetIO.Application
             bool active = _phase != Phase.Idle;
             SetVisible(active && _event.Type == CosmicEventType.MeteorShower, _band);
             SetVisible(active && _event.Type == CosmicEventType.Supernova, _supernova);
-            SetVisible(_phase == Phase.Active && _event.Type == CosmicEventType.BlackHole,
-                _blackHole, _blackHoleRing, _blackHoleZone);
+			bool blackHoleActive = _phase == Phase.Active && _event.Type == CosmicEventType.BlackHole;
+			_blackHole.SetVisible(blackHoleActive);
 
             if (!active)
             {
@@ -100,12 +96,9 @@ namespace PlanetIO.Application
                     Place(_supernova, _event.Position, Mathf.Lerp(3f, 7f, (float)progress) * (0.85f + 0.3f * beat));
                     break;
 
-                case CosmicEventType.BlackHole:
-                    Vector2 position = _event.PositionAt(now);
-                    Place(_blackHole, position, CosmicEventRules.BlackHoleRadius * 2f);
-                    Place(_blackHoleRing, position, CosmicEventRules.BlackHoleRadius * (2.6f + 0.4f * pulse));
-                    Place(_blackHoleZone, position, CosmicEventRules.BlackHoleZoneRadius * 2f);
-                    break;
+				case CosmicEventType.BlackHole when blackHoleActive:
+					_blackHole.Update(_event.PositionAt(now), (float)(now - _event.StartTime));
+					break;
             }
         }
 

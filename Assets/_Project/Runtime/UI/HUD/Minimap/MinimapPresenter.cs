@@ -21,15 +21,21 @@ namespace PlanetIO.UI.Hud
         private readonly MinimapView _view;
         private readonly IWorldEvents _events;
         private float _refreshTimeRemaining;
+		private readonly IFoodService _food;
+		private readonly List<FoodRecord> _surveyFood = new();
+		private float _nextSurvey;
+		private Vector2 _surveyPoint;
+		private bool _hasSurveyPoint;
 
         public MinimapPresenter(
             MinimapView view,
             NetworkManager networkManager,
 			PlanetDirectory arena,
             ILocalPlayerProvider localPlayerProvider,
-            IWorldEvents events)
+            IWorldEvents events, IFoodService food)
         {
 			_arena = arena;
+			_food = food;
             _events = events ?? throw new ArgumentNullException(nameof(events));
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
@@ -52,6 +58,7 @@ namespace PlanetIO.UI.Hud
             _refreshTimeRemaining = RefreshIntervalSeconds;
             _blips.Clear();
             Player localPlayer = _localPlayerProvider.LocalPlayer;
+			AddSurveyMarker(localPlayer);
 			Rect bounds = WorldBounds.Area;
 			MinimapBlip? localBlip = null;
 			IReadOnlyList<PlanetBody> planets = _arena.All;
@@ -104,6 +111,31 @@ namespace PlanetIO.UI.Hud
 			if (localBlip.HasValue) _blips.Add(localBlip.Value);
             _view.UpdateBlips(_blips);
         }
+
+		private void AddSurveyMarker(Player player)
+		{
+			if (player == null || player.IsDefeated || !player.HasPerk(PerkId.Surveyor) || _food.World == null)
+			{
+				_hasSurveyPoint = false;
+				_nextSurvey = 0f;
+				return;
+			}
+
+			if (Time.unscaledTime >= _nextSurvey)
+			{
+				_nextSurvey = Time.unscaledTime + 1f;
+				Vector2 center = player.transform.position;
+				_food.Query(center, FoodFieldMap.SurveyRadius, _surveyFood);
+				_hasSurveyPoint = FoodFieldMap.TryFindSurveySector(center, _surveyFood, out _surveyPoint);
+			}
+
+			if (_hasSurveyPoint)
+			{
+				Rect bounds = WorldBounds.Area;
+				Vector2 normalized = Rect.PointToNormalized(bounds, _surveyPoint);
+				_blips.Add(new MinimapBlip(normalized, new Color(0.24f, 0.95f, 0.83f, 0.32f), isSurvey: true));
+			}
+		}
 
         private void AddEventMarker()
         {

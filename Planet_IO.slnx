@@ -1,0 +1,37 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Analysis" />
+    <BuildType Name="Android+Analysis" />
+    <BuildType Name="Android+Checked" />
+    <BuildType Name="Android+Debug" />
+    <BuildType Name="Android+Instrumented" />
+    <BuildType Name="Android+Release" />
+    <BuildType Name="Android+Tests" />
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Folder Name="/Packages/">
+    <Project Path="Packages/com.google.play.common/Runtime/Google.Play.Common.gen.csproj" />
+    <Project Path="Packages/com.google.play.core/Runtime/Google.Play.Core.gen.csproj" />
+    <Project Path="Packages/com.google.play.games/Editor/Google.Play.Games.Editor.gen.csproj" />
+    <Project Path="Packages/com.google.play.games/Runtime/Google.Play.Games.gen.csproj" />
+    <Project Path="Packages/com.google.play.review/Runtime/Google.Play.Review.gen.csproj" />
+  </Folder>
+  <Project Path="Assets/TemplateSources/Foundation/Runtime/Pause/RD.Pause.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Foundation/Runtime/RD.Foundation.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Foundation/Runtime/Spatial/RD.Foundation.Spatial.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Foundation/Runtime/Timers/RD.Timers.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Modules/Framework/Attributes/Editor/RD.Attributes.Editor.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Modules/Framework/Attributes/Runtime/RD.Attributes.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Modules/Framework/Localization/Runtime/RD.Localization.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Modules/Framework/Localization/Runtime/UnityIntegration/RD.Localization.Unity.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Modules/Framework/Save/Runtime/RD.Save.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Modules/Framework/SceneFlow/Editor/RD.SceneFlow.Editor.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Modules/Framework/SceneFlow/Runtime/RD.SceneFlow.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Modules/Framework/Settings/Runtime/RD.Settings.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Modules/Framework/Startup/Runtime/RD.Startup.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Modules/Framework/Tutorials/Runtime/RD.Tutorials.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Modules/Presentation/Audio/Runtime/RD.Audio.gen.csproj" />
+  <Project Path="Assets/TemplateSources/Modules/Presentation/Haptics/Runtime/RD.Haptics.gen.csproj" />
+  <Project Path="Main.EntryPoint.csproj" />
+</Solution>

@@ -19,6 +19,7 @@ using RD.Localization;
 using RD.Settings;
 using PlanetIO.Infrastructure.Mobile;
 using Unity.Netcode;
+using UnityEngine.Localization;
 using RD.SceneFlow;
 using UnityEngine;
 using VContainer;
@@ -89,7 +90,13 @@ namespace PlanetIO.Bootstrap
             builder.Register<ISettingsStore>(_ => new PlayerPrefsSettingsStore(GameSettingKeys.StorePrefix), Lifetime.Singleton);
             builder.Register<SettingsService>(Lifetime.Singleton).As<ISettingsService>();
             builder.RegisterEntryPoint<GameSettingsApplier>();
-            builder.Register<UnityLocalizationProvider>(Lifetime.Singleton);
+			builder.Register<UnityLocalizationProvider>(_ =>
+			{
+				UnityLocalizationProvider provider = new(new LocalizedStringTable(LocalizationKeys.TableName));
+				provider.LocaleChanged += change => SystemFontFallback.EnsureFor(change.CurrentLocale);
+
+				return provider;
+			}, Lifetime.Singleton);
             builder.Register<ILocalizationService>(resolver =>
             {
                 UnityLocalizationProvider provider = resolver.Resolve<UnityLocalizationProvider>();

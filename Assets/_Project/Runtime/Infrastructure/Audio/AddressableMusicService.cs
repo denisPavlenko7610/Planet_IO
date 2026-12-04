@@ -20,7 +20,7 @@ namespace PlanetIO.Infrastructure.Audio
 		private static readonly string[] MenuMusicAddresses =
 			{ MenuMusicAddress, "audio/steller-dreams" };
 		private static readonly string[] GameMusicAddresses =
-			{ GameMusicAddress, "audio/exploration-theme" };
+			{ GameMusicAddress, "audio/exploration-theme", "audio/space-echo", "audio/outer-space-loop" };
 
 		private readonly IContentInitializationService _contentInitializationService;
 		private readonly ISettingsService _settings;

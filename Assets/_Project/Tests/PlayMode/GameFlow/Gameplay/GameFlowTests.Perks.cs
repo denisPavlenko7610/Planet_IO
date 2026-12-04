@@ -2,15 +2,130 @@ using System.Collections;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using PlanetIO.UI.Hud;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
 namespace PlanetIO.Tests
 {
     public sealed partial class GameFlowTests
     {
+		[UnityTest, Timeout(45000)]
+		public IEnumerator PlanetDrawer_TogglesBesideLeadersAndShowsLivePerkStats()
+		{
+			yield return StartMoonGame();
+			Player player = FindLocalPlayer();
+			player.GetComponent<PlayerMovement>().enabled = false;
+			player.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
+			SessionHudView hud = Object.FindFirstObjectByType<SessionHudView>();
+			VisualElement root = hud.GetComponent<UIDocument>().rootVisualElement;
+			VisualElement leaders = root.Q("leaderboard-panel");
+			ScrollView drawer = root.Q<ScrollView>("planet-drawer");
+
+			Assert.That(drawer.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+			Assert.That(leaders.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+			Click(root.Q<Button>("planet-tab"));
+			yield return new WaitForSecondsRealtime(0.25f);
+			Assert.That(drawer.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+			Assert.That(leaders.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+			Assert.That(root.Q<Label>("planet-next-pick").text, Does.Contain(TierRules.LowerBound(2).ToString("0.##")));
+			Assert.That(drawer.worldBound.xMin, Is.GreaterThanOrEqualTo(0));
+			Assert.That(drawer.worldBound.xMax, Is.LessThanOrEqualTo(root.worldBound.width));
+
+			float magnet = player.MagnetReach;
+			GrantPerk(player, PerkId.EscapeBurn);
+			GrantPerk(player, PerkId.WideOrbit);
+			GrantPerk(player, PerkId.Surveyor);
+			yield return new WaitForSecondsRealtime(0.25f);
+			Assert.That(root.Q("planet-perks").childCount, Is.EqualTo(3));
+			Assert.That(player.MagnetReach, Is.LessThan(magnet));
+			Assert.That(root.Q<Label>("planet-boost-value").text,
+				Is.EqualTo((MovementRules.PlayerBoostSpeed * 1.12f).ToString("0.00")));
+			Assert.That(root.Q<Label>("planet-magnet-value").text, Is.EqualTo(player.MagnetReach.ToString("0.00")));
+			Assert.That(root.Q<Label>("planet-moons-value").text, Is.EqualTo("0 / 0"));
+			Assert.That(root.Q<VisualElement>(className: "minimap-blip--survey"), Is.Not.Null);
+			ScreenCapture.CaptureScreenshot("Temp/PlanetDrawer.png");
+			yield return null;
+
+			Click(root.Q<Button>("leaders-tab"));
+			yield return null;
+			Assert.That(drawer.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+			Assert.That(leaders.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+		}
+
+		[UnityTest, Timeout(45000)]
+		public IEnumerator PerkPanel_NewSpecializationsHaveLoadedIcons()
+		{
+			yield return StartMoonGame();
+			SessionHudView hud = Object.FindFirstObjectByType<SessionHudView>();
+			hud.ShowPerkOffer("Choose a perk", new[]
+			{
+				new PerkOfferCard(PerkId.EscapeBurn, "Escape Burn", ""),
+				new PerkOfferCard(PerkId.WideOrbit, "Wide Orbit", ""),
+				new PerkOfferCard(PerkId.Surveyor, "Surveyor", "")
+			});
+			yield return null;
+			yield return null;
+
+			VisualElement root = hud.GetComponent<UIDocument>().rootVisualElement;
+			for (int index = 0; index < PerkRules.OfferSize; index++)
+			{
+				Assert.That(root.Q($"perk-icon-{index}").resolvedStyle.backgroundImage.vectorImage, Is.Not.Null);
+			}
+
+			hud.HidePerkOffer();
+		}
+
+		[UnityTest, Timeout(45000)]
+		public IEnumerator PerkPanel_ReenableRoutesCardClickAndUpdatesTimer()
+		{
+			yield return StartMoonGame();
+
+			SessionHudView view = Object.FindAnyObjectByType<SessionHudView>();
+			view.enabled = false;
+			view.enabled = true;
+
+			VisualElement root = view.GetComponent<UIDocument>().rootVisualElement;
+			VisualElement panel = root.Q("perk-panel");
+			VisualElement timerFill = root.Q("perk-timer-fill");
+			Assert.That(panel.style.display.value, Is.EqualTo(DisplayStyle.None));
+
+			view.ShowPerkOffer("Choose a perk", new PerkOfferCard[] { new(PerkId.AblativeCrust, "Crust", "Survive a hit") });
+			Assert.That(timerFill.style.width.value.value, Is.EqualTo(100f));
+
+			view.SetPerkTimer(0.25f);
+			Assert.That(timerFill.style.width.value.value, Is.EqualTo(25f));
+
+			int requests = 0;
+			int chosenIndex = -1;
+			void RecordChoice(int index)
+			{
+				requests++;
+				chosenIndex = index;
+			}
+
+			view.PerkChosen += RecordChoice;
+			try
+			{
+				VisualElement card = root.Q("perk-card-0");
+				using ClickEvent click = ClickEvent.GetPooled();
+				click.target = card;
+				card.SendEvent(click);
+				Assert.That(requests, Is.EqualTo(1));
+				Assert.That(chosenIndex, Is.Zero);
+			}
+			finally
+			{
+				view.PerkChosen -= RecordChoice;
+				view.HidePerkOffer();
+			}
+
+			Assert.That(panel.style.display.value, Is.EqualTo(DisplayStyle.None));
+		}
+
         [UnityTest, SharedWorld, Timeout(45000)]
         public IEnumerator Perks_TierUpOffersThreeChoicesAndPickGrantsPerk()
         {
@@ -199,9 +314,7 @@ namespace PlanetIO.Tests
             hunter.transform.position = victim.transform.position;
             Physics2D.SyncTransforms();
 
-            MethodInfo trigger = typeof(Enemy).GetMethod(
-                "OnTriggerEnter2D", BindingFlags.Instance | BindingFlags.NonPublic);
-            trigger.Invoke(hunter, new object[] { victim.GetComponent<Collider2D>() });
+			CompletePlanetCapture(hunter, victim);
 
             Assert.That(victim.IsDefeated, Is.False);
             Assert.That(victim.HasPerk(PerkId.AblativeCrust), Is.False);
@@ -249,9 +362,7 @@ namespace PlanetIO.Tests
 			Physics2D.SyncTransforms();
 			float dropsBefore = SumDroppedNutrition();
 
-			MethodInfo trigger = typeof(Enemy).GetMethod(
-				"OnTriggerEnter2D", BindingFlags.Instance | BindingFlags.NonPublic);
-			trigger.Invoke(hunter, new object[] { victim.GetComponent<Collider2D>() });
+			CompletePlanetCapture(hunter, victim);
 
 			Assert.That(SumDroppedNutrition() - dropsBefore, Is.EqualTo(0.7f).Within(0.01f), "The mass the crust removes must drop as loot.");
 			yield return null;
@@ -375,19 +486,19 @@ namespace PlanetIO.Tests
             Player hunter = PrepareMoonPlayer();
             hunter.Capacity = 1f;
             Enemy prey = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude).First();
-            prey.Capacity = 0.6f;
+            prey.Capacity = 0.12f;
             prey.transform.position = hunter.transform.position;
             Physics2D.SyncTransforms();
             SetLeader(prey, false);
             float baseline = hunter.Capacity;
-            TouchWith(hunter, prey.GetComponent<Collider2D>());
+			CompletePlanetCapture(hunter, prey);
             float normalGain = hunter.Capacity - baseline;
 
             hunter.Capacity = 1f;
-            prey.Capacity = 0.6f;
+            prey.Capacity = 0.12f;
             SetLeader(prey, true);
             baseline = hunter.Capacity;
-            TouchWith(hunter, prey.GetComponent<Collider2D>());
+			CompletePlanetCapture(hunter, prey);
             float bountyGain = hunter.Capacity - baseline;
 
             Assert.That(normalGain, Is.GreaterThan(0f));

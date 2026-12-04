@@ -19,10 +19,10 @@ namespace PlanetIO
         public const float ClashSearchPadding = 16f;
         public const float BotThreatMargin = 0.3f;
 
-        public static float OrbitRadius(float planetRadius) => planetRadius * OrbitRadiusFactor;
+        public static float OrbitRadius(float planetRadius, float orbitMultiplier = 1f) => planetRadius * OrbitRadiusFactor * orbitMultiplier;
 
-        public static float OuterExtent(float planetRadius) =>
-            planetRadius * (OrbitRadiusFactor + MoonRadiusFactor);
+        public static float OuterExtent(float planetRadius, float orbitMultiplier = 1f) =>
+			OrbitRadius(planetRadius, orbitMultiplier) + MoonRadius(planetRadius);
 
         public static float MoonRadius(float planetRadius) => planetRadius * MoonRadiusFactor;
 
@@ -35,12 +35,12 @@ namespace PlanetIO
             int index,
             int slots,
             double time,
-            float phaseDegrees)
+			float phaseDegrees, float orbitMultiplier = 1f, float speedMultiplier = 1f)
         {
             int count = Mathf.Max(1, slots);
-            double degrees = 360.0 * index / count + phaseDegrees + AngularSpeedDegrees * time;
+            double degrees = 360.0 * index / count + phaseDegrees + AngularSpeedDegrees * speedMultiplier * time;
             float radians = (float)(degrees % 360.0) * Mathf.Deg2Rad;
-            float orbit = OrbitRadius(planetRadius);
+            float orbit = OrbitRadius(planetRadius, orbitMultiplier);
             return center + new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) * orbit;
         }
     }

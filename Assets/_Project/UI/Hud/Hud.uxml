@@ -37,9 +37,39 @@
                         <ui:VisualElement class="btn-glyph glyph-home" picking-mode="Ignore" />
                     </ui:Button>
                 </ui:VisualElement>
+                <ui:VisualElement name="hud-drawer-tabs" picking-mode="Ignore">
+                    <ui:Button name="leaders-tab" class="hud-tab hud-tab--active" text="Leaders" />
+                    <ui:Button name="planet-tab" class="hud-tab" text="Planet" />
+                </ui:VisualElement>
                 <ui:VisualElement name="leaderboard-panel" picking-mode="Ignore">
                     <ui:Label name="leaderboard-text" enable-rich-text="true" picking-mode="Ignore" />
                 </ui:VisualElement>
+                <ui:ScrollView name="planet-drawer" class="planet-drawer" horizontal-scroller-visibility="Hidden">
+                    <ui:VisualElement class="planet-stat" picking-mode="Ignore">
+                        <ui:Label name="planet-mass-label" class="planet-stat-label" />
+                        <ui:Label name="planet-mass-value" class="planet-stat-value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="planet-stat" picking-mode="Ignore">
+                        <ui:Label name="planet-speed-label" class="planet-stat-label" />
+                        <ui:Label name="planet-speed-value" class="planet-stat-value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="planet-stat" picking-mode="Ignore">
+                        <ui:Label name="planet-boost-label" class="planet-stat-label" />
+                        <ui:Label name="planet-boost-value" class="planet-stat-value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="planet-stat" picking-mode="Ignore">
+                        <ui:Label name="planet-magnet-label" class="planet-stat-label" />
+                        <ui:Label name="planet-magnet-value" class="planet-stat-value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="planet-stat" picking-mode="Ignore">
+                        <ui:Label name="planet-moons-label" class="planet-stat-label" />
+                        <ui:Label name="planet-moons-value" class="planet-stat-value" />
+                    </ui:VisualElement>
+                    <ui:Label name="planet-moon-role" class="planet-perk-detail" />
+                    <ui:Label name="planet-next-pick" class="planet-next-pick" />
+                    <ui:Label name="planet-no-perks" class="planet-perk-detail" />
+                    <ui:VisualElement name="planet-perks" picking-mode="Ignore" />
+                </ui:ScrollView>
             </ui:VisualElement>
             <ui:Label name="hint-text" picking-mode="Ignore" />
             <ui:Label name="score-popup" picking-mode="Ignore" />

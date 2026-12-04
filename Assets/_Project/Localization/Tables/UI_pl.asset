@@ -620,6 +620,74 @@ MonoBehaviour:
     m_Localized: "Nie uda\u0142o si\u0119 wczyta\u0107 meczu. Spr\xF3buj ponownie."
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076552101888
+    m_Localized: Planeta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679744
+    m_Localized: Masa / limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679745
+    m_Localized: "Pr\u0119dko\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679746
+    m_Localized: Tempo dopalacza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679747
+    m_Localized: "Zasi\u0119g magnesu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679748
+    m_Localized: "Gotowe ksi\u0119\u017Cyce"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679749
+    m_Localized: "Ksi\u0119\u017Cyce przechwytuj\u0105 komety i przerywaj\u0105 przechwycenie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679750
+    m_Localized: "Brak aktywnych atut\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679751
+    m_Localized: "Wybory atut\xF3w: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679752
+    m_Localized: "Nast\u0119pny atut przy masie {0:0.##}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679753
+    m_Localized: "Osi\u0105gni\u0119to wszystkie progi atut\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679754
+    m_Localized: Zryw ucieczkowy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679755
+    m_Localized: "+12% pr\u0119dko\u015Bci dopalacza i czas reakcji skr\u0119tu kr\xF3tszy o 25%. Koszt +35%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679756
+    m_Localized: Szeroka orbita
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679757
+    m_Localized: "Promie\u0144 orbity ksi\u0119\u017Cyc\xF3w +25%. Pr\u0119dko\u015B\u0107 orbitalna \u221225%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679758
+    m_Localized: Zwiadowca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076719874048
+    m_Localized: "Oznacza pobliskie skupiska jedzenia na minimapie. Dodatkowy zasi\u0119g magnesu \u221225%."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

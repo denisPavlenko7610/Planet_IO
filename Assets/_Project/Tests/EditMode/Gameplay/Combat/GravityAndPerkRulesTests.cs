@@ -168,6 +168,35 @@ namespace PlanetIO.Tests
             Assert.That(PerkRules.BoostCostMultiplier(PerkRules.Bit(PerkId.IonTrail)), Is.EqualTo(1.25f));
         }
 
+		[Test]
+		public void Perks_NewSpecializationsApplyTheirTradeoffs()
+		{
+			ushort escape = PerkRules.Bit(PerkId.EscapeBurn);
+			ushort orbit = PerkRules.Bit(PerkId.WideOrbit);
+			ushort survey = PerkRules.Bit(PerkId.Surveyor);
+			Assert.That(PerkRules.BoostSpeedMultiplier(escape), Is.EqualTo(1.12f));
+			Assert.That(PerkRules.BoostTurnTimeMultiplier(escape), Is.EqualTo(0.75f));
+			Assert.That(PerkRules.BoostCostMultiplier(escape), Is.EqualTo(1.35f));
+			Assert.That(PerkRules.MoonOrbitMultiplier(orbit), Is.EqualTo(1.25f));
+			Assert.That(PerkRules.MoonOrbitSpeedMultiplier(orbit), Is.EqualTo(0.75f));
+			Assert.That(PerkRules.MagnetRadiusMultiplier(survey), Is.EqualTo(0.75f));
+		}
+
+		[Test]
+		public void Offer_IncludesEachAvailableSpecializationBeforeRepeatingAGroup()
+		{
+			ushort unowned = (ushort)(PerkRules.Bit(PerkId.EscapeBurn) | PerkRules.Bit(PerkId.IonTrail) |
+				PerkRules.Bit(PerkId.WideOrbit) | PerkRules.Bit(PerkId.Surveyor));
+			ushort owned = (ushort)~unowned;
+			byte[] offer = new byte[PerkRules.OfferSize];
+			for (int seed = 0; seed < 30; seed++)
+			{
+				Assert.That(PerkRules.FillOffer(owned, seed, offer), Is.EqualTo(3));
+				Assert.That(offer, Does.Contain((byte)PerkId.WideOrbit));
+				Assert.That(offer, Does.Contain((byte)PerkId.Surveyor));
+			}
+		}
+
         [Test]
         public void Perks_IonTrailOnlyRaisesBoostSpeedAndStacksWithSolarSail()
         {

@@ -25,17 +25,19 @@ namespace PlanetIO
 
         protected virtual float CometHealFraction => 0f;
 
-		protected void AbsorbVictim(PlanetBody victim)
-        {
-            if (victim == null)
-            {
-                return;
-            }
+		protected float AbsorbVictim(PlanetBody victim)
+		{
+			float attackerMass = Capacity;
+			float victimMass = victim.Capacity;
+			float bounty = victim.IsLeader ? CombatRules.LeaderBountyMultiplier : 1f;
+			float baseAbsorption = CombatRules.AbsorbedMass(victimMass, _killAbsorbFraction);
+			float absorption = baseAbsorption * AbsorbMultiplier * bounty;
+			Grow(CombatRules.DirectCaptureMass(attackerMass, absorption));
 
-            float bounty = victim.IsLeader ? CombatRules.LeaderBountyMultiplier : 1f;
-            float gained = CombatRules.AbsorbedMass(victim.Capacity, _killAbsorbFraction);
-            Grow(gained * AbsorbMultiplier * bounty);
-        }
+			float loot = CombatRules.CaptureLoot(victimMass, absorption, baseAbsorption, Capacity - attackerMass);
+
+			return CombatRules.LootSourceCapacity(loot);
+		}
 
 		public bool Pulls(PlanetBody body)
         {
@@ -49,6 +51,7 @@ namespace PlanetIO
 
         protected void TeleportLocal(Vector2 position)
         {
+			ClearCapture();
             if (TryGetComponent(out Rigidbody2D body))
             {
                 body.linearVelocity = Vector2.zero;

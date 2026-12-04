@@ -12,12 +12,15 @@ namespace PlanetIO
         GravityWell,
         NebulaVeil,
         CometRider,
-        Predator
+        Predator,
+		EscapeBurn,
+		WideOrbit,
+		Surveyor
     }
 
     public static class PerkRules
     {
-        public const int Count = 9;
+        public const int Count = (int)PerkId.Surveyor + 1;
         public const int OfferSize = 3;
 		public const float OfferSeconds = 10f;
         public const float AblativeSurvivalFraction = 0.3f;
@@ -69,7 +72,14 @@ namespace PlanetIO
             return value;
         }
 
-        public static float MagnetRadiusMultiplier(ushort mask) => Has(mask, PerkId.Magnetosphere) ? 1.5f : 1f;
+        public static float MagnetRadiusMultiplier(ushort mask) =>
+			(Has(mask, PerkId.Magnetosphere) ? 1.5f : 1f) * (Has(mask, PerkId.Surveyor) ? 0.75f : 1f);
+
+		public static float MoonOrbitMultiplier(ushort mask) => Has(mask, PerkId.WideOrbit) ? 1.25f : 1f;
+
+		public static float MoonOrbitSpeedMultiplier(ushort mask) => Has(mask, PerkId.WideOrbit) ? 0.75f : 1f;
+
+		public static float BoostTurnTimeMultiplier(ushort mask) => Has(mask, PerkId.EscapeBurn) ? 0.75f : 1f;
 
         public static int MoonSlotBonus(ushort mask) => Has(mask, PerkId.HeavyMoons) ? 1 : 0;
 
@@ -81,9 +91,18 @@ namespace PlanetIO
 
         public static float CometHealFraction(ushort mask) => Has(mask, PerkId.CometRider) ? CometHealDamageShare : 0f;
 
-        public static float BoostCostMultiplier(ushort mask) => Has(mask, PerkId.IonTrail) ? 1.25f : 1f;
+        public static float BoostCostMultiplier(ushort mask) =>
+			(Has(mask, PerkId.IonTrail) ? 1.25f : 1f) * (Has(mask, PerkId.EscapeBurn) ? 1.35f : 1f);
 
-        public static float BoostSpeedMultiplier(ushort mask) => Has(mask, PerkId.IonTrail) ? 1.15f : 1f;
+        public static float BoostSpeedMultiplier(ushort mask) =>
+			(Has(mask, PerkId.IonTrail) ? 1.15f : 1f) * (Has(mask, PerkId.EscapeBurn) ? 1.12f : 1f);
+
+		private static int OfferGroup(byte id) => (PerkId)id switch
+		{
+			PerkId.IonTrail or PerkId.SolarSail or PerkId.NebulaVeil or PerkId.EscapeBurn => 0,
+			PerkId.HeavyMoons or PerkId.AblativeCrust or PerkId.GravityWell or PerkId.WideOrbit => 1,
+			_ => 2
+		};
 
         public static int FillOffer(ushort ownedMask, int seed, byte[] result)
         {
@@ -102,16 +121,33 @@ namespace PlanetIO
                 }
             }
 
-            var random = new System.Random(seed);
-            int picked = 0;
-            while (picked < OfferSize && picked < result.Length && candidateCount > 0)
-            {
-                int index = random.Next(candidateCount);
-                result[picked++] = candidates[index];
-                candidates[index] = candidates[--candidateCount];
-            }
+			Random random = new(seed);
+			int picked = 0;
+			int usedGroups = 0;
+			while (picked < OfferSize && picked < result.Length && candidateCount > 0)
+			{
+				int index = -1;
+				int different = 0;
+				for (int candidate = 0; candidate < candidateCount; candidate++)
+				{
+					if ((usedGroups & (1 << OfferGroup(candidates[candidate]))) == 0 && random.Next(++different) == 0)
+					{
+						index = candidate;
+					}
+				}
 
-            return picked;
+				if (index < 0)
+				{
+					index = random.Next(candidateCount);
+				}
+
+				byte perk = candidates[index];
+				result[picked++] = perk;
+				usedGroups |= 1 << OfferGroup(perk);
+				candidates[index] = candidates[--candidateCount];
+			}
+
+			return picked;
         }
     }
 }

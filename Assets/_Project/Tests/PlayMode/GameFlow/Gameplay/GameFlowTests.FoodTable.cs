@@ -15,7 +15,7 @@ namespace PlanetIO.Tests
 		public IEnumerator FoodTable_CreatesTwoThousandRecordsWithoutFoodNetworkObjectsOrColliders()
 		{
 			yield return StartMoonGame();
-			Assert.That(AllFood().Count(food => !food.IsDropped), Is.EqualTo(2000));
+			Assert.That(AllFood().Count(food => !food.IsDropped && !food.IsCometTrail), Is.EqualTo(2000));
 			Assert.That(NetworkManager.Singleton.SpawnManager.SpawnedObjects.Count, Is.LessThan(100));
 			Assert.That(Object.FindObjectsByType<Collider2D>(FindObjectsInactive.Exclude)
 				.Count(collider => collider.gameObject.layer == LayerMask.NameToLayer(Constants.FoodLayerName)), Is.Zero);
@@ -34,6 +34,69 @@ namespace PlanetIO.Tests
 				Assert.That(view.GetComponent<Collider2D>(), Is.Null);
 			}
 			CaptureFoodRendering();
+		}
+
+		[UnityTest, Timeout(45000)]
+		public IEnumerator FoodTable_DropsPersistAndContinuingRemovesOnlyItsOwnLoot()
+		{
+			yield return StartMoonGame();
+			FoodSpawner spawner = Object.FindFirstObjectByType<FoodSpawner>();
+			GameObject marker = new("Food persistence marker");
+			try
+			{
+				Vector2 point = new(168f, 108f);
+				marker.transform.position = point;
+				FoodRecord drop = spawner.SpawnAt(marker.transform, 0.05f);
+				ulong dropId = drop.Id;
+				ulong[] existing = AllFood().Select(food => food.Id).ToArray();
+				ILootDrop reversible = spawner.SpawnLoot(point, 0.7f);
+				ulong[] lootIds = AllFood().Where(food => food.IsDropped && !existing.Contains(food.Id))
+					.Select(food => food.Id).ToArray();
+
+				spawner.World.Advance(120f);
+				typeof(FoodSpawner).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(spawner, null);
+				Assert.That(spawner.World.Find(dropId), Is.SameAs(drop));
+				Assert.That(lootIds.All(id => spawner.World.Find(id) != null), Is.True);
+
+				reversible.Discard();
+				Assert.That(spawner.World.Find(dropId), Is.SameAs(drop));
+				Assert.That(lootIds, Is.Not.Empty);
+				Assert.That(lootIds.All(id => spawner.World.Find(id) == null), Is.True);
+			}
+			finally
+			{
+				Object.Destroy(marker);
+			}
+		}
+
+		[UnityTest, Timeout(45000)]
+		public IEnumerator FoodTable_OverflowKeepsNutritionAndContinueOnlySubtractsItsContribution()
+		{
+			yield return StartMoonGame();
+			FoodSpawner spawner = Object.FindFirstObjectByType<FoodSpawner>();
+			Vector2 point = new(168f, 108f);
+			for (int index = 0; index < 70; index++)
+			{
+				spawner.SpawnLoot(new Vector2(-165f, -100f), 2f);
+			}
+
+			int count = spawner.World.ActiveCount;
+			Assert.That(count, Is.LessThan(FoodWorld.MaximumRecords));
+			ILootDrop reversible = spawner.SpawnLoot(point, 0.5f);
+			spawner.SpawnLoot(point, 1f);
+			Assert.That(spawner.World.ActiveCount, Is.EqualTo(count));
+
+			foreach (FoodRecord food in AllFood().Where(food => food.IsDropped).Take(3))
+			{
+				spawner.Respawn(food);
+			}
+
+			typeof(FoodSpawner).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(spawner, null);
+			FoodRecord shared = AllFood().Single(food => food.IsDropped && food.Position == point);
+			Assert.That(shared.Nutrition, Is.EqualTo(1.5f * FoodSpawner.LootMassFraction).Within(1e-5f));
+			reversible.Discard();
+			Assert.That(shared.Active, Is.True);
+			Assert.That(shared.Nutrition, Is.EqualTo(FoodSpawner.LootMassFraction).Within(1e-5f));
 		}
 
 		private static void CaptureFoodRendering()
@@ -87,7 +150,7 @@ namespace PlanetIO.Tests
 				RunFoodSweep(player);
 				Assert.That(player.Capacity, Is.GreaterThan(mass));
 				Assert.That(spawner.World.Find(oldHandle), Is.Null);
-				Assert.That(AllFood().Count(item => !item.IsDropped), Is.EqualTo(2000));
+				Assert.That(AllFood().Count(item => !item.IsDropped && !item.IsCometTrail), Is.EqualTo(2000));
 			}
 			finally { Object.Destroy(marker); }
 		}

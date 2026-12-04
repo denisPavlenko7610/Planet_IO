@@ -94,8 +94,8 @@ namespace PlanetIO.Tests
         [Test]
         public void HuntingBoostPreservesEdibleAdvantageForEntireBurst()
         {
-            Assert.That(BotDifficultyRules.ShouldBoost(BotDifficulty.Hard, false, true, 1.09f, 0.08f, 1f, 5f, 1f), Is.False);
-            Assert.That(BotDifficultyRules.ShouldBoost(BotDifficulty.Hard, false, true, 1.2f, 0.08f, 1f, 5f, 1f), Is.True);
+            Assert.That(BotDifficultyRules.ShouldBoost(BotDifficulty.Hard, false, true, 1.2f, 0.08f, 1f, 5f, 1f), Is.False);
+            Assert.That(BotDifficultyRules.ShouldBoost(BotDifficulty.Hard, false, true, 1.3f, 0.08f, 1f, 5f, 1f), Is.True);
             Assert.That(BotDifficultyRules.ShouldBoost(BotDifficulty.Easy, false, true, 2f, 0.08f, 1f, 5f, 1f), Is.False);
         }
 

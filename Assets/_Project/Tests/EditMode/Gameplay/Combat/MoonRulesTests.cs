@@ -40,8 +40,8 @@ namespace PlanetIO.Tests
 
         [TestCase(1, 0)]
         [TestCase(2, 2)]
-        [TestCase(3, 4)]
-        [TestCase(4, 6)]
+		[TestCase(3, 2)]
+		[TestCase(4, 2)]
         public void Tier_MoonSlots(int tier, int expected)
         {
             Assert.That(TierRules.MoonSlots(tier), Is.EqualTo(expected));

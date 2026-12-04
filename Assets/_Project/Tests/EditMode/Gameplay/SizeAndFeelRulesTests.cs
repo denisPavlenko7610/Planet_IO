@@ -201,14 +201,36 @@ namespace PlanetIO.Tests
 
         [TestCase(PlayerPrefabPath)]
         [TestCase(EnemyPrefabPath)]
-        public void Growth_MaximumMassAllowsTwiceThePreviousMaximumDiameter(string prefabPath)
+        public void Growth_MaximumMassUsesTheSofterLateSizeCurve(string prefabPath)
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
 			SerializedObject planet = new(prefab.GetComponent<PlanetBody>());
             float maximum = planet.FindProperty("_maxCapacity").floatValue;
             Assert.That(maximum, Is.EqualTo(PlanetSizeRules.MaximumCapacity));
-            Assert.That(PlanetSizeRules.Scale(maximum) / PlanetSizeRules.Scale(2f), Is.EqualTo(2f).Within(1e-5f));
+            Assert.That(PlanetSizeRules.Scale(maximum) / PlanetSizeRules.Scale(2f),
+				Is.EqualTo(Mathf.Pow(maximum / 2f, 0.25f)).Within(1e-5f));
         }
+
+		[Test]
+		public void Growth_BeyondMassTwoWildFoodAndHostileLootLoseEfficiencyWhileOwnBoostMassIsRecoverable()
+		{
+			Assert.That(GrowthRules.ApplyFalloff(1f, 2f, 0.5f, false), Is.EqualTo(0.5f));
+			Assert.That(GrowthRules.ApplyFalloff(1f, 8f, 0.5f, false), Is.EqualTo(1f / 11f).Within(1e-5f));
+			Assert.That(GrowthRules.ApplyFalloff(1f, 8f, 0.5f, true), Is.EqualTo(0.25f));
+			Assert.That(GrowthRules.ApplyFalloff(1f, 8f, 0.5f, true, true), Is.EqualTo(1f));
+		}
+
+		[Test]
+		public void Growth_MagnetExtensionStopsGrowingAtMassTwoAndStillHonorsPerks()
+		{
+			const float colliderRadius = 3.55f;
+			float earlyRadius = colliderRadius * PlanetSizeRules.Scale(2f);
+			float lateRadius = colliderRadius * PlanetSizeRules.Scale(16f);
+			float earlyExtension = FoodMagnetRules.Reach(earlyRadius, 0.2f, 1f, 2f) - earlyRadius;
+			float lateExtension = FoodMagnetRules.Reach(lateRadius, 0.2f, 1.5f, 16f) - lateRadius;
+
+			Assert.That(lateExtension, Is.EqualTo(earlyExtension * 1.5f).Within(1e-5f));
+		}
 
         [TestCase(PlayerPrefabPath)]
         [TestCase(EnemyPrefabPath)]

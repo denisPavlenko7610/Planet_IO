@@ -29,6 +29,8 @@ namespace PlanetIO
         private CircleCollider2D _collider;
         private SpriteRenderer _ring;
         private SpriteRenderer _gravityRing;
+		private SpriteRenderer _captureRing;
+		private float _captureScale;
         private ThreatLevel _level;
         private bool _pullsLocal;
         private float _nextRefresh;
@@ -63,6 +65,7 @@ namespace PlanetIO
 
             UpdateThreatRing();
             UpdateGravityRing();
+			UpdateCaptureRing();
         }
 
         private void UpdateThreatRing()
@@ -100,6 +103,23 @@ namespace PlanetIO
             _ring.sortingLayerID = _body.sortingLayerID;
             _ring.sortingOrder = _body.sortingOrder - 1;
         }
+
+		private void UpdateCaptureRing()
+		{
+			bool show = _planet.IsBeingCaptured && _planet.AreMoonsVisible;
+			_captureRing.enabled = show;
+			if (!show)
+			{
+				return;
+			}
+
+			float progress = _planet.CaptureProgress;
+			float scale = _captureScale * Mathf.Lerp(1.55f, 1.03f, progress);
+			_captureRing.transform.localScale = new Vector3(scale, scale, 1f);
+			_captureRing.color = Color.Lerp(new Color(1f, 0.75f, 0.24f), new Color(1f, 0.18f, 0.12f), progress);
+			_captureRing.sortingLayerID = _body.sortingLayerID;
+			_captureRing.sortingOrder = _body.sortingOrder + 1;
+		}
 
         private void UpdateGravityRing()
         {
@@ -183,6 +203,8 @@ namespace PlanetIO
 
             _ring = CreateRing("ThreatRing", sprite, scale);
             _gravityRing = CreateRing("GravityRing", sprite, scale * GravityRules.ZoneFactor);
+			_captureScale = 2f * localRadius / Mathf.Max(0.0001f, sprite.bounds.size.x);
+			_captureRing = CreateRing("CaptureRing", OverlaySprites.ThickRing, _captureScale);
         }
 
         private SpriteRenderer CreateRing(string ringName, Sprite sprite, float scale)

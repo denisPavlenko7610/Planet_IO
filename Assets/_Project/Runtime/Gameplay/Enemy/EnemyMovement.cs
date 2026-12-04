@@ -20,15 +20,12 @@ namespace PlanetIO
 			Evading
 		}
 
-		private const int NearbyColliderCapacity = 24;
-		private const float FoodSearchRadius = 16f;
 		private const float FieldSeekChance = 0.7f;
 		private const float FieldSeekMinimumDistance = 10f;
 		private const float MinimumThinkInterval = 0.1f;
 		private const float IdleCullDistance = 40f;
 		private const float MinimumStateTime = 0.2f;
 		private const float MinimumRoamTime = 0.1f;
-		private const float SeparationRadiusPerUnit = 2f;
 		private const float SeparationWeight = 0.8f;
 
 		[Header("Movement")]
@@ -73,9 +70,7 @@ namespace PlanetIO
 		private float _baseThreatSizeRatio;
 		private float _baseNormalSpeed;
 
-		private readonly Collider2D[] _nearbyColliders =
-			new Collider2D[NearbyColliderCapacity];
-		private ContactFilter2D _nonFoodFilter;
+		private EnemyAwareness _awareness;
 		private IGameStateService _gameStateService;
 		private IFoodFieldGuide _fieldGuide;
 		private IPlayerRegistry _playerRegistry;
@@ -128,9 +123,7 @@ namespace PlanetIO
 			_baseThreatSizeRatio = _threatSizeRatio;
 			_baseNormalSpeed = _normalSpeed;
 
-			int foodMask = LayerMask.GetMask(Constants.FoodLayerName);
-			_nonFoodFilter = ContactFilter2D.noFilter;
-			_nonFoodFilter.SetLayerMask(~foodMask);
+			_awareness = new EnemyAwareness();
 		}
 
 		public BotPersonality Personality { get; private set; }
@@ -411,24 +404,24 @@ namespace PlanetIO
 		{
 			ApplyDifficulty();
 			Vector2 position = _enemyTransform.position;
-			(PlanetBody targetPlanet, Vector2 hazardPosition, float hazardDistanceSquared, Vector2 separationAccum) =
-				ScanSurroundings(position);
-			FoodRecord nearestFood = FindNearestFood(position);
+			EnemyAwareness.Surroundings surroundings = _awareness.Scan(_enemy, position, _enemyTransform, _awarenessRadius);
+			FoodRecord nearestFood = _awareness.FindNearestFood(_foodSpawner, position, _awarenessRadius, NetworkObjectId);
 
-			_separationForce = separationAccum;
-
-			bool hasImmediateHazard = hazardDistanceSquared <= _hazardDistance * _hazardDistance;
+			_separationForce = surroundings.SeparationForce;
+			bool hasImmediateHazard = surroundings.HazardDistanceSquared <= _hazardDistance * _hazardDistance;
+			PlanetBody targetPlanet = surroundings.TargetPlanet;
 			_targetPlanet = targetPlanet;
+
 			EnemyIntent intent = EnemyDecisionRules.ChooseIntent(
-				_enemy.Capacity,
-				targetPlanet?.Capacity ?? 0f,
-				nearestFood != null,
-				hasImmediateHazard,
-				_huntSizeRatio,
-				_threatSizeRatio,
-				CanMoonRaid(targetPlanet),
-				_raidTarget != null,
-				targetPlanet == _raidTarget
+				ownCapacity: _enemy.Capacity,
+				targetPlanetCapacity: targetPlanet?.Capacity ?? 0f,
+				hasVisibleFood: nearestFood != null,
+				hasImmediateHazard: hasImmediateHazard,
+				huntSizeRatio: _huntSizeRatio,
+				threatSizeRatio: _threatSizeRatio,
+				canMoonRaid: CanMoonRaid(targetPlanet),
+				isRaiding: _raidTarget != null,
+				sameRaidTarget: targetPlanet == _raidTarget
 			);
 
 			switch (intent)
@@ -443,25 +436,13 @@ namespace PlanetIO
 
 				case EnemyIntent.Evade:
 					Vector2 dangerPosition = hasImmediateHazard
-						? hazardPosition
+						? surroundings.HazardPosition
 						: targetPlanet.transform.position;
 					EvadeFrom(dangerPosition);
 					break;
 
 				case EnemyIntent.Hunt:
-					Vector2 velocity = targetPlanet.TryGetComponent(out Rigidbody2D targetBody)
-						? targetBody.linearVelocity
-						: Vector2.zero;
-					SetTarget(
-						WorldBounds.Clamp(
-							BotDifficultyRules.PursuitPoint(
-								targetPlanet.transform.position,
-								velocity,
-								_difficultyTuning.PredictionSeconds
-							)
-						),
-						MovementState.Hunting
-					);
+					Hunt(targetPlanet);
 					break;
 
 				case EnemyIntent.Forage:
@@ -474,88 +455,21 @@ namespace PlanetIO
 			}
 		}
 
-		private (PlanetBody TargetPlanet, Vector2 HazardPosition, float HazardDistanceSquared, Vector2 SeparationForce
-			)
-			ScanSurroundings(Vector2 position)
+		private void Hunt(PlanetBody targetPlanet)
 		{
-			int hitCount = Physics2D.OverlapCircle(position, _awarenessRadius, _nonFoodFilter, _nearbyColliders);
-
-			PlanetBody targetPlanet = null;
-			Vector2 hazardPosition = default;
-			Vector2 separationAccum = Vector2.zero;
-			float targetDistanceSquared = float.PositiveInfinity;
-			float hazardDistanceSquared = float.PositiveInfinity;
-			float separationRadiusSquared = (_enemy.Capacity * SeparationRadiusPerUnit) *
-				(_enemy.Capacity * SeparationRadiusPerUnit);
-
-			for (int index = 0; index < hitCount; index++)
-			{
-				Collider2D candidate = _nearbyColliders[index];
-				if (candidate == null || candidate.transform == _enemyTransform)
-				{
-					continue;
-				}
-
-				Vector2 candidatePosition = candidate.transform.position;
-				float distanceSquared = (candidatePosition - position).sqrMagnitude;
-
-				if (candidate.TryGetComponent(out PlanetBody otherPlanet))
-				{
-					if (otherPlanet.IsHiddenFromRivals ||
-						otherPlanet is Player { IsDefeated: true } ||
-						otherPlanet is Player { IsSpawnProtected: true })
-					{
-						continue;
-					}
-					if (otherPlanet.IsMoonThreat(position, _enemy.BodyRadius, out Vector2 moonPosition))
-					{
-						hazardPosition = moonPosition;
-						hazardDistanceSquared = 0f;
-					}
-					if (otherPlanet is Enemy && distanceSquared < separationRadiusSquared && distanceSquared > 0.001f)
-					{
-						Vector2 push = position - candidatePosition;
-						float distance = Mathf.Sqrt(distanceSquared);
-						separationAccum += push / (distance * Mathf.Max(distance, 0.3f));
-					}
-					bool candidateIsThreat = otherPlanet.CanDevour(_enemy);
-					bool targetIsThreat = targetPlanet != null && targetPlanet.CanDevour(_enemy);
-					bool preferred = candidateIsThreat != targetIsThreat
-						? candidateIsThreat
-						: distanceSquared < targetDistanceSquared;
-					if (targetPlanet == null || preferred)
-					{
-						targetPlanet = otherPlanet;
-						targetDistanceSquared = distanceSquared;
-					}
-					continue;
-				}
-
-				if (candidate.TryGetComponent(out Comet _) &&
-					distanceSquared < hazardDistanceSquared)
-				{
-					hazardPosition = candidatePosition;
-					hazardDistanceSquared = distanceSquared;
-				}
-			}
-
-			return (targetPlanet, hazardPosition, hazardDistanceSquared, separationAccum);
-		}
-
-		private readonly System.Collections.Generic.List<FoodRecord> _foodRecords = new(128);
-		private FoodRecord FindNearestFood(Vector2 position)
-		{
-			if (_foodSpawner == null) return null;
-			_foodSpawner.Query(position, Mathf.Min(_awarenessRadius, FoodSearchRadius), _foodRecords);
-			FoodRecord nearestFood = null;
-			float score = float.PositiveInfinity;
-			foreach (FoodRecord food in _foodRecords)
-			{
-				if (food.IsMagnetImmuneFor(NetworkObjectId)) continue;
-				float candidate = (food.Position - position).sqrMagnitude / Mathf.Max(0.0001f, food.GetGrowth(1f));
-				if (candidate < score) { score = candidate; nearestFood = food; }
-			}
-			return nearestFood;
+			Vector2 velocity = targetPlanet.TryGetComponent(out Rigidbody2D targetBody)
+				? targetBody.linearVelocity
+				: Vector2.zero;
+			SetTarget(
+				WorldBounds.Clamp(
+					BotDifficultyRules.PursuitPoint(
+						targetPlanet.transform.position,
+						velocity,
+						_difficultyTuning.PredictionSeconds
+					)
+				),
+				MovementState.Hunting
+			);
 		}
 
 		private void SetTarget(Vector2 targetPosition, MovementState state)

@@ -184,6 +184,40 @@ namespace PlanetIO.Tests
             yield return null;
         }
 
+		[UnityTest, Timeout(60000)]
+		public IEnumerator World_BlackHoleKeepsExistingFoodSpawnsAndMagnetOutsideTheCore()
+		{
+			yield return StartMoonGame(dailyWorld: true);
+			WorldDirector director = ResolveDirector();
+			CosmicEvent blackHole = FindEvent(CosmicEventType.BlackHole);
+			ForceEvent(director, blackHole);
+			FoodSpawner spawner = Object.FindFirstObjectByType<FoodSpawner>();
+			Vector2 center = blackHole.PositionAt(blackHole.StartTime);
+			FoodRecord ambient = AllFood().First(food => !food.IsDropped && !food.IsCometTrail);
+			ambient.Position = center;
+			ulong id = ambient.Id;
+			float nutrition = ambient.GetGrowth(0.015f);
+
+			InvokeDirector(director, "UpdateAnchor", blackHole.StartTime);
+			Assert.That(spawner.World.Find(id), Is.SameAs(ambient));
+			Assert.That(ambient.GetGrowth(0.015f), Is.EqualTo(nutrition));
+
+			ambient.Position = center;
+			Assert.That(spawner.TryLeaveCometFood(center), Is.True);
+			InvokeDirector(director, "UpdateVisuals", blackHole.StartTime + 0.5);
+			Assert.That(GameObject.Find("Event horizon"), Is.Not.Null);
+			Assert.That(GameObject.Find("Inner accretion stream"), Is.Not.Null);
+
+			double later = blackHole.StartTime + 1d;
+			InvokeDirector(director, "UpdateAnchor", later);
+			center = blackHole.PositionAt(later);
+			foreach (FoodRecord food in AllFood())
+			{
+				float reach = CosmicEventRules.BlackHoleRadius + food.Radius;
+				Assert.That((food.Position - center).sqrMagnitude, Is.GreaterThanOrEqualTo(reach * reach));
+			}
+		}
+
         [UnityTest, Timeout(60000)]
         public IEnumerator World_MeteorShowerLaunchesCometsAcrossTheBandAndRestoresThem()
         {

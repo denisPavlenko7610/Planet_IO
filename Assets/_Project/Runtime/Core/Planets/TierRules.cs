@@ -52,12 +52,6 @@ namespace PlanetIO
             return UnityEngine.Mathf.Clamp01((capacity - lower) / (upper - lower));
         }
 
-        public static int MoonSlots(int tier) => tier switch
-        {
-            <= MinTier => 0,
-            2 => 2,
-            3 => 4,
-            _ => 6
-        };
+        public static int MoonSlots(int tier) => tier > MinTier ? 2 : 0;
     }
 }

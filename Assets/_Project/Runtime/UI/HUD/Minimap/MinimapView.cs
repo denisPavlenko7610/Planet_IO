@@ -11,14 +11,16 @@ namespace PlanetIO.UI.Hud
 		public readonly bool IsLocal;
 		public readonly bool IsEvent;
         public readonly bool IsLeader;
+		public readonly bool IsSurvey;
 
-		public MinimapBlip(Vector2 normalizedPosition, Color color, bool isLeader = false, bool isLocal = false, bool isEvent = false)
+		public MinimapBlip(Vector2 normalizedPosition, Color color, bool isLeader = false, bool isLocal = false, bool isEvent = false, bool isSurvey = false)
         {
             NormalizedPosition = normalizedPosition;
             Color = color;
 			IsLocal = isLocal;
 			IsEvent = isEvent;
             IsLeader = isLeader;
+			IsSurvey = isSurvey;
         }
     }
 
@@ -106,11 +108,12 @@ namespace PlanetIO.UI.Hud
 		private static void Apply(BlipSlot slot, MinimapBlip data, Vector2 mapSize)
 		{
 			VisualElement element = slot.Element;
-			float blipSize = data.IsLeader || data.IsLocal ? LeaderBlipSize : BlipSize;
+			float blipSize = data.IsSurvey ? 18f : data.IsLeader || data.IsLocal ? LeaderBlipSize : BlipSize;
 			float left = Mathf.Clamp(data.NormalizedPosition.x * mapSize.x - blipSize * 0.5f, 0f, Mathf.Max(0f, mapSize.x - blipSize));
 			float top = Mathf.Clamp((1f - data.NormalizedPosition.y) * mapSize.y - blipSize * 0.5f, 0f, Mathf.Max(0f, mapSize.y - blipSize));
 
 			element.EnableInClassList("minimap-blip--local", data.IsLocal);
+			element.EnableInClassList("minimap-blip--survey", data.IsSurvey);
 
 			if (!slot.Visible)
 			{

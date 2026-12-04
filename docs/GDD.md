@@ -17,7 +17,7 @@ marked next to each mechanic. Balance numbers and schedules are hypotheses for p
 
 ## 1. Summary
 
-The core is "agar.io in space": a planet eats an opponent when its mass is at least 1.08 × the victim's mass. Moons and
+The core is "agar.io in space": a planet can capture an opponent after 0.45 s of contact with at least 1.20 times the victim's mass. Moons and
 gravity add positional play and a way to hurt a bigger planet.
 
 We keep the controls, food, bots, rooms and skins. Three main growth mechanics:
@@ -32,27 +32,27 @@ One-line pitch: *"Slither.io where your tail is moons and your weapon is gravity
 
 ## 2. What exists now (facts from the code)
 
-| Area            | Now                                                                                                                                                                                                                                                           |
-|-----------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Mass            | `Capacity` 0.08 → 8.0, start 0.08; scale = 0.08 × √(mass / 0.08) (`PlanetSizeRules`): size varies 10× across the full mass range                                                                                                                              |
-| Eating          | contact or overlap (rechecked every 0.1 s), if mass ≥ 1.08× the victim's; base absorption 40%, loot 60%; the Predator perk and bounty raise absorption                                                                                                        |
-| Speed           | player 3.6 (boost 7.2), bot 3.0 on purpose (the player can always outrun a bot; section 5, November 20 audit); no mass penalty: a big planet is neither faster nor slower than a small one (as in Slither.io)                                                 |
-| Camera          | base size 3.6, zoom = 3.6 × (mass / 0.08)^0.10 with delayed growth response, look-ahead of 16% of the size along the heading, +8% size while boosting                                                                                                         |
-| Boost           | max(0.004, 0.2% of mass) every 0.15 s, drops food worth 80% of the cost beyond the body edge (body radius + 0.3); the owner's magnet ignores its own drop for 1 s                                                                                             |
-| Border          | movement is blocked at the edge (`WorldBounds.KeepInside`); entering the zone costs max(regular boost cost, 8% mass); red vignette when close                                                                                                                 |
-| Food            | 2000 server table records; binary snapshots and 10 Hz deltas; client-only pooled views, ambient nutrition x3, falloff 0.5, 16 migrating fields (45 s), golden 4% (×8); client-side visual ×1.2 × zoom^0.7, capped at ×3 (`FoodViewScale`), collider unchanged |
-| Enemies         | pool of 20 bots, 3 personalities (Cautious/Balanced/Hunter), 4 intents (Roam/Forage/Hunt/Evade); Medium and Hard bots feed and use the magnet like the player (section 5)                                                                                     |
-| Comets          | pool of 30, speed 2.5–3.5, damage 50% of victim mass, then the comet respawns elsewhere; permanent names, a visual tail, a limited food trail (new, needs playtesting)                                                                                        |
-| Network         | NGO + UGS Sessions, rooms by code (default 8, max 16), owner-authoritative movement                                                                                                                                                                           |
-| Meta            | 14 languages, skins (some for ads), rewarded continue (full pre-defeat mass and perks at the defeat location), leaderboard, minimap                                                                                                                           |
-| Tiers and moons | 4 tiers, base slots 0/2/4/6; server-side strikes, comet interception, ring clashes; HUD and camera account for moons                                                                                                                                          |
-| Gravity         | pull and slingshot in `PlanetGravity`; the owner simulates the player, the server simulates bots                                                                                                                                                              |
-| Perks           | 9 perks, server-side offer of 3 cards with a timer, pick screen in the HUD; compact top-docked choices and colored icon badges under the score                                                                                                                |
-| Leader          | ring, minimap highlight, bounty +25%; minimum mass 0.4, refreshed every 0.5 s                                                                                                                                                                                 |
-| Progression     | rank (30), stardust, 3 missions a day, streak, results screen, FTUE, 12 skins (4 free); each new rank pays stardust 5 + rank                                                                                                                                  |
-| Respawn         | 8 random candidates, the best by "food nearby + distance from bodies that can eat you" wins (`RespawnRules`)                                                                                                                                                  |
-| Movement arrow  | open chevron, constant on-screen size (2.25% of screen height), outside the visible body with a half-marker gap; does not grow with the planet (`DirectionArrowRules`)                                                                                        |
-| Main menu       | on screen: nickname and planet (profile chip), personal best, Play, Online, mission and settings icons; app version at the bottom; rank is kept off the menu and shown on run results; nickname and skins live in the Profile window; quick play, room and code live in the Online window |
+| Area            | Now                                                                                                                                                                                                                                                                                                     |
+|-----------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Mass            | `Capacity` 0.08 → 8.0, start 0.08; square-root scale through mass 2, quarter-power scale beyond it (`PlanetSizeRules`)                                                                                                                                                                        |
+| Eating          | 0.45 s of sustained overlap at mass ratio 1.20; direct gain at most 10% of attacker mass; remainder drops as loot                                                                                                                                                  |
+| Speed           | player 3.6 (boost 7.2), bot 3.0 on purpose (the player can always outrun a bot; section 5, November 20 audit); no mass penalty: a big planet is neither faster nor slower than a small one (as in Slither.io)                                                                                           |
+| Camera          | base size 3.6, zoom = 3.6 × (mass / 0.08)^0.10 with delayed growth response, look-ahead of 16% of the size along the heading, +8% size while boosting                                                                                                                                                   |
+| Boost           | max(0.004, 0.2% of mass) every 0.15 s, drops food worth 80% of the cost beyond the body edge (body radius + 0.3); the owner's magnet ignores its own drop for 1 s                                                                                                                                       |
+| Border          | movement is blocked at the edge (`WorldBounds.KeepInside`); entering the zone costs max(regular boost cost, 8% mass); red vignette when close                                                                                                                                                           |
+| Food            | 2000 ambient records plus bounded persistent drops and comet trails; binary snapshots and 10 Hz deltas; client-only pooled views, ambient nutrition x3, falloff 0.5, 16 migrating fields (45 s), golden 4% (×8); client-side visual ×1.2 × zoom^0.7, capped at ×3 (`FoodViewScale`), collider unchanged |
+| Enemies         | pool of 20 bots, 3 personalities (Cautious/Balanced/Hunter), 4 intents (Roam/Forage/Hunt/Evade); Medium and Hard bots feed and use the magnet like the player (section 5)                                                                                                                               |
+| Comets          | pool of 30, speed 2.5–3.5, damage 50% of victim mass, then the comet respawns elsewhere; permanent names, a visual tail, a limited food trail (new, needs playtesting)                                                                                                                                  |
+| Network         | NGO + UGS Sessions, rooms by code (default 8, max 16), owner-authoritative movement                                                                                                                                                                                                                     |
+| Meta            | 14 languages, skins (some for ads), rewarded continue (full pre-defeat mass and perks at the defeat location), leaderboard, minimap                                                                                                                                                                     |
+| Tiers and moons | 4 tiers, two base moons at the first tier II milestone; server-side strikes, comet interception, ring clashes; HUD and camera account for moons                                                                                                                                                                                    |
+| Gravity         | pull and slingshot in `PlanetGravity`; the owner simulates the player, the server simulates bots                                                                                                                                                                                                        |
+| Perks           | 9 perks, server-side offer of 3 cards with a timer, pick screen in the HUD; compact top-docked choices and colored icon badges under the score                                                                                                                                                          |
+| Leader          | ring, minimap highlight, bounty +25%; minimum mass 0.4, refreshed every 0.5 s                                                                                                                                                                                                                           |
+| Progression     | rank (30), stardust, 3 missions a day, streak, results screen, FTUE, 12 skins (4 free); each new rank pays stardust 5 + rank                                                                                                                                                                            |
+| Respawn         | 8 random candidates, the best by "food nearby + distance from bodies that can eat you" wins (`RespawnRules`)                                                                                                                                                                                            |
+| Movement arrow  | open chevron, constant on-screen size (2.25% of screen height), outside the visible body with a half-marker gap; does not grow with the planet (`DirectionArrowRules`)                                                                                                                                  |
+| Main menu       | on screen: nickname and planet (profile chip), personal best, Play, Online, mission and settings icons; app version at the bottom; rank is kept off the menu and shown on run results; nickname and skins live in the Profile window; quick play, room and code live in the Online window               |
 
 ### 2.1. Scope decisions (November 16, 2026)
 
@@ -116,20 +116,20 @@ regardless of speed.
 
 The numbers below are the current code values; section 5 explains how each one was reached.
 
-| Area       | Value                                                                                                                                                              |
-|------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Mass       | start and minimum 0.08, cap 8.0; body scale 0.08 × √(mass / 0.08)                                                                                                  |
-| Tiers      | I 0–0.35, II 0.35–0.8 (2 moons), III 0.8–1.4 (4), IV 1.4–8.0 (6); IV is the last tier                                                                              |
-| Eating     | mass ratio 1.08; the killer gets 40% (Predator ×1.2, leader bounty ×1.25), 60% drops as loot                                                                       |
-| Speed      | player 3.6 (boost 7.2); bot 3.0 (boost ×2, personalities 0.95–1.08); independent of mass                                                                           |
-| Boost      | max(0.004, 0.2% of mass) every 0.15 s; 80% of it drops as food; needs more than the starting mass plus one tick                                                    |
-| Food       | 2000 slots; growth = food size × eater multiplier × 3 / (1 + 0.5 × mass); multiplier 0.015 for the player and Medium/Hard bots, 0.01 for Easy bots                 |
-| Magnet     | base reach 0.2 at 5 u/s on top of the body radius; player, Medium and Hard bots                                                                                    |
-| Moons      | 10% of the victim's mass per hit (minimum 0.004), 1 s shared immunity, the owner gains 50% of the damage; 2 durability, regrow 16 s; a comet breaks a moon at once |
-| Comets     | pool of 30 at 2.5–3.5 u/s; a hit takes 50% of the victim's mass; the comet respawns after any contact and cannot be destroyed                                      |
-| Border     | max(boost cost, 8% of mass) on entering; players only, bots steer away                                                                                             |
-| Gravity    | pulls bodies up to 0.6 × its mass inside 3 × radius, up to 1.05 u/s                                                                                                |
-| Protection | 2 s after spawn, 5 s after a continue; players only                                                                                                                |
+| Area       | Value                                                                                                                                                                                          |
+|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Mass       | start and minimum 0.08, cap 8.0; square-root scale through mass 2, quarter-power beyond it                                                                                                                              |
+| Tiers      | I 0–0.35, II 0.35–0.8 (2 moons), III 0.8–1.4 (2), IV 1.4–8.0 (2); IV is the last tier                                                                                                          |
+| Eating     | mass ratio 1.20; 0.45 s contact; maximum immediate gain 10% of attacker mass; extra bounty and loot drop in the arena                                                                                                   |
+| Speed      | player 3.6 (boost 7.2); bot 3.0 (boost ×2, personalities 0.95–1.08); independent of mass                                                                                                       |
+| Boost      | max(0.004, 0.2% of mass) every 0.15 s; 80% of it drops as food; needs more than the starting mass plus one tick                                                                                |
+| Food       | 2000 ambient slots with a scattered minimum per sector; through mass 2, growth = food size × eater multiplier × 3 / (1 + 0.5 × mass); stronger falloff above 2; multiplier 0.015 for the player and Medium/Hard bots, 0.01 for Easy bots |
+| Magnet     | base reach 0.2 at 5 u/s on top of the body radius; player, Medium and Hard bots                                                                                                                |
+| Moons      | 10% of the victim's mass per hit (minimum 0.004), 1 s shared immunity, the owner gains 50% of the damage; 2 durability, regrow 16 s; a comet breaks a moon at once                             |
+| Comets     | pool of 30 at 2.5–3.5 u/s; a hit takes 50% of the victim's mass; the comet respawns after any contact and cannot be destroyed                                                                  |
+| Border     | max(boost cost, 8% of mass) on entering; players only, bots steer away                                                                                                                         |
+| Gravity    | pulls bodies up to 0.6 × its mass inside 3 × radius, up to 1.05 u/s                                                                                                                            |
+| Protection | 2 s after spawn, 5 s after a continue; players only                                                                                                                                            |
 
 ## 3. Vision and pillars
 
@@ -187,6 +187,145 @@ described in section 5 removed these stalls: four probe runs showed none and rea
 
 ## 5. Comparison with Slither.io
 
+### Arena readability and counterplay proposal (December 1, 2026)
+
+Implementation pass 1 covers persistent food, sector coverage and the black-hole event. Food that is already
+visible stays until collected, with uncollected player death loot still reversible on continue. The server
+maintains 2,000 ambient slots, up to 90 separate persistent comet pellets, and separate budgets of 2,048
+records each for boost drops and loot. At saturation, new dropped nutrition waits in one queue entry per
+source and sector, then appears as a single pile when a slot opens. Continue can subtract its own portion
+while the pile is pending or uncollected. Food fields affect future placement, with one scattered baseline
+pellet per sector and replacement priority for empty sectors before rich-field quotas. Existing bots can
+still forage in rich fields. Travel-time targets, bot distribution, food silhouettes and the balance/HUD
+changes remain proposed below.
+
+During a black-hole event the server pushes pellets clear of the moving damage core and keeps new spawns
+and magnet movement outside it. The client also keeps interpolated food art clear of the horizon. The
+visual uses a dark disc, a stable amber horizon, rotating accretion arcs, inward dust and a faint violet
+gravity outline. At the end, the event drops its existing reward around the former core in four piles.
+
+Verification: 616 EditMode and 101 PlayMode checks passed. The black-hole effect was inspected through
+the in-game camera at the starting zoom. Encounter times across a live match remain to be measured.
+
+Implementation pass 2 tests slower late growth and timed capture. Above mass 2, the body uses a
+quarter-power curve and the magnet adds no further reach from body size. Wild food (including gold)
+uses stronger falloff above 2. Dropped mass from outside the player's own boost trail also loses
+efficiency above 2. A core kill immediately grants at most 10% of the attacker's mass before the kill.
+The remainder, including any unused gain at the cap, drops with the victim's regular loot.
+
+A core capture requires a 1.20 mass ratio and 0.45 s of uninterrupted contact. An orange-to-red ring
+around the target shows progress. Separation, lost eligibility, or a moon hit from the target on
+its captor interrupts the attempt and gives the target 0.25 s before another capture can begin.
+The server applies the same timing to humans and bots. The live cap stays at 8 during this pass
+while the candidate is tested. The extra replicated capture state increments the room protocol to
+`planet-io/7`.
+
+The December 1 ten-minute automated nearest-food runs ended at mass 3.79 with cap 8 in the controlled
+arena and 3.53 with cap 16 and bots, comets and events enabled. First reach of mass 2 was 216 s and 134 s,
+respectively. Neither run reached 4, 8 or 16. The arena conditions differ, so this is a pacing check and
+cannot isolate the effect of the cap. Both runs used a scripted pilot without boost or perks. Keep the live
+cap at 8. Revisit the cap after observing human runs that regularly reach 8.
+
+Verification: 618 EditMode and 103 PlayMode checks passed, in addition to the two explicit growth trials.
+At the candidate cap, the game camera kept the full moon orbit in view at 16:9 and 9:16. The escape test
+confirmed that a player can boost out of an ongoing capture by a bot with triple the player's mass.
+
+Implementation pass 3 gives each life two moons at the first tier II milestone. Later tiers and
+temporary mass loss do not change the base count. Heavy Moons adds one slot. Broken moons show a hollow
+marker to their owner while they regrow. A full restart resets the milestone. Continue restores the
+unlocked orbit with the same perk choices.
+
+Offers favor a mobility, combat and harvesting option whenever all three are available. Escape Burn
+gives 12% more boost speed and a 25% shorter boost turn response time at 35% higher boost cost. This
+uses the existing hold-to-boost input. Wide Orbit makes the ring 25% wider and 25% slower. Surveyor
+marks a dense nearby food sector on the minimap and reduces the magnet's extension by 25%.
+Offers retain their 10-second choice window and the existing live-arena behavior.
+
+The Planet button and leaderboard share a drawer, with the leaderboard initially shown. The Planet
+tab shows mass and cap, effective movement and boost speeds, total magnet reach, ready moons, owned perks
+with their tradeoffs and the next unearned offer or queued choices. It updates only while open.
+The moon milestone and offer progress add replicated state, so the room protocol moves to planet-io/8.
+
+Initial verification passed 620 EditMode and 105 PlayMode checks on Unity 7 a22. On December 4, Unity 7 a23
+loaded and compiled from the Hub with the built-in script compiler and Addressables 4.2.0. The Planet drawer
+PlayMode check passed, including tab switching, live stat values, owned perks and the Surveyor marker.
+The final scrollbar style was inspected in the game view.
+
+The controlled a23 pilot selected Wide Orbit and Surveyor at tier II, 25.6 simulated seconds into the run.
+It reached 0.8 at 100.1 s, 1.4 at 166.1 s and 2.0 at 245.5 s. After 600 simulated seconds it reached
+mass 3.7372 and had not reached 4 or the cap of 8. This was a nearest-food pilot without boost or active
+opponents or hazard collisions. An earlier live trial ended before tier II, so the controlled run measures
+feeding pace with the perks and leaves their effect in competitive matches unverified.
+
+The following proposal includes the decisions implemented above and the remaining playtest targets.
+
+1. **Keep food that players can see.** Slither.io's trail and death food give players something they can chase
+   and contest. In Planet IO, boost drops used to expire after 10 s, death loot after 20 s, and a comet could
+   teleport an existing ordinary pellet into its trail and later return it to an ambient field. Remove time-based
+   removal and live relocation. Eating consumes the pellet and opens a slot for a replacement. Field migration
+   changes future spawn weights. Let comets place new trail pellets from open slots in a dedicated budget.
+   Use fixed sector budgets for transient sources. When a budget is full, merge new nutrition into a nearby
+   same-source pile with a visible size update, or queue the budget in that sector until space opens. Reserve
+   capacity for death loot so boosting cannot crowd it out. Keep each death drop attributable until the continue
+   decision resolves, so continuing cannot remove other players' food. Verify nutrition conservation and a bounded
+   replicated record count over a long match.
+2. **Give quiet stretches a destination.** Start with the existing 20 bots. Refill depleted sectors from consumed
+   ambient slots, with a baseline spread of small pellets between richer fields. Move bot respawn and forage
+   weighting toward underserved sectors while preserving the existing safe spawn distance and avoiding bot piles.
+   Add one testable interaction: a comet deposits a visible line of food behind its safe trailing side. Use the
+   minimap to hint at a nearby rich field only when the player has been out of food range for several seconds.
+   Measure the median and 90th-percentile travel time to the next reachable pellet, bot or event in both sparse
+   rooms and solo play. Start by aiming for a median under 3 s and a 90th percentile under 8 s. Fields and moving
+   comets are Planet IO additions that give players a choice of routes through a large arena.
+3. **Make the black hole readable.** The moving event already has a damage core and a wider pull zone. Render a
+   dark center, rotating amber and violet accretion arcs and a few inward dust streams. Keep a stable, bright
+   boundary for the damage core and a thin, dim outline for the pull zone. Fade the dust at the horizon and
+   reduce motion in the existing accessibility settings if available. For the server, exclude the moving core
+   plus pellet radius from every spawn and pickup path. Push existing pellets ahead of the moving core with a
+   short visible deflection and retain their nutrition. Keep the gravity zone usable for slingshots. Move the
+   end-of-event loot into an announced ring outside the former core, with room to approach from several directions.
+   This hazard is a Planet IO addition, with a safe outer route and a clear risk boundary.
+4. **Make mass visible.** Ordinary food already gives nutrition proportional to its size. Gold uses an additional
+   ×8 modifier, while boost drops and death loot carry explicit mass. Use three silhouettes for wild food (dot, shard,
+   cluster), a gold core for bonus food and a distinct debris shape for dropped mass. Derive debris
+   size from its nutrition and use one zoom scale across tiers. Show the actual gained mass after falloff and perks
+   for gold and large pickups, batching nearby pickups so numbers stay legible.
+5. **Extend the late game without accelerating it.** Test a mass cap of 16 after tuning growth at cap 8. Preserve
+   the current body curve through mass 2, then test a radius proportional to (mass / 2)^0.25 above that point,
+   anchored to the radius at mass 2. Cap the magnet's extra reach from body size at its mass-2 value and retain
+   perk effects. Keep normal movement speed independent of mass. Use the current falloff through mass 2 and
+   strengthen it above mass 2. Tune ordinary and gold food together. Cap direct hostile absorption at 10% of the
+   attacker's pre-kill mass, with excess in contestable loot. Recovery from the player's own mass drops and
+   rewards from hostile loot should be distinguishable before tuning either. The softer size curve and
+   contestable payout preserve usable arena space and keep the leader from compounding every win.
+6. **Give the smaller planet a chance to respond.** Replace instant core capture at 1.08× with an initial
+   test at 1.20× and 0.45 s of sustained overlap, with a visible capture ring. Breaking overlap or landing a
+   moon hit interrupts capture. Apply one short capture recovery window to the victim after an interruption.
+   Preserve spawn protection. Use the same capture rule for players, bots, aim cues and threat indicators.
+   Slither.io gives a small opponent positional counterplay through its tail, so Planet IO uses moon timing
+   and escape through short contact windows. Measure escapes, repeat attempts, boost cost and kill time
+   across 1.1×, 1.3× and 3× mass matchups before increasing the cap.
+7. **Give moons and perks independent jobs.** Grant two moons at tier II as a permanent milestone for that life.
+   Explain that they intercept comets and create an opening against bigger planets. Stop adding slots at
+   subsequent tiers. Heavy Moons can add a third slot as an explicit specialization. Keep broken-moon recovery
+   visible on the orbit so players can tell how many are ready. Tiers II–IV each grant one perk choice per life.
+   Put the queue of choices and the next threshold in the stats panel. Provide at least 10 s to choose and
+   keep the arena active while the offer is open. Display the tradeoff on each card and the resulting values in Planet.
+   Prototype three tradeoffs using existing verbs: Escape Burn improves boost steering response but raises its mass
+   cost, Wide Orbit extends moon reach but slows orbital rotation, and Surveyor highlights rich fields but
+   weakens the magnet. Offer at most one option from each play style in a draw when the pool allows it.
+8. **Keep the HUD compact.** Leave mass, tier progress and boost feedback in the default HUD. Add a small Planet
+   button beside Leaderboard. Open one shared drawer with Planet and Leaderboard tabs. Planet shows current mass
+   and cap, effective movement and boost speeds, magnet reach, ready and total moons, and selected perks with
+   their penalties. Show the next perk milestone there and pulse the Planet button once when a choice is ready.
+   Use the existing localized UI Toolkit layout and verify portrait and landscape touch targets.
+
+Release order: food, arena density and black-hole readability first. Then test capture, moons and progression
+together. Add the stats drawer when the new values can be shown from the same rules that apply them. Keep
+food, size, movement and camera rules in Runtime/Core with EditMode coverage. Repeat the section 4 growth
+measurement with bots and comets enabled after each size, speed, zoom or magnet change. Record time to each
+tier and mass 2, 4, 8 and 16, and inspect camera framing in a real match before promoting the new cap.
+
 ### First playtest feedback release (November 25, 2026)
 
 - Put a large planet preview in the profile, with previous/next controls and an explicit select, stardust purchase,
@@ -199,7 +338,8 @@ described in section 5 removed these stalls: four probe runs showed none and rea
   solo and online play so the arena keeps moving in both modes.
 - Remove the five-minute Blitz mode to simplify the main menu and keep solo play focused on untimed runs.
 - Replace timed first-run hints with encounter lessons in Play with Bots. Use UnityTemplates Tutorials to persist
-  each acknowledgment. Show movement on entry, then food, bots, comets, black holes and the first rank-up when encountered. Pause solo play while a lesson is open. Leave online play and existing completed
+  each acknowledgment. Show movement on entry, then food, bots, comets, black holes and the first rank-up when
+  encountered. Pause solo play while a lesson is open. Leave online play and existing completed
   tutorials alone. Resume incomplete lessons across bot runs and allow the player to skip the tutorial.
 - Use separate playlists for the menu and arena, rotating on track end and scene re-entry without restarting
   the active track when the same scene is reported again.
@@ -220,8 +360,9 @@ hidden by the ring. The ring sprite and thickness stay shared with the other wor
 Its size stays constant during boost.
 
 Food replication implementation (November 17-18, 2026): replace per-pellet network objects with a server-owned
-FoodWorld table and spatial grid. Keep 2000 ambient slots and separate temporary drops. Every record has
-a generation-qualified handle; claims, respawns, expiry, comet relocation and magnet motion mutate the table.
+FoodWorld table and spatial grid. Keep 2000 ambient slots and separate records for drops and comet trails. Every record
+has a generation-qualified handle. Claims, respawns,
+new drops, magnet motion and black-hole deflection mutate the table.
 Clients receive a versioned binary snapshot followed by bounded reliable delta batches at 10 Hz; only
 changed records are sent. A scene replication service requests a new baseline on late join or after a replication gap,
 rejects stale epochs/revisions and repairs gaps. Full-world replication is deliberate at this scale;
@@ -294,11 +435,14 @@ including after respawn; temporary boost and protection effects remain. Old save
 color choices are ignored without resetting nickname, skins or progression. Skin selection remains the
 cosmetic control, adapting Slither.io customization to textured planets whose artwork is damaged by tinting.
 Gameplay layers the `Background.svg` gradient, `Stars.svg` star field, `Grid` and `Planets.svg` artwork in the scene.
-The SVG layers use a URP shader that samples the imported vector gradient atlases. The star field uses screen blending to preserve the colored highlights over the backdrop. The backdrop and planet artwork use premultiplied alpha.
+The SVG layers use a URP shader that samples the imported vector gradient atlases. The star field uses screen blending
+to preserve the colored highlights over the backdrop. The backdrop and planet artwork use premultiplied alpha.
 The grid uses its tiled sprite between the star field and planet artwork.
 The main camera's far clip plane must include those sprites at z=0; the camera clear color is not a background image.
 Localized buttons keep horizontal space inside their artwork and wrap within a readable bounded font size.
-The 14 UI locales use consistent terms for planet evolution, ranks, satellites, perks, and stardust. Perk descriptions identify the affected stat and the source of each effect. The named defeat result uses cause-neutral wording because both eating and lethal strikes can attribute the defeat to another planet.
+The 14 UI locales use consistent terms for planet evolution, ranks, satellites, perks, and stardust. Perk descriptions
+identify the affected stat and the source of each effect. The named defeat result uses cause-neutral wording because
+both eating and lethal strikes can attribute the defeat to another planet.
 Settings labels wrap and rows grow; controls must leave space for longer translations. Profile, online
 and mission windows scroll when their content exceeds the available height. The results panel wraps its
 columns and scrolls on narrow screens.
@@ -441,8 +585,8 @@ Slither.io and similar genre games; any deviation is recorded here. The rule is 
 
 Comets are a deliberate addition to the Slither.io reference: a predictable moving hazard creates the choice "avoid it
 or
-follow it for food". We keep the names at the user's request, with labels about 25% smaller. The trail redistributes
-regular food and does not create new mass.
+follow it for food". We keep the names at the user's request, with labels about 25% smaller. The trail uses a separate
+budget of small pellets and leaves visible ambient food in place.
 
 Services decision (November 17, 2026): all ads are player-requested rewarded video. Unlike Slither.io's
 between-run advertising, Planet IO has no automatic ad placements or paid ad-removal option, at the user's
@@ -503,10 +647,8 @@ decisions taken, are recorded here before the code is changed.
   toggle was removed from the settings.
 - A blue glowing tapering tail keeps about 1.4 seconds of movement, shows the heading, has no collider and deals no
   damage. It is cleared on respawn or teleport and never joins different places on the map.
-- Every 1.5 seconds a comet may leave one regular food item beyond its body edge. This relocates existing food: no new
-  network objects, no extra mass, and golden food, boost drops and loot are never moved. The trail is capped at 90
-  points
-  per world; after 8 seconds an uneaten point returns to its field. Pause stops both movement and trail creation.
+- Every 1.5 seconds a comet may leave a small regular pellet behind its body. Trail pellets use a separate
+  budget of 90 records per world and stay until collected. Pause stops movement and trail creation.
 - An unprotected hit removes 50% of the victim's current mass and current mass score, independent of comet size.
   Existing minimum-mass/death rules apply (mass never drops below the planet's minimum; a hit that would take it
   there defeats the planet); peak score and earned XP are retained. A moon still intercepts the hit; Comet
@@ -524,7 +666,8 @@ decisions taken, are recorded here before the code is changed.
   starting parameters for playtests, not confirmed balance.
 
 Implementation status: permanent labels reduced by 25%, speed 2.5–3.5, safe respawning, blue visual tails and a
-capped trail of relocated regular food are implemented. All 60 selected EditMode tests and 7 PlayMode tests passed,
+capped trail are implemented. The December 1 pass replaced relocation with persistent trail pellets. The earlier
+implementation passed 60 selected EditMode tests and 7 PlayMode tests passed,
 covering rules, settings UI, movement, respawning, food conservation, damage, moon interception and the meteor shower.
 A separate network client, Android performance and the growth-pace measurement from section 4 remain unverified.
 
@@ -539,12 +682,12 @@ Finger control, perpetual motion, food and fields, field migration, golden food,
 |------|-----------|-----------|------------|-------------|---------|
 | I    | Asteroid  | 0.08–0.35 | 0          | none        | close   |
 | II   | Planet    | 0.35–0.8  | 2          | pick 1 of 3 | farther |
-| III  | Gas giant | 0.8–1.4   | 4          | pick 1 of 3 | farther |
-| IV   | Star      | 1.4–8.0   | 6          | pick 1 of 3 | maximum |
+| III  | Gas giant | 0.8–1.4   | 2          | pick 1 of 3 | farther |
+| IV   | Star      | 1.4–8.0   | 2          | pick 1 of 3 | maximum |
 
 Rules:
 
-- A tier-up comes with a flash, haptics, new moons appearing and a perk pick screen (3 cards, 10 seconds to choose,
+- A tier-up comes with a flash, haptics and a perk pick screen. The first tier II milestone unlocks two moons. Offers show three cards (10 seconds to choose,
   otherwise the first card is applied).
 - Dropping below a tier threshold removes the tier, but **perks stay** until the end of the life (otherwise the penalty
   is doubled).
@@ -556,7 +699,7 @@ Rules:
   Slither.io (section 5, November 20 audit).
 
 Current differences: a tier drop has a hysteresis of 0.03 mass (`TierRules`); a perk pick is granted on the first
-arrival at each new tier in a life. The server adds a 0.75 s margin to the 5 s pick window. Cards and tutorial are
+arrival at each new tier in a life. The server adds a 0.75 s margin to the 10 s pick window. Cards and tutorial are
 wired. Death clears satellites; continue rebuilds them for the revived tier. Both behaviors have PlayMode regression
 coverage.
 
@@ -579,7 +722,7 @@ Satellites orbit the planet and let it hurt a bigger opponent without a size adv
 
 Implemented in code:
 
-- Tiers and moon slots (`TierRules`, 0/2/4/6), moon state (`MoonLoadout`), geometry and damage (`MoonRules`).
+- Tier II moon unlock (`TierRules`, two moons for the rest of the life), moon state (`MoonLoadout`), geometry and damage (`MoonRules`).
 - Server logic for strikes, comet interception and ring clashes in `PlanetBody.Moons.cs` (strikes every 0.04 s, rings
   every 0.12 s).
 - Moon display `MoonRingView`, threat ring `ThreatRingView`, knockback `PlanetKnockback`, tier-up flash.
@@ -595,8 +738,7 @@ Implemented in code:
 Remaining: the first-tier-II hint is a FTUE step, so the translations into 14 languages need checking; bot AI for moons
 is deferred.
 
-Eating by the core keeps the 1.08 threshold; 1.12 is a possible future tuning. Moons should create windows to attack and
-to dodge. Destroying enemy moons with boost is not planned: moons already break on ring clashes.
+A moon hit on the captor interrupts an active core capture. The target has a short recovery window to dodge. Destroying enemy moons with boost is not planned: moons already break on ring clashes.
 
 Implementation: moons are not `NetworkObject`s. Position is computed from server time, the planet position, the moon
 index and the slot count; a `NetworkVariable<byte>` mask holds the living moons. A destroyed moon leaves a gap in the
@@ -625,24 +767,27 @@ avoiding wells and using the slingshot are deferred.
 
 ### 6.5. Perks (starting pool: 9)
 
-| Perk           | Effect                                                          | Cost                        |
-|----------------|-----------------------------------------------------------------|-----------------------------|
-| Ion trail      | boost speed +15%; damaging trail for 2 s                        | boost costs 25% more        |
-| Magnetosphere  | magnet radius ×1.5                                              | speed −8%                   |
-| Heavy moons    | +1 moon slot, moon damage +50%                                  | speed −5%                   |
-| Ablative crust | survives one lethal hit with 30% of pre-hit mass (at least starting mass)                       | consumed, lost mass drops as loot |
-| Solar sail     | speed +12%                                                      | food gives −10%             |
-| Gravity well   | gravity zone ×1.4                                               | speed −6%                   |
-| Nebula veil    | disappear from enemy minimaps for 10 s after a boost            | 40 s cooldown               |
-| Comet rider    | comets heal 20% of the damage (once per 5 s) instead of hurting | food −10%                   |
-| Predator       | a kill gives +20% absorbed mass                                 | food gives −10%             |
+| Perk           | Effect                                                                    | Cost                              |
+|----------------|---------------------------------------------------------------------------|-----------------------------------|
+| Ion trail      | boost speed +15%; damaging trail for 2 s                                  | boost costs 25% more              |
+| Magnetosphere  | magnet radius ×1.5                                                        | speed −8%                         |
+| Heavy moons    | +1 moon slot, moon damage +50%                                            | speed −5%                         |
+| Ablative crust | survives one lethal hit with 30% of pre-hit mass (at least starting mass) | consumed, lost mass drops as loot |
+| Solar sail     | speed +12%                                                                | food gives −10%                   |
+| Gravity well   | gravity zone ×1.4                                                         | speed −6%                         |
+| Nebula veil    | disappear from enemy minimaps for 10 s after a boost                      | 40 s cooldown                     |
+| Comet rider    | comets heal 20% of the damage (once per 5 s) instead of hurting           | food −10%                         |
+| Predator       | a kill gives +20% absorbed mass                                           | food gives −10%                   |
+| Escape Burn    | boost speed +12%, boost turn response 25% shorter               | boost costs 35% more        |
+| Wide Orbit     | moon orbit radius +25%                                          | orbit speed ?25%            |
+| Surveyor       | marks a dense nearby food sector on the minimap                  | magnet extension ?25%       |
 
 The food penalty applies to wild food. Dropped mass retains its full nutrition. Comet Rider prevents
 comet impact damage during its five-second healing cooldown as well.
 
 The pool is a starter set; expand it after playtests. Each perk must have a downside and one strong counter.
 
-Status: all nine perks work. The server stores an offer of three cards, validates the pick index and applies the first
+Status: twelve perks are available. The server stores an offer of three cards, validates the pick index and applies the first
 card
 after 10 s (+0.75 s for network delay). The pick screen is `perk-panel` in `Hud.uxml`, shown by `PerkPresenter`
 through `IPerkView` (`SessionHudView`); texts live in `UIStrings.csv` in 14 languages (names and descriptions should be
@@ -675,7 +820,7 @@ Balance and implementation differences:
 
 | Contact                     | Result                                                                                                                                  |
 |-----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| Core ≥ 1.08 × target core   | eaten on contact or overlap; the owner gets a base 40% of the victim's mass, 60% becomes loot; absorption is boosted by perk and bounty |
+| Core ≥ 1.20 × target core   | 0.45 s sustained overlap; immediate growth at most 10% of attacker mass, remaining mass and overflow become loot |
 | Core × enemy moon           | damage, knockback, the moon loses durability                                                                                            |
 | Moon × moon                 | bounce                                                                                                                                  |
 | Planet × comet              | 50% mass damage, then the comet respawns; a moon intercepts it instead                                                                  |
@@ -709,12 +854,12 @@ the
 start, and a minimap marker for the whole event. Types come in triples (each once in random order), so there are never
 two identical events in a row.
 
-| Event         | What happens                                  | Reward/risk                               |
-|---------------|-----------------------------------------------|-------------------------------------------|
-| Meteor shower | 12 comets cross a strip of the map (25 s)     | 5 loot piles along the strip afterward    |
-| Supernova     | a star pulsates for 30 s, then explodes       | 4 big loot piles in a ring                |
-| Black hole    | crawls for 40 s and pulls everything in       | −25% mass once per event, loot at the end |
-| Solar flare   | dropped from the plan: three types are enough | —                                         |
+| Event         | What happens                                    | Reward/risk                                                       |
+|---------------|-------------------------------------------------|-------------------------------------------------------------------|
+| Meteor shower | 12 comets cross a strip of the map (25 s)       | 5 loot piles along the strip afterward                            |
+| Supernova     | a star pulsates for 30 s, then explodes         | 4 big loot piles in a ring                                        |
+| Black hole    | moves for 40 s, pulls planets and deflects food | −25% mass once per event, four loot piles outside the former core |
+| Solar flare   | dropped from the plan: three types are enough   | —                                                                 |
 
 The daily modifier (`DailyModifierRules`) is chosen by day: weak gravity ×0.5, strong ×1.5, gold rush (event loot ×2)
 or
@@ -745,32 +890,37 @@ stardust". Deferred: moon sets, trails and explosion effects (need art and a sho
 storage. Google Play Games sign-in, cloud save, leaderboards and achievements are implemented after release (section
 7.2).
 
-| System                        | Description                                                                                               |
-|-------------------------------|-----------------------------------------------------------------------------------------------------------|
-| Rank                          | XP per run: lifetime, peak mass, kills, tier. 30 ranks, reward: stardust 5 + rank                         |
-| Stardust                      | soft currency per run, spent on cosmetics; rewarded gives ×2                                              |
-| Cosmetics                     | planet skins (exist, 12 of them, 4 free); moon sets, trail, explosion, nickname frame come after release  |
-| Missions                      | 3 a day ("eat 3 planets", "reach tier III", "survive 4 min"), with UTC rollover before run credit. A completed rewarded ad grants one eligible swap for the day on which it was requested.                         |
-| Streak                        | daily login: growing reward, reset on a missed day                                                        |
-| Achievements and leaderboards | Google Play Games: peak mass, kills per run, total kills; 10 achievements (section 7.2)                   |
-| Cloud save                    | Google Play Games saved game: progression, profile, skins; highest XP wins on conflict (section 7.2)      |
-| Results screen                | killer and their tier, peak mass, time, XP with an animated rank bar, "Play again" and "Continue" buttons |
+| System                        | Description                                                                                                                                                                                |
+|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Rank                          | XP per run: lifetime, peak mass, kills, tier. 30 ranks, reward: stardust 5 + rank                                                                                                          |
+| Stardust                      | soft currency per run, spent on cosmetics; rewarded gives ×2                                                                                                                               |
+| Cosmetics                     | planet skins (exist, 12 of them, 4 free); moon sets, trail, explosion, nickname frame come after release                                                                                   |
+| Missions                      | 3 a day ("eat 3 planets", "reach tier III", "survive 4 min"), with UTC rollover before run credit. A completed rewarded ad grants one eligible swap for the day on which it was requested. |
+| Streak                        | daily login: growing reward, reset on a missed day                                                                                                                                         |
+| Achievements and leaderboards | Google Play Games: peak mass, kills per run, total kills; 10 achievements (section 7.2)                                                                                                    |
+| Cloud save                    | Google Play Games saved game: progression, profile, skins; highest XP wins on conflict (section 7.2)                                                                                       |
+| Results screen                | killer and their tier, peak mass, time, XP with an animated rank bar, "Play again" and "Continue" buttons                                                                                  |
 
 ### 7.1. How it works in code
 
-| Part           | Where                                             | Rules                                                                                                                                                    |
-|----------------|---------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| XP and rank    | `XpRules`                                         | XP per run: 1 per 2 s of life (up to 900 s), 1 per 2 points of peak mass, 25 per kill, 20 per tier above the first; 30 ranks, step 100 + 40 × (rank − 1) |
-| Stardust       | `DustRules`                                       | a quarter of the XP earned (minimum 1); ads double the run's stardust; a skin costs 250                                                                  |
-| Streak         | `ProgressionState.RefreshDay`                     | logging in on a consecutive day gives 10 stardust, plus 5 for each further day, max 50; a missed day resets to 1                                         |
-| Missions       | `MissionRules`                                    | 3 a day from 7 templates, chosen deterministically by day number; one reroll a day, only for an untouched mission                                        |
-| Run accounting | `ProgressionState.ApplyRun`                       | each run has a unique `RunId` (UTC ticks), so "continue" and a repeated death pay only the difference                                                    |
-| Storage        | `ProgressionService`                              | `player-progress` slot in `SaveStore`; the "day" is counted by UTC on the device clock                                                                   |
-| Run statistics | `RunResultService`                                 | lifetime, peak mass and tier, kills, perks, killer                                                                                                       |
-| Results        | `DefeatPresenter` + `IRunResultView`              | time, kills, tier, killer, an animated rank bar, reward, a "Double stardust" ad button                                                                   |
+| Part           | Where                                             | Rules                                                                                                                                                                       |
+|----------------|---------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| XP and rank    | `XpRules`                                         | XP per run: 1 per 2 s of life (up to 900 s), 1 per 2 points of peak mass, 25 per kill, 20 per tier above the first; 30 ranks, step 100 + 40 × (rank − 1)                    |
+| Stardust       | `DustRules`                                       | a quarter of the XP earned (minimum 1); ads double the run's stardust; a skin costs 250                                                                                     |
+| Streak         | `ProgressionState.RefreshDay`                     | logging in on a consecutive day gives 10 stardust, plus 5 for each further day, max 50; a missed day resets to 1                                                            |
+| Missions       | `MissionRules`                                    | 3 a day from 7 templates, chosen deterministically by day number; one reroll a day, only for an untouched mission                                                           |
+| Run accounting | `ProgressionState.ApplyRun`                       | each run has a unique `RunId` (UTC ticks), so "continue" and a repeated death pay only the difference                                                                       |
+| Storage        | `ProgressionService`                              | `player-progress` slot in `SaveStore`; the "day" is counted by UTC on the device clock                                                                                      |
+| Run statistics | `RunResultService`                                | lifetime, peak mass and tier, kills, perks, killer                                                                                                                          |
+| Results        | `DefeatPresenter` + `IRunResultView`              | time, kills, tier, killer, an animated rank bar, reward, a "Double stardust" ad button                                                                                      |
 | Menu           | `ProgressMenuPresenter` + `MainMenuView.Progress` | the missions screen and a "!" badge on the button when a reward is ready; the app version is shown at the bottom of the main menu and progression rank stays on run results |
-| FTUE           | `GameplayTutorialPresenter`                                   | encounter-driven lessons in Play with Bots; each acknowledgment is saved, and the arena pauses while a lesson is open                                    |
-| Analytics      | `LocalAnalyticsService`                           | events from Appendix A go to the debug build log; there is no external backend                                                                           |
+| FTUE           | `GameplayTutorialPresenter`                       | encounter-driven lessons in Play with Bots; each acknowledgment is saved, and the arena pauses while a lesson is open                                                       |
+| Analytics      | `LocalAnalyticsService`                           | events from Appendix A go to the debug build log; there is no external backend                                                                                              |
+
+Application startup uses `RD.Startup` to load persistent state before initializing content and entering the menu.
+String-table loading and locale changes use the shared Unity Localization provider. Planet_IO supplies its table and
+font
+fallback. UI safe-area containers and modals use the shared Foundation inset calculation.
 
 Saving goes through `RD.Save`, day and streak timers through `RD.Timers`, haptic feedback through `RD.Haptics`, settings
 through `RD.Settings`. Do not write new equivalents in the project; extend shared modules in the linked `UnityTemplates`
@@ -789,12 +939,12 @@ interstitial ads, purchases, ad-removal entitlements, or restore-purchase contro
 .io restart flows to keep every ad optional; continuing, doubling stardust, and ad-gated cosmetics still require
 the rewarded ad to grant its reward.
 
-| Service                | Where                                             | Rules                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-|------------------------|---------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| In-App Review          | `PlayReviewService`, `ReviewPromptRules`          | Right after a rank-up on the results screen; at least 5 finished runs and 2 days since the first run; at most 3 prompts in a lifetime, at least 90 days apart. The Play quota can still hide the dialog: that is not an error                                                                                                                                                                                                                                                                                                                                 |
+| Service                | Where                                             | Rules                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|------------------------|---------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| In-App Review          | `PlayReviewService`, `ReviewPromptRules`          | Right after a rank-up on the results screen; at least 5 finished runs and 2 days since the first run; at most 3 prompts in a lifetime, at least 90 days apart. The Play quota can still hide the dialog: that is not an error                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Sign-in and cloud save | `PlayGamesService`, `CloudSaveRules`, `CloudSync` | Silent sign-in at start; a "Sign in" button in the menu if it failed or was cancelled. After sign-in the snapshot `planetio-progress` is merged with the local data: the side with more XP wins the progression, skins are unioned, best score and total kills take the maximum. Check for an upload after each run (at most once per 60 s) and flush pending profile, progression and service changes on pause. Each write merges with the latest snapshot before committing, and concurrent Play Games versions use the same merge rules. Dust earned on the losing side is lost: there is no spend ledger to merge, and a 5–10% loss on the rare two-device case is cheaper than a duplicated currency |
-| Leaderboards           | `PlayGamesService`, `ScoreValidationRules`        | Three boards: peak mass in a run, kills in a run, total kills. A run is reported only if it passes the plausibility check (duration at least 10 s, mass within the physical maximum, kills no faster than one per 2 s plus 3) and the run never used Easy, because Easy lowers incoming damage                                                                                                                                                                                                                                                                 |
-| Achievements           | `AchievementRules`                                | 10 achievements: tier II, III, IV; 5 and 15 kills in a run; survive 5 minutes; rank 5, 15, 30; a 7-day streak. Unlocked ones are cached locally and in the cloud save, so they are reported once                                                                                                                                                                                                                                                                                                                                                              |
+| Leaderboards           | `PlayGamesService`, `ScoreValidationRules`        | Three boards: peak mass in a run, kills in a run, total kills. A run is reported only if it passes the plausibility check (duration at least 10 s, mass within the physical maximum, kills no faster than one per 2 s plus 3) and the run never used Easy, because Easy lowers incoming damage                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Achievements           | `AchievementRules`                                | 10 achievements: tier II, III, IV; 5 and 15 kills in a run; survive 5 minutes; rank 5, 15, 30; a 7-day streak. Unlocked ones are cached locally and in the cloud save, so they are reported once                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 Cloud sync republishes qualified peak mass and total kills on first sync, after a cloud merge
 changes local data, and when the local ranked records are ahead of the cloud snapshot. Personal
@@ -809,13 +959,13 @@ Console.
 
 ## 8. Modes
 
-| Mode                                   | Status                                                         |
-|----------------------------------------|----------------------------------------------------------------|
-| Classic arena (endless)                | exists                                                         |
-| Single player against bots             | exists                                                         |
-| Private room by code                   | exists                                                         |
-| Daily modifier                         | exists                                                         |
-| "Solar system" teams                   | not planned                                                    |
+| Mode                       | Status      |
+|----------------------------|-------------|
+| Classic arena (endless)    | exists      |
+| Single player against bots | exists      |
+| Private room by code       | exists      |
+| Daily modifier             | exists      |
+| "Solar system" teams       | not planned |
 
 ## 9. Monetization
 
@@ -854,13 +1004,27 @@ Only player-requested rewarded ads are supported. Ad consent (UMP) is already im
   Show the application version discreetly at the bottom of the main menu.
 - In Play with Bots, show one tutorial lesson at a time as its encounter or milestone appears. The player
   resumes play by acknowledging the lesson and can skip the remaining lessons. The existing
-  `onboarding.tutorial-completed` key suppresses all lessons for returning players. These lessons appear only in Play with Bots.
+  `onboarding.tutorial-completed` key suppresses all lessons for returning players. These lessons appear only in Play
+  with Bots.
 - Haptics: moon hit, kill, tier-up, death.
 - Every new screen is built on UI Toolkit (UXML/USS in `Assets/_Project/UI`), localized through `UIStrings.csv`. For 14
   languages write as little text as possible: icons and numbers instead of phrases, no more than 20 new strings per
   phase.
 
 ## 11. Art and audio
+
+December 1, 2026: add the CC0 tracks "Space Echo" and "Outer Space Loop" to the in-match rotation.
+Use streaming imports in the local `PlanetIO_Audio` Addressables group, with the existing music volume and fades.
+The game playlist advances at the end of each track. See [audio credits](../Assets/_Project/Audio/AUDIO_CREDITS.md).
+
+Optional content delivery proposal: keep core gameplay, UI, localization and at least one track per screen
+in the local build. Once extra audio and cosmetics justify a separate download, use a remote AssetBundle group
+with a dedicated label such as `optional-music` and a platform-specific HTTPS build profile. The current startup
+warmup downloads the `preload` label, so keep optional bundles outside it. Offer download size and progress
+from Settings, use the cached pack when present and keep the local playlist playable offline. Publish bundles
+before the catalog and its hash and retain the content-state file for each release. Verify fresh install,
+offline launch, interrupted download and a catalog update before rolling it out.
+[Unity Addressables remote distribution](https://docs.unity.cn/Packages/com.unity.addressables%403.1/manual/remote-content-enable.html)
 
 Audio mix and variety (November 17, 2026): keep music at a maximum source gain of 0.45 and
 apply a 0.2 global SFX gain before cue volumes (currently at most 0.7). Measured source
@@ -906,30 +1070,42 @@ rewards and death; the persisted haptics toggle controls all these calls.
 - Group application services by match, progression, and profile. Keep network player spawning with match orchestration.
 - Use GameplayTutorialPresenter for tutorial orchestration and SessionHudView.Tutorial for the
   tutorial overlay bindings. Use PlanetBody for the shared networked base of players and bots.
+- Keep the defeat panel bindings, button subscriptions, and rank animation together in `SessionHudView.Defeat`.
+- Keep perk card bindings, click subscriptions, and the offer timer display in `SessionHudView.Perks`.
 - Apply rewards and report completed runs in the application layer. The defeat UI presents the resulting reward.
 - Preserve script asset GUIDs, serialized fields, network behavior ordering, and gameplay tuning.
 - Drive match scene transitions from the network session service. The host loads Game directly through NGO
   in solo and online matches. The menu shows localized session loading progress until Game takes over.
-  The arena overlay stays up until the shared world marker and local food view are ready, including the
-  initial food snapshot for guests. Android Back cancels the scene transition through the normal
-  return-to-menu path. The arena keeps its two-press exit behavior.
+  NGO load completion for Game, or a guest finishing synchronization with Game active, sets the network
+  session to `InGame`. `GameFlowService` enters `Playing` and hides the arena overlay when the session is
+  listening, the shared world marker and local food view are ready, and a player is connected.
+  For guests, the food view requires the initial snapshot and the local client must be connected.
+  Android Back cancels the scene transition through the normal return-to-menu path.
+  The arena keeps its two-press exit behavior.
+  Reject an overlapping start request without changing the active session's state or failure status.
+  `MatchWorldInitializer` owns the host's spawner setup, spawn batches and world-ready publication.
+  `GameFlowService` owns arena readiness and the transition into gameplay.
   Load rejection, world initialization failure, and guest readiness timeout return the player to the menu.
   Bump the online protocol version when removing the Loading scene to reject peers with the old scene flow.
 - Complete defeated runs in the application layer, including score, rewards, and ad eligibility.
   The defeat presenter renders the result and forwards player actions. The same match-scoped service
   tracks run statistics. Continue resumes the same run, and Play Again starts a new one after
   the server confirms the respawn. Record the attacker's tier when attributing the defeat.
+  Track Continue and Play Again as mutually exclusive pending revive actions. Track Double Dust separately.
+  Continue and Double Dust apply ad rewards only while the defeat result that opened the ad is current.
+  Double Dust adds the earned dust again and leaves the run result open.
 - Bind score, direction arrow, and perks to the local player through a single HUD presenter.
 - Keep one arena directory in the game scope and resolve the local player from its network manager.
   Arena readers filter the directory for the actors they need.
 - Give food replication the authoritative table directly. Rendering and read-only queries use the
   host table or the guest replica for the local peer.
 - Choose bot intent in Core, including the priority of starting, maintaining, and ending a moon raid.
+  `EnemyMovement.Think` gets arena observations from `EnemyAwareness`, passes them to `EnemyDecisionRules`,
+  and applies the chosen intent.
 - Use one pending-write lifecycle for profile, progression, and platform state in
   `Application/Persistence`. Retain the existing save slots and data formats.
 - Spawn the server world before announcing readiness. Keep each perk card's UI bindings together, and make the
   bot's threat priority explicit at the point of selection.
-
 
 Editor workflow (November 17, 2026): keep only `Build release AAB` and `Set signing password` in the
 `Planet IO > Android` menu. Release settings, icons, validation and version codes are handled automatically
@@ -962,10 +1138,10 @@ backup folders, before writing the new build. Other build directories are preser
    former object baseline on the same device. The phase 5 target remains 55 FPS.
    Performance pass (November 16, 2026, from a code read, not yet measured on a device): the HUD reads
    `PlanetDirectory` instead of scanning every spawned `NetworkObject`; the minimap refreshes at 10 Hz and writes only
-   changed styles; dropped food expires from one heap-based queue in `FoodSpawner.Update` instead of one async loop
-   per item; the eat-effect RPC goes only to clients whose player is within `EatEffectRules` range; moon, threat and
-   nameplate views skip planets outside the camera rectangle (`ViewBounds`); weak devices
-   (`DeviceTierRules`) start on the Low quality level (no HDR, render scale 0.85); `NetworkRigidbody2D` is removed
+   changed styles; dropped food formerly used one heap-based expiry queue (removed in the December 1 pass);
+   the eat-effect RPC goes only to clients whose player is within `EatEffectRules` range; moon, threat and
+   nameplate views skip planets outside the camera rectangle (`ViewBounds`); weak devices (`DeviceTierRules`) start on
+   the Low quality level (no HDR, render scale 0.85); `NetworkRigidbody2D` is removed
    from the food prefab. Deliberately not done, reasons recorded in section 15: distance-based food visibility and
    ambient food as data (both were deferred then; the data-only replacement is now implemented), tick alignment
    (tunneling
@@ -996,13 +1172,13 @@ backup folders, before writing the new build. Other build directories are preser
 
 ### Remove
 
-| What                                                                                 | Why                                                                         |
-|--------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
-| Duplicated combat logic in `Player` and `Enemy`                                      | Every new mechanic is written twice and balance drifts apart                |
-| The `ShowCometNames` setting and its toggle                                          | Comet names are always shown, in a smaller font                             |
+| What                                                                              | Why                                                                         |
+|-----------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| Duplicated combat logic in `Player` and `Enemy`                                   | Every new mechanic is written twice and balance drifts apart                |
+| The `ShowCometNames` setting and its toggle                                       | Comet names are always shown, in a smaller font                             |
 | Random respawn anywhere on the map (`WorldBounds.RandomPosition` in `TeleportTo`) | The player appears in the desert; replace with smart respawn (see "Rework") |
-| Dead README links to `Docs/Food-GDD.md` and `Docs/Template-Sources.md`               | The documents were removed in a6a0037; links fixed in phase 0               |
-| "Score = mass × 100" as the only metric                                              | Replaced by XP and rank; the number stays only as peak mass in the results  |
+| Dead README links to `Docs/Food-GDD.md` and `Docs/Template-Sources.md`            | The documents were removed in a6a0037; links fixed in phase 0               |
+| "Score = mass × 100" as the only metric                                           | Replaced by XP and rank; the number stays only as peak mass in the results  |
 
 Status on November 16: duplicated combat logic, dead links and the single "score" metric are gone; random respawn was
 replaced in phase 6; comet names stay and are always shown, only the visibility setting is removed.
@@ -1024,7 +1200,7 @@ replaced in phase 6; comet names stay and are always shown, only the visibility 
 | Google Play Games: sign-in, cloud save, leaderboards, achievements | after release, done in code (7.2) |
 | In-App Review                                                      | after release, done in code (7.2) |
 | Cosmic events                                                      | 4                                 |
-| Daily modifier                                                      | 4                                 |
+| Daily modifier                                                     | 4                                 |
 | Neutral stars, wormholes, nebulae                                  | 4                                 |
 | Analytics                                                          | 0 (event schema), 3 (funnels)     |
 
@@ -1074,17 +1250,17 @@ Target hypotheses (not guarantees; recheck against test data):
 | Crash-free            | ≥ 99.5%               |
 | FPS on a weak Android | ≥ 55                  |
 
-| Risk                                    | Mitigation                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-|-----------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Too many mechanics for a 5-second pitch | Disclosure by tier, FTUE, threat ring                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Network load                            | Moons are computed analytically, perks sit in a bit mask, events are one `NetworkVariable`; food uses 2000 table records and binary delta replication; online rooms retain periodic recovery checkpoints                                                                                                                                                                                                                                                                         |
-| Food replication              | Data-only food replication is implemented (section 5): magnet, bot, respawn, comet trails use the table; food colliders and NGO prefabs are removed. Editor tests cover two clients and late join; on-device multiplayer measurement remains open. Aligning the 30 Hz network tick with 50 Hz physics risks tunneling at boost speed (9.6 u/s); a larger `NetworkTransform` threshold saves nothing because bodies never stand still |
-| Leader snowball                         | Bounty, burnout above 1.2 if needed                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Perk imbalance                          | A pick-rate table in analytics, a downside on every perk, all numbers in a `ScriptableObject`                                                                                                                                                                                                                                                                                                                                                                                    |
-| Localization cost                       | Icons and numbers instead of phrases, ≤ 20 strings per phase                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Cheating                                | Global lists accept client-reported numbers after a plausibility check only; a trusted backend is the real fix (section 7.2). Lists can be reset in Play Console                                                                                                                                                                                                                                                                                                                 |
-| Cloud save overwrites progress          | The side with more XP wins, skins are unioned; the merge is a pure function with tests; the local file is never deleted by a sync                                                                                                                                                                                                                                                                                                                                                |
-| Low player count                        | Bots fill an empty room, the mode does not depend on the number of humans                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Risk                                    | Mitigation                                                                                                                                                                                                                                                                                                                                                                                                                           |
+|-----------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Too many mechanics for a 5-second pitch | Disclosure by tier, FTUE, threat ring                                                                                                                                                                                                                                                                                                                                                                                                |
+| Network load                            | Moons are computed analytically, perks sit in a bit mask, events are one `NetworkVariable`; food uses 2000 table records and binary delta replication; online rooms retain periodic recovery checkpoints                                                                                                                                                                                                                             |
+| Food replication                        | Data-only food replication is implemented (section 5): magnet, bot, respawn, comet trails use the table; food colliders and NGO prefabs are removed. Editor tests cover two clients and late join; on-device multiplayer measurement remains open. Aligning the 30 Hz network tick with 50 Hz physics risks tunneling at boost speed (9.6 u/s); a larger `NetworkTransform` threshold saves nothing because bodies never stand still |
+| Leader snowball                         | Bounty, burnout above 1.2 if needed                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Perk imbalance                          | A pick-rate table in analytics, a downside on every perk, all numbers in a `ScriptableObject`                                                                                                                                                                                                                                                                                                                                        |
+| Localization cost                       | Icons and numbers instead of phrases, ≤ 20 strings per phase                                                                                                                                                                                                                                                                                                                                                                         |
+| Cheating                                | Global lists accept client-reported numbers after a plausibility check only; a trusted backend is the real fix (section 7.2). Lists can be reset in Play Console                                                                                                                                                                                                                                                                     |
+| Cloud save overwrites progress          | The side with more XP wins, skins are unioned; the merge is a pure function with tests; the local file is never deleted by a sync                                                                                                                                                                                                                                                                                                    |
+| Low player count                        | Bots fill an empty room, the mode does not depend on the number of humans                                                                                                                                                                                                                                                                                                                                                            |
 
 ## 16. Assumptions and open questions
 

@@ -18,6 +18,8 @@ namespace PlanetIO.UI.Hud
 		private readonly ISfxPlayer _sfxPlayer;
 		private Player _localPlayer;
 		private PlayerDirectionArrow _arrow;
+		private PlayerMovement _movement;
+		private float _refreshStatsAt;
 		private float _offerEndTime;
 		private float _offerDuration;
 		private bool _offerVisible;
@@ -39,6 +41,7 @@ namespace PlanetIO.UI.Hud
 		public void Start()
 		{
 			_view.PerkChosen += OnPerkChosen;
+			_localization.LocaleChanged += OnLocaleChanged;
 			_localPlayerProvider.LocalPlayerChanged += BindPlayer;
 			BindPlayer(_localPlayerProvider.LocalPlayer);
 		}
@@ -46,12 +49,14 @@ namespace PlanetIO.UI.Hud
 		public void Dispose()
 		{
 			_view.PerkChosen -= OnPerkChosen;
+			_localization.LocaleChanged -= OnLocaleChanged;
 			_localPlayerProvider.LocalPlayerChanged -= BindPlayer;
 			BindPlayer(null);
 		}
 
 		public void Tick()
 		{
+			RefreshPlanetStats();
 			if (!_offerVisible)
 			{
 				return;
@@ -59,6 +64,32 @@ namespace PlanetIO.UI.Hud
 
 			float remaining = _offerEndTime - Time.time;
 			_view.SetPerkTimer(_offerDuration > 0f ? remaining / _offerDuration : 0f);
+		}
+
+		private void RefreshPlanetStats()
+		{
+			if (!_view.PlanetStatsOpen)
+			{
+				_refreshStatsAt = 0f;
+				return;
+			}
+
+			if (_localPlayer == null || _movement == null || Time.unscaledTime < _refreshStatsAt)
+			{
+				return;
+			}
+
+			_refreshStatsAt = Time.unscaledTime + 0.2f;
+			int ready = 0;
+			byte moonMask = _localPlayer.MoonMask;
+			for (int slot = 0; slot < _localPlayer.MoonSlots; slot++)
+			{
+				ready += (moonMask >> slot) & 1;
+			}
+
+			_view.ShowPlanetStats(new PlanetStats(_localPlayer.Capacity, _localPlayer.MaximumMass,
+				_movement.EffectiveSpeed(false), _movement.EffectiveSpeed(true), _localPlayer.MagnetReach,
+				ready, _localPlayer.MoonSlots, _localPlayer.NextPerkTier, _localPlayer.PendingPerkChoices));
 		}
 
 		private void BindPlayer(Player player)
@@ -79,6 +110,7 @@ namespace PlanetIO.UI.Hud
 			}
 
 			_arrow = null;
+			_movement = null;
 			HideOffer();
 			_localPlayer = player;
 			if (_localPlayer == null)
@@ -95,9 +127,10 @@ namespace PlanetIO.UI.Hud
 			UpdateScore(_localPlayer.Capacity);
 
 			_arrow = player.GetComponentInChildren<PlayerDirectionArrow>();
-			if (_arrow != null && player.TryGetComponent(out PlayerMovement movement))
+			player.TryGetComponent(out _movement);
+			if (_arrow != null && _movement != null)
 			{
-				_arrow.Bind(movement);
+				_arrow.Bind(_movement);
 				_arrow.Show();
 			}
 
@@ -128,6 +161,12 @@ namespace PlanetIO.UI.Hud
 			_score.ShowTier(tier, TierRules.Progress(capacity, tier));
 		}
 
+		private void OnLocaleChanged(LocaleChanged _)
+		{
+			_refreshStatsAt = 0f;
+			OnPerksChanged(_localPlayer != null ? _localPlayer.PerkMask : (ushort)0);
+		}
+
 		private void OnPerksChanged(ushort mask)
 		{
 			ActivePerk[] perks = new ActivePerk[PerkRules.OwnedCount(mask)];
@@ -140,7 +179,8 @@ namespace PlanetIO.UI.Hud
 					continue;
 				}
 
-				perks[count++] = new ActivePerk(id, _localization.Get(LocalizationKeys.PerkName(id)));
+				perks[count++] = new ActivePerk(id, _localization.Get(LocalizationKeys.PerkName(id)),
+					_localization.Get(LocalizationKeys.PerkDescription(id)));
 			}
 
 			_view.SetActivePerks(perks);

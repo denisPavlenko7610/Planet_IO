@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RD.Foundation;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Screen = UnityEngine.Device.Screen;
@@ -56,15 +57,15 @@ namespace PlanetIO.UI
 			_appliedPanelSize = panelSize;
 			_appliedScreenSize = screenSize;
 
-			Vector2 min = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(safe.xMin, screenSize.y - safe.yMax));
-			Vector2 max = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(safe.xMax, screenSize.y - safe.yMin));
+			(float left, float top, float right, float bottom) =
+				SafeAreaPadding.CalculateInsets(panel, panelSize, safe, screenSize.y);
 			foreach (VisualElement target in _targets)
 			{
 				target.style.position = Position.Absolute;
-				target.style.left = Mathf.Max(0f, min.x);
-				target.style.top = Mathf.Max(0f, min.y);
-				target.style.right = Mathf.Max(0f, panelSize.x - max.x);
-				target.style.bottom = Mathf.Max(0f, panelSize.y - max.y);
+				target.style.left = left;
+				target.style.top = top;
+				target.style.right = right;
+				target.style.bottom = bottom;
 			}
 		}
 	}

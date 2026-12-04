@@ -27,9 +27,11 @@ namespace PlanetIO
             }
 
             enemy.PlayDeathEffect();
-            _lootSpawnService?.SpawnLoot(enemy.transform.position, enemy.Capacity);
+			float lootSource = enemy.TakeRespawnLootSource();
+			_lootSpawnService?.SpawnLoot(enemy.transform.position, lootSource);
 
             enemy.Capacity = enemy.InitialCapacity;
+			enemy.ResetMoonMilestone();
 
             Vector3 newPosition = GetRandomPosition();
             enemy.transform.position = newPosition;

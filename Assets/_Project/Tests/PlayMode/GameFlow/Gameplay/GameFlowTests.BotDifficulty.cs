@@ -95,7 +95,7 @@ namespace PlanetIO.Tests
                     player.Capacity = 0.2f;
                 }
                 Enemy threat = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude).First(other => other != bot);
-                threat.Capacity = 1.1f;
+				threat.Capacity = 1.3f;
                 threat.transform.position = Vector2.right * 7f;
                 threat.GetComponent<Rigidbody2D>().position = threat.transform.position;
                 threat.GetComponent<Collider2D>().enabled = true;
@@ -220,8 +220,10 @@ namespace PlanetIO.Tests
             Vector2 deathPosition = enemy.transform.position;
             var before = AllFood()
                 .Where(food => food.IsDropped).ToHashSet();
-            TouchWith(player, enemy.GetComponent<Collider2D>());
-            AssertDeathFood(before, deathPosition, 0.35f);
+			CompletePlanetCapture(player, enemy);
+			float gained = player.Capacity - 1f;
+			Assert.That(gained, Is.EqualTo(0.1f).Within(1e-5f));
+			AssertDeathFood(before, deathPosition, CombatRules.LootSourceCapacity(0.35f - gained));
             Assert.That(enemy.Capacity, Is.EqualTo(enemy.InitialCapacity));
             before = AllFood()
                 .Where(food => food.IsDropped).ToHashSet();

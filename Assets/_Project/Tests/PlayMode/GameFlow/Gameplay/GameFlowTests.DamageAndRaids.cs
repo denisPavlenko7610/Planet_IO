@@ -188,7 +188,7 @@ namespace PlanetIO.Tests
 				clash.Invoke(small, null);
 			}
 			Assert.That(small.MoonMask, Is.EqualTo(2));
-			Assert.That(large.MoonMask, Is.EqualTo(14));
+			Assert.That(large.MoonMask, Is.EqualTo(2));
 			Assert.That(small.Capacity, Is.EqualTo(0.4f));
 			Assert.That(large.Capacity, Is.EqualTo(0.8f));
 

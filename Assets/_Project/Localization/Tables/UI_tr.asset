@@ -620,6 +620,74 @@ MonoBehaviour:
     m_Localized: "Ma\xE7 y\xFCklenemedi. Tekrar dene."
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076552101888
+    m_Localized: Gezegen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679744
+    m_Localized: "K\xFCtle / s\u0131n\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679745
+    m_Localized: "H\u0131z"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679746
+    m_Localized: "Takviye h\u0131z\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679747
+    m_Localized: "M\u0131knat\u0131s menzili"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679748
+    m_Localized: "Haz\u0131r uydular"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679749
+    m_Localized: "Uydular kuyruklu y\u0131ld\u0131zlar\u0131 durdurur ve yakalamay\u0131 keser."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679750
+    m_Localized: Etkin yetenek yok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679751
+    m_Localized: "Haz\u0131r yetenek se\xE7imi: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679752
+    m_Localized: "Sonraki yetenek i\xE7in k\xFCtle: {0:0.##}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679753
+    m_Localized: "T\xFCm yetenek e\u015Fiklerine ula\u015F\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679754
+    m_Localized: "Ka\xE7\u0131\u015F \u0130ti\u015Fi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679755
+    m_Localized: "Takviye h\u0131z\u0131 +%12, d\xF6n\xFC\u015F tepki s\xFCresi \u2212%25. Takviye maliyeti +%35."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679756
+    m_Localized: "Geni\u015F Y\xF6r\xFCnge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679757
+    m_Localized: "Uydu y\xF6r\xFCnge yar\u0131\xE7ap\u0131 +%25. Y\xF6r\xFCnge h\u0131z\u0131 \u2212%25."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679758
+    m_Localized: "K\xE2\u015Fif"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076719874048
+    m_Localized: "Mini haritada yak\u0131ndaki yiyecek k\xFCmelerini i\u015Faretler. Ek m\u0131knat\u0131s menzili \u2212%25."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

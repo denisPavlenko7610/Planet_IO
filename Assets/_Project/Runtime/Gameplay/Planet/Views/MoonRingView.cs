@@ -61,7 +61,7 @@ namespace PlanetIO
             }
 
             float bodyRadius = _planet.BodyRadius;
-            if (!ViewBounds.IsVisible(transform.position, MoonRules.OuterExtent(bodyRadius)))
+            if (!ViewBounds.IsVisible(transform.position, _planet.MoonExtent))
             {
 				if (_root != null && _root.gameObject.activeSelf)
 				{
@@ -85,12 +85,15 @@ namespace PlanetIO
             Vector3 center = transform.position;
             float step = Time.deltaTime / AppearSeconds;
 
+			bool showRecovery = _planet.IsOwner && _planet is Player;
+
             for (int index = 0; index < MoonLoadout.MaxSlots; index++)
             {
                 bool alive = visible && index < slots && (mask & (1 << index)) != 0;
                 SpriteRenderer moon = _moons[index];
 
-                if (!alive)
+				bool recovering = showRecovery && visible && index < slots && !alive;
+				if (!alive && !recovering)
                 {
                     _appear[index] = 0f;
                     if (moon != null && moon.enabled)
@@ -106,20 +109,22 @@ namespace PlanetIO
                     moon = CreateMoon(index);
                 }
 
-                _appear[index] = Mathf.MoveTowards(_appear[index], 1f, step);
-                Vector2 position = MoonRules.Position(center, bodyRadius, index, slots, time, phase);
+				_appear[index] = recovering ? 0f : Mathf.MoveTowards(_appear[index], 1f, step);
+				Vector2 position = MoonRules.Position(center, bodyRadius, index, slots, time, phase,
+					_planet.MoonOrbitMultiplier, _planet.MoonOrbitSpeedMultiplier);
 
                 if (!moon.enabled)
                 {
                     moon.enabled = true;
                 }
 
-                if (moon.sprite != sprite)
-                {
-                    moon.sprite = sprite;
-                }
+				Sprite displaySprite = recovering ? OverlaySprites.ThickRing : sprite;
+				if (moon.sprite != displaySprite)
+				{
+					moon.sprite = displaySprite;
+				}
 
-                Color bodyColor = _body.color;
+				Color bodyColor = recovering ? new Color(0.75f, 0.8f, 1f, 0.45f) : _body.color;
                 if (moon.color != bodyColor)
                 {
                     moon.color = bodyColor;
@@ -140,7 +145,10 @@ namespace PlanetIO
                 moon.transform.SetPositionAndRotation(
                     new Vector3(position.x, position.y, center.z),
                     Quaternion.identity);
-                moon.transform.localScale = Vector3.one * (moonScale * Mathf.SmoothStep(0f, 1f, _appear[index]));
+                float displayScale = recovering
+					? 2f * moonRadius / Mathf.Max(0.0001f, displaySprite.bounds.size.x)
+					: moonScale * Mathf.SmoothStep(0f, 1f, _appear[index]);
+				moon.transform.localScale = Vector3.one * displayScale;
             }
         }
 

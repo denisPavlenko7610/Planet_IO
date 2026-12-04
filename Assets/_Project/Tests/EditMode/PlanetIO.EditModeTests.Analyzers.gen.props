@@ -1,0 +1,61 @@
+<!-- Auto generated alongside 'PlanetIO.EditModeTests.gen.csproj'. Do not edit. -->
+<Project>
+  <ItemGroup>
+    <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.entities@a8654189fff3/Unity.Entities/SourceGenerators/Common.dll" />
+    <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.entities@a8654189fff3/Unity.Entities/SourceGenerators/JobEntityGenerator.dll" />
+    <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.entities@a8654189fff3/Unity.Entities/SourceGenerators/SystemGenerator.Common.dll" />
+    <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.entities@a8654189fff3/Unity.Entities/SourceGenerators/SystemGenerator.SystemAPI.Query.dll" />
+    <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.entities@a8654189fff3/Unity.Entities/SourceGenerators/SystemGenerator.SystemAPI.QueryBuilder.dll" />
+    <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.entities@a8654189fff3/Unity.Entities/SourceGenerators/SystemGenerator.SystemAPI.dll" />
+    <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.entities@a8654189fff3/Unity.Entities/SourceGenerators/SystemGenerator.dll" />
+    <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.entities@a8654189fff3/Unity.Entities/SourceGenerators/Unity.Entities.Analyzer.CodeFixes.dll" />
+    <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.entities@a8654189fff3/Unity.Entities/SourceGenerators/Unity.Entities.Analyzer.dll" />
+    <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/NetCodeAnalyzers.dll" />
+    <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/NetCodeSourceGenerator.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(AssemblyName)' == 'PlanetIO.EditModeTests'">
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/CommandDataSerializer.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueBool.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueByte.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueDouble.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueDoubleUnquantized.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueEntity.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueFixedString128Bytes.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueFixedString32Bytes.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueFixedString4096Bytes.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueFixedString512Bytes.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueFixedString64Bytes.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueFloat.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueFloat2.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueFloat2Unquantized.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueFloat3.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueFloat3Unquantized.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueFloat4.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueFloat4Unquantized.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueFloatUnquantized.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueInt.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueLong.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueNetworkEndpoint.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueNetworkTick.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValuePostTransformMatrix.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValuePostTransformMatrixUnquantized.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueQuaternion.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueQuaternionUnquantized.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueSByte.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueShort.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueUInt.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueULong.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/DefaultTypes/GhostSnapshotValueUShort.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/FixedList/GhostFixedListCommandHelper.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/FixedList/GhostFixedListContainer.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/FixedList/GhostFixedListElement.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/FixedList/GhostFixedListSnapshotHelpers.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/FixedList/GhostSnapshotFixedList.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/GhostComponentSerializer.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/GhostComponentSerializerRegistrationSystem.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/InputSynchronization.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/RPCStructSerializer.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/RPCStructSerializerRegistrationSystem.NetCodeSourceGenerator.additionalfile" />
+    <AdditionalFiles Include="$(SolutionDir)Library/PackageCache/com.unity.netcode@7dc6df4b4f24/Runtime/SourceGenerators/Templates/RpcCommandSerializer.NetCodeSourceGenerator.additionalfile" />
+  </ItemGroup>
+</Project>

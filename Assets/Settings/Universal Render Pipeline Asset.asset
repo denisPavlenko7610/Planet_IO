@@ -52,10 +52,12 @@ MonoBehaviour:
   m_MainLightRenderingMode: 1
   m_MainLightShadowsSupported: 0
   m_MainLightShadowmapResolution: 2048
+  m_MainLightShadowmapDepthBits: 16
   m_AdditionalLightsRenderingMode: 1
   m_AdditionalLightsPerObjectLimit: 4
   m_AdditionalLightShadowsSupported: 0
   m_AdditionalLightsShadowmapResolution: 2048
+  m_AdditionalLightsShadowmapDepthBits: 16
   m_AdditionalLightsShadowResolutionTierLow: 256
   m_AdditionalLightsShadowResolutionTierMedium: 512
   m_AdditionalLightsShadowResolutionTierHigh: 1024
@@ -143,7 +145,7 @@ MonoBehaviour:
   m_PrefilterReflectionProbeBoxProjection: 1
   m_PrefilterReflectionProbeAtlas: 1
   m_PrefilterPointSamplingUpsampling: 1
-  m_PrefilterExposure: 1
+  m_PrefilterExposure: 0
   m_PrefilterVolumetricFog: 1
   m_PrefilterLightFalloffQuadratic: 1
   m_PrefilterShadowReceiverNormalBias: 1

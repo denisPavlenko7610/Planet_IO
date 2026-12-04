@@ -15,6 +15,13 @@ MonoBehaviour:
   m_GroupName: PlanetIO_Audio
   m_GUID: dee7ba6311f9e3e43984c2b8b76d93c6
   m_SerializeEntries:
+  - m_GUID: 0f02cecb4dfe8844699b6bf4f224f1e5
+    m_Address: audio/space-echo
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio
+    - preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 101e0b9c39659304a80998b25eaf6383
     m_Address: audio/menu-theme
     m_ReadOnly: 0
@@ -31,6 +38,13 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8da3dc51b9311b44cb0fd36eaf9850c1
     m_Address: audio/exploration-theme
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio
+    - preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: aa8fccab92908914b96d49b451413825
+    m_Address: audio/outer-space-loop
     m_ReadOnly: 0
     m_SerializedLabels:
     - audio

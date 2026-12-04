@@ -603,6 +603,74 @@ MonoBehaviour:
     m_Key: status.match_load_failed
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076552101888
+    m_Key: hud.planet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679744
+    m_Key: hud.planet.mass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679745
+    m_Key: hud.planet.speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679746
+    m_Key: hud.planet.boost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679747
+    m_Key: hud.planet.magnet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679748
+    m_Key: hud.planet.moons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679749
+    m_Key: hud.planet.moon_role
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679750
+    m_Key: hud.planet.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679751
+    m_Key: hud.planet.choices
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679752
+    m_Key: hud.planet.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679753
+    m_Key: hud.planet.complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679754
+    m_Key: perk.escape_burn.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679755
+    m_Key: perk.escape_burn.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679756
+    m_Key: perk.wide_orbit.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679757
+    m_Key: perk.wide_orbit.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679758
+    m_Key: perk.surveyor.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076719874048
+    m_Key: perk.surveyor.desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

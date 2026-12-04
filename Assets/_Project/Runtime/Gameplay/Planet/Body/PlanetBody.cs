@@ -61,6 +61,7 @@ namespace PlanetIO
 
         public float MinCapacity => _minCapacity;
         public float InitialCapacity => _initialCapacity;
+		public float MaximumMass => _maxCapacity;
 
         public float Capacity
         {
@@ -102,6 +103,8 @@ namespace PlanetIO
             if (IsServer)
             {
                 _networkCapacity.Value = ClampCapacity(_localCapacity);
+				ClearCapture();
+				ResetMoonMilestone();
             }
 
             _networkCapacity.OnValueChanged += OnNetworkCapacityChanged;
@@ -119,6 +122,7 @@ namespace PlanetIO
 
         public override void OnNetworkDespawn()
         {
+			ClearCapture();
             float lastCapacity = _networkCapacity.Value;
             _networkCapacity.OnValueChanged -= OnNetworkCapacityChanged;
             _networkDisplayName.OnValueChanged -= OnDisplayNameValueChanged;
@@ -244,7 +248,9 @@ namespace PlanetIO
 		public bool TryEatFood(FoodRecord food)
 		{
 			if (!IsServer || !IsCombatActive || food == null || food.IsMagnetImmuneFor(NetworkObjectId) || !food.TryClaim()) return false;
-			Grow(GrowthRules.ApplyFalloff(food.GetGrowth(FoodGrowthMultiplier), Capacity, _foodGrowthFalloff, food.Nutrition > 0f));
+			bool ownBoostDrop = food.IsDropped && food.DropperId == NetworkObjectId;
+			Grow(GrowthRules.ApplyFalloff(food.GetGrowth(FoodGrowthMultiplier), Capacity, _foodGrowthFalloff,
+				food.Nutrition > 0f, ownBoostDrop));
 			FoodRespawnService.PlayEatenEffect(food);
 			FoodRespawnService.Respawn(food);
 			return true;

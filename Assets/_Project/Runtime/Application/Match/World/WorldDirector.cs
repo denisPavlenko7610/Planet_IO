@@ -26,6 +26,7 @@ namespace PlanetIO.Application
         private readonly NetworkManager _networkManager;
 		private readonly PlanetDirectory _arena;
         private readonly ILootSpawnService _loot;
+		private readonly FoodSpawner _food;
         private readonly IGameStateService _gameState;
         private readonly IAnalyticsService _analytics;
         private readonly List<CometMovement> _launched = new();
@@ -45,12 +46,14 @@ namespace PlanetIO.Application
             NetworkManager networkManager,
 			PlanetDirectory arena,
             ILootSpawnService loot,
+			FoodSpawner food,
             IGameStateService gameState,
             IAnalyticsService analytics)
         {
 			_arena = arena;
             _networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
             _loot = loot ?? throw new ArgumentNullException(nameof(loot));
+			_food = food ?? throw new ArgumentNullException(nameof(food));
             _gameState = gameState ?? throw new ArgumentNullException(nameof(gameState));
             _analytics = analytics ?? throw new ArgumentNullException(nameof(analytics));
         }
@@ -82,6 +85,7 @@ namespace PlanetIO.Application
         public void Dispose()
         {
             MapFeatureField.Reset();
+			_food.SetBlackHole(Vector2.zero, 0f);
             DestroyVisuals();
         }
 
@@ -206,17 +210,21 @@ namespace PlanetIO.Application
         {
             if (_phase == Phase.Active && _event.Type == CosmicEventType.BlackHole)
             {
+				Vector2 position = _event.PositionAt(now);
                 MapFeatureField.SetAnchor(
                     MapFeatureField.BlackHoleSlot,
                     new MapFeatureField.Anchor(
-                        _event.PositionAt(now),
+						position,
                         CosmicEventRules.BlackHoleRadius,
                         CosmicEventRules.BlackHoleZoneRadius,
                         CosmicEventRules.BlackHoleStrength));
+				_food.SetBlackHole(position, CosmicEventRules.BlackHoleRadius);
+
                 return;
             }
 
             MapFeatureField.ClearAnchor(MapFeatureField.BlackHoleSlot);
+			_food.SetBlackHole(Vector2.zero, 0f);
         }
 
         private void ServerStep(double now)
@@ -341,12 +349,26 @@ namespace PlanetIO.Application
                     break;
 
                 case CosmicEventType.BlackHole:
-                    Vector2 exit = _event.PositionAt(_event.EndTime);
-                    float mass = Mathf.Max(0.3f, _absorbedMass) * _lootScale;
-					_loot.SpawnLoot(WorldBounds.Clamp(exit), mass / LootMassFraction);
-                    break;
+					DropBlackHoleLoot();
+					break;
             }
         }
+
+		private void DropBlackHoleLoot()
+		{
+			const int piles = 4;
+			const float spread = 1f;
+			Vector2 exit = _event.PositionAt(_event.EndTime);
+			float sourcePerPile = Mathf.Max(0.3f, _absorbedMass) * _lootScale / (LootMassFraction * piles);
+			float radius = CosmicEventRules.BlackHoleRadius + 3f;
+
+			for (int index = 0; index < piles; index++)
+			{
+				float angle = (index + 0.5f) * (Mathf.PI * 2f / piles);
+				Vector2 point = exit + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+				_food.SpawnLoot(point, sourcePerPile, spread);
+			}
+		}
 
         private void DropLootAlongBand()
         {

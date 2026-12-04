@@ -22,6 +22,7 @@ namespace PlanetIO
         private IRespawnService<Enemy> _enemyRespawnService;
         private bool _servicesReady;
 		private float _magnetTimer;
+		private float? _captureLootSource;
 
         private readonly NetworkVariable<bool> _networkBoosting = new(false);
         public bool IsBoosting => IsSpawned && _networkBoosting.Value;
@@ -155,18 +156,10 @@ namespace PlanetIO
                 return;
             }
 
-            if (collider2D.TryGetComponent(out Enemy otherEnemy))
-            {
-				TryEatEnemy(otherEnemy);
-            }
-            else if (collider2D.TryGetComponent(out Player player))
-            {
-				TryEatPlayer(player);
-            }
-            else
-            {
-                HandleEntityCollision(collider2D);
-            }
+			if (!collider2D.TryGetComponent(out PlanetBody _))
+			{
+				HandleEntityCollision(collider2D);
+			}
         }
 
 		protected override void ResolvePlanetContact(PlanetBody other)
@@ -203,7 +196,7 @@ namespace PlanetIO
 				return;
 			}
 
-			AbsorbVictim(otherEnemy);
+			otherEnemy.SetCaptureLootSource(AbsorbVictim(otherEnemy));
 			_enemyRespawnService.Respawn(otherEnemy);
 		}
 
@@ -217,8 +210,21 @@ namespace PlanetIO
 				return;
 			}
 
-			AbsorbVictim(player);
-			player.Defeat(DisplayName, killerTier: Tier);
+			float lootSource = AbsorbVictim(player);
+			player.DefeatWithMass(player.Capacity, DisplayName, Constants.UnassignedClientId, Tier, lootSource);
+		}
+
+		internal void SetCaptureLootSource(float source)
+		{
+			_captureLootSource = source;
+		}
+
+		public float TakeRespawnLootSource()
+		{
+			float source = _captureLootSource ?? Capacity;
+			_captureLootSource = null;
+
+			return source;
 		}
 
         private void SetDeterministicSprite()

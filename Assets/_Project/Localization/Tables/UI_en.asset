@@ -620,6 +620,74 @@ MonoBehaviour:
     m_Localized: The match could not load. Try again.
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076552101888
+    m_Localized: Planet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679744
+    m_Localized: Mass / cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679745
+    m_Localized: Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679746
+    m_Localized: Boost speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679747
+    m_Localized: Magnet reach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679748
+    m_Localized: Moons ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679749
+    m_Localized: Moons intercept comets and break captures.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679750
+    m_Localized: No active perks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679751
+    m_Localized: 'Perk choices ready: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679752
+    m_Localized: Next perk at {0:0.##} mass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679753
+    m_Localized: All perk milestones reached
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679754
+    m_Localized: Escape Burn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679755
+    m_Localized: +12% boost speed and 25% quicker steering response. Boost costs 35% more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679756
+    m_Localized: Wide Orbit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679757
+    m_Localized: Moon orbit is 25% wider. Moons orbit 25% slower.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076715679758
+    m_Localized: Surveyor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23960076719874048
+    m_Localized: Marks nearby food clusters on the minimap. Magnet extension is 25% smaller.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -424,7 +424,7 @@
 }
 
 .perk-offer-visible #minimap, .perk-offer-visible #perk-strip, .perk-offer-visible #leaderboard-panel,
-.perk-offer-visible #hud-center {
+.perk-offer-visible #hud-center, .perk-offer-visible #planet-drawer {
     visibility: hidden;
 }
 
@@ -702,3 +702,126 @@
 .tutorial-action:active {
     scale: 0.97 0.97;
 }
+
+
+#hud-drawer-tabs {
+    flex-direction: row;
+    margin-top: 8px;
+}
+
+.hud-tab {
+    min-height: 60px;
+    margin: 0 0 0 8px;
+    padding: 0 14px;
+    font-size: 21px;
+    -unity-font-style: bold;
+    color: rgb(211, 224, 255);
+    background-color: rgba(24, 17, 49, 0.9);
+    border-width: 2px;
+    border-color: rgba(159, 132, 219, 0.55);
+    border-radius: 9px;
+}
+
+.hud-tab--active {
+    color: white;
+    background-color: rgb(53, 42, 94);
+    border-color: rgb(146, 169, 255);
+}
+
+.hud-tab--perk {
+    border-color: rgb(255, 201, 104);
+    color: rgb(255, 219, 153);
+}
+
+.planet-drawer {
+    display: none;
+    width: 316px;
+    max-height: 355px;
+    margin-top: 6px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border-width: 2px;
+    border-color: rgba(136, 113, 191, 0.78);
+    background-color: rgba(18, 12, 40, 0.96);
+}
+
+.planet-scrollbar {
+    width: 12px;
+    min-width: 12px;
+    margin-left: 8px;
+}
+
+.planet-scrollbar .unity-base-slider__tracker {
+    background-image: none;
+    background-color: rgba(141, 116, 196, 0.25);
+    border-radius: 5px;
+}
+
+.planet-scrollbar .unity-base-slider__dragger {
+    background-image: none;
+    background-color: rgb(142, 126, 207);
+    border-radius: 5px;
+}
+
+.planet-stat {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 32px;
+}
+
+.planet-stat-label, .planet-stat-value, .planet-next-pick, .planet-perk-name, .planet-perk-detail {
+    font-size: 21px;
+    color: white;
+    margin: 0;
+    padding: 0;
+}
+
+.planet-stat-label {
+    color: rgb(195, 192, 225);
+    max-width: 70%;
+    white-space: normal;
+}
+
+.planet-stat-value {
+    -unity-font-style: bold;
+}
+
+.planet-next-pick {
+    font-size: 19px;
+    color: rgb(164, 211, 255);
+    white-space: normal;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top-width: 1px;
+    border-top-color: rgba(165, 143, 223, 0.45);
+}
+
+.planet-perk {
+    margin-top: 8px;
+}
+
+.planet-perk-name {
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.planet-perk-detail {
+    font-size: 18px;
+    color: rgb(212, 202, 236);
+    white-space: normal;
+    margin-bottom: 4px;
+}
+
+.minimap-blip--survey {
+    border-width: 2px;
+    border-color: rgb(106, 251, 226);
+}
+
+.perk-chip--9 { background-color: rgb(247, 128, 80); }
+.perk-chip--10 { background-color: rgb(153, 141, 252); }
+.perk-chip--11 { background-color: rgb(74, 192, 164); }
+
+.perk-icon--9 { background-image: url("project://database/Assets/_Project/Art/UI/PerkIcons/Perk9.svg"); }
+.perk-icon--10 { background-image: url("project://database/Assets/_Project/Art/UI/PerkIcons/Perk10.svg"); }
+.perk-icon--11 { background-image: url("project://database/Assets/_Project/Art/UI/PerkIcons/Perk11.svg"); }

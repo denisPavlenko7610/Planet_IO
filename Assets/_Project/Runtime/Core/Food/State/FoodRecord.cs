@@ -22,7 +22,6 @@ namespace PlanetIO
 		public int DensityCell { get; internal set; } = -1;
 		public float Nutrition { get; internal set; }
 		public float ValueMultiplier { get; internal set; } = 1f;
-		public float ExpiresAt { get; internal set; }
 		public ulong DropperId { get; internal set; } = ulong.MaxValue;
 		public float ImmuneUntil { get; internal set; }
 		public int LifecycleVersion => (int)Generation;
@@ -37,7 +36,13 @@ namespace PlanetIO
 		public float Capacity
 		{
 			get => StoredCapacity;
-			set { World.RequireAuthority(); StoredCapacity = Mathf.Max(0.001f, value); World.Touch(this); }
+			set
+			{
+				World.RequireAuthority();
+				StoredCapacity = Mathf.Max(0.001f, value);
+				World.Move(this, StoredPosition);
+				World.Touch(this);
+			}
 		}
 
 		public float GetGrowth(float multiplier) => GrowthRules.FoodGrowth(Capacity, multiplier, ValueMultiplier, Nutrition);
