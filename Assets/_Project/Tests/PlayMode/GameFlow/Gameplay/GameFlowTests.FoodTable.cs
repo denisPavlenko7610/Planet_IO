@@ -33,6 +33,7 @@ namespace PlanetIO.Tests
 				Assert.That(view.GetComponent<NetworkObject>(), Is.Null);
 				Assert.That(view.GetComponent<Collider2D>(), Is.Null);
 			}
+
 			CaptureFoodRendering();
 		}
 
@@ -103,8 +104,8 @@ namespace PlanetIO.Tests
 		{
 			Camera camera = Camera.main;
 			Assert.That(camera, Is.Not.Null);
-			var target = new RenderTexture(960, 540, 24, RenderTextureFormat.ARGB32);
-			var pixels = new Texture2D(960, 540, TextureFormat.RGB24, false);
+			RenderTexture target = new RenderTexture(960, 540, 24, RenderTextureFormat.ARGB32);
+			Texture2D pixels = new Texture2D(960, 540, TextureFormat.RGB24, false);
 			RenderTexture previous = RenderTexture.active;
 			try
 			{

@@ -47,6 +47,7 @@ namespace PlanetIO.Editor
 		private static bool IsAssigned(PlatformIconKind kind)
 		{
 			PlatformIcon[] icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+
 			return icons.Any(icon => icon.GetTextures().Any(texture => texture != null));
 		}
 

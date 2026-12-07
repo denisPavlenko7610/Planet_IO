@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace PlanetIO.Application
+namespace PlanetIO
 {
 	public sealed class RunCompletionService : IRunCompletionService
 	{

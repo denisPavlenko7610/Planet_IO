@@ -60,6 +60,7 @@ namespace PlanetIO.Tests
 			if (LoadStatus != CloudLoadStatus.Loaded)
 			{
 				completed(false);
+
 				return;
 			}
 
@@ -67,6 +68,7 @@ namespace PlanetIO.Tests
 			if (data == null)
 			{
 				completed(true);
+
 				return;
 			}
 

@@ -11,7 +11,7 @@ namespace PlanetIO.Editor
 		[MenuItem("Planet IO/Android/Set signing password")]
 		public static void Open()
 		{
-			var window = GetWindow<AndroidSigningPasswordWindow>(true, "Android signing password", true);
+			AndroidSigningPasswordWindow window = GetWindow<AndroidSigningPasswordWindow>(true, "Android signing password", true);
 			window.minSize = new Vector2(380f, 160f);
 			window.maxSize = new Vector2(380f, 160f);
 			window.Show();

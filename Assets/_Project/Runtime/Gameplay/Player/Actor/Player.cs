@@ -6,112 +6,112 @@ using VContainer;
 
 namespace PlanetIO
 {
-    [RequireComponent(typeof(Collider2D), typeof(Rigidbody2D))]
+	[RequireComponent(typeof(Collider2D), typeof(Rigidbody2D))]
 	public sealed partial class Player : PlanetBody
-    {
-        public readonly struct DefeatAnnouncement
-        {
-            public readonly string KillerName;
-            public readonly ulong KillerClientId;
+	{
+		public readonly struct DefeatAnnouncement
+		{
+			public readonly string KillerName;
+			public readonly ulong KillerClientId;
 			public readonly int KillerTier;
-            public readonly string VictimName;
-            public readonly ulong VictimClientId;
+			public readonly string VictimName;
+			public readonly ulong VictimClientId;
 
 			public DefeatAnnouncement(string killerName, ulong killerClientId, int killerTier, string victimName, ulong victimClientId)
-            {
-                KillerName = killerName;
-                KillerClientId = killerClientId;
+			{
+				KillerName = killerName;
+				KillerClientId = killerClientId;
 				KillerTier = killerTier;
-                VictimName = victimName;
-                VictimClientId = victimClientId;
-            }
-        }
+				VictimName = victimName;
+				VictimClientId = victimClientId;
+			}
+		}
 
-        private BordersTrigger _bordersTrigger;
-        private Rigidbody2D _rigidbody2D;
+		private BordersTrigger _bordersTrigger;
+		private Rigidbody2D _rigidbody2D;
 
-        [Header("Mass balance")]
-        [SerializeField, Min(0.001f)] private float _playerFoodGrowthMultiplier = 0.015f;
-        [SerializeField, Min(0.001f)] private float _playerCometDamageMultiplier = CometRules.DefaultDamageFraction;
-        [SerializeField, Min(0.001f)] private float _boostMassCost = 0.004f;
-        [SerializeField, Min(0.05f)] private float _boostMassConsumptionInterval = 0.15f;
-        [SerializeField, Range(0f, 0.5f)] private float _borderMassLoss = 0.08f;
+		[Header("Mass balance")]
+		[SerializeField, Min(0.001f)] private float _playerFoodGrowthMultiplier = 0.015f;
+		[SerializeField, Min(0.001f)] private float _playerCometDamageMultiplier = CometRules.DefaultDamageFraction;
+		[SerializeField, Min(0.001f)] private float _boostMassCost = 0.004f;
+		[SerializeField, Min(0.05f)] private float _boostMassConsumptionInterval = 0.15f;
+		[SerializeField, Range(0f, 0.5f)] private float _borderMassLoss = 0.08f;
 
-        [Header("Boost food")]
-        [SerializeField] private Transform _pointSpawnTransform;
+		[Header("Boost food")]
+		[SerializeField] private Transform _pointSpawnTransform;
 
-        [Header("Spawn protection")]
-        [FormerlySerializedAs("_respawnInvincibilityTime")]
-        [SerializeField, Min(0f)] private float _spawnInvincibilityTime = 2f;
-        [SerializeField, Min(0f)] private float _continueProtectionTime = 5f;
+		[Header("Spawn protection")]
+		[FormerlySerializedAs("_respawnInvincibilityTime")]
+		[SerializeField, Min(0f)] private float _spawnInvincibilityTime = 2f;
+		[SerializeField, Min(0f)] private float _continueProtectionTime = 5f;
 		[SerializeField, Range(0f, 1f)] private float _continueMassFraction = 1f;
 
-        [Header("Food magnet")]
-        [SerializeField, Min(0f)] private float _foodAttractionRadius = 0.2f;
-        [SerializeField, Min(0f)] private float _foodAttractionSpeed = 5f;
+		[Header("Food magnet")]
+		[SerializeField, Min(0f)] private float _foodAttractionRadius = 0.2f;
+		[SerializeField, Min(0f)] private float _foodAttractionSpeed = 5f;
 
-        private const int FoodAttractionBuffer = 64;
-        public const float BoostDropNutritionFraction = 0.8f;
+		private const int FoodAttractionBuffer = 64;
+		public const float BoostDropNutritionFraction = 0.8f;
 
-        private readonly NetworkVariable<bool> _networkDefeated = new(
-            false,
-            NetworkVariableReadPermission.Everyone,
-            NetworkVariableWritePermission.Server);
+		private readonly NetworkVariable<bool> _networkDefeated = new(
+			false,
+			NetworkVariableReadPermission.Everyone,
+			NetworkVariableWritePermission.Server);
 
-        private readonly NetworkVariable<bool> _networkBoosting = new(
-            false,
-            NetworkVariableReadPermission.Everyone,
-            NetworkVariableWritePermission.Server);
+		private readonly NetworkVariable<bool> _networkBoosting = new(
+			false,
+			NetworkVariableReadPermission.Everyone,
+			NetworkVariableWritePermission.Server);
 
-        private readonly NetworkVariable<bool> _networkSpawnProtected = new(
-            false,
-            NetworkVariableReadPermission.Everyone,
-            NetworkVariableWritePermission.Server);
+		private readonly NetworkVariable<bool> _networkSpawnProtected = new(
+			false,
+			NetworkVariableReadPermission.Everyone,
+			NetworkVariableWritePermission.Server);
 
-        private readonly NetworkVariable<byte> _networkSkin = new(
-            0,
-            NetworkVariableReadPermission.Everyone,
-            NetworkVariableWritePermission.Server);
+		private readonly NetworkVariable<byte> _networkSkin = new(
+			0,
+			NetworkVariableReadPermission.Everyone,
+			NetworkVariableWritePermission.Server);
 
-        private IRespawnService<Enemy> _enemyRespawnService;
-        private ISpawnService<FoodRecord> _foodSpawnService;
-        private IGameStateService _gameStateService;
-        private IPlayerProfileService _playerProfileService;
-        private ILootSpawnService _lootSpawnService;
-        private ILootDrop _lootDrop;
-        private bool _borderEventSubscribed;
-        private bool _serverBoosting;
-        private bool _continueUsedThisLife;
-        private float _boostTimer;
-        private float _invincibilityTimeRemaining;
-        private float _capacityAtDefeat;
-        private PlayerVisualEffects _visualEffects;
-        private PlanetSkinCatalog _skinCatalog;
+		private IRespawnService<Enemy> _enemyRespawnService;
+		private ISpawnService<FoodRecord> _foodSpawnService;
+		private IGameStateService _gameStateService;
+		private IPlayerProfileService _playerProfileService;
+		private ILootSpawnService _lootSpawnService;
+		private ILootDrop _lootDrop;
+		private bool _borderEventSubscribed;
+		private bool _serverBoosting;
+		private bool _continueUsedThisLife;
+		private float _boostTimer;
+		private float _invincibilityTimeRemaining;
+		private float _capacityAtDefeat;
+		private PlayerVisualEffects _visualEffects;
+		private PlanetSkinCatalog _skinCatalog;
 		private readonly System.Collections.Generic.List<FoodRecord> _foodBuffer = new(FoodAttractionBuffer);
 
-        public bool IsDefeated => IsSpawned && _networkDefeated.Value;
-        public bool IsSpawnProtected => _invincibilityTimeRemaining > 0f;
-        public bool CanBoost => !IsDefeated && Capacity > Mathf.Max(InitialCapacity, MinCapacity) + BoostCost;
-        public bool IsBoosting => IsSpawned && _networkBoosting.Value;
+		public bool IsDefeated => IsSpawned && _networkDefeated.Value;
+		public bool IsSpawnProtected => _invincibilityTimeRemaining > 0f;
+		public bool CanBoost => !IsDefeated && Capacity > Mathf.Max(InitialCapacity, MinCapacity) + BoostCost;
+		public bool IsBoosting => IsSpawned && _networkBoosting.Value;
 
-        private bool CanActInGameplay => !IsDefeated && _gameStateService.IsGameplayActive;
+		private bool CanActInGameplay => !IsDefeated && _gameStateService.IsGameplayActive;
 
-        public event Action Defeated;
-        public event Action Revived;
-        public static event Action<DefeatAnnouncement> DefeatAnnounced;
-        public event Action<string, int> Killed;
+		public event Action Defeated;
+		public event Action Revived;
+		public static event Action<DefeatAnnouncement> DefeatAnnounced;
+		public event Action<string, int> Killed;
 
-        protected override float IncomingDamageMultiplier =>
-            BotDifficultyRules.PlayerIncomingDamage(DifficultyLevel, DifficultySessionMode);
+		protected override float IncomingDamageMultiplier =>
+			BotDifficultyRules.PlayerIncomingDamage(DifficultyLevel, DifficultySessionMode);
 
-        protected override float FoodGrowthMultiplier =>
-            _playerFoodGrowthMultiplier * PerkRules.FoodMultiplier(PerkMask);
-        protected override float CometDamageMultiplier => _playerCometDamageMultiplier;
-        protected override string GetFallbackDisplayName() =>
-            IsSpawned ? $"Player {OwnerClientId}" : NicknameRules.DefaultNickname;
+		protected override float FoodGrowthMultiplier =>
+			_playerFoodGrowthMultiplier * PerkRules.FoodMultiplier(PerkMask);
+		protected override float CometDamageMultiplier => _playerCometDamageMultiplier;
+		protected override string GetFallbackDisplayName() =>
+			IsSpawned ? $"Player {OwnerClientId}" : NicknameRules.DefaultNickname;
 
-        [Inject]
-        public void Construct(
+		[Inject]
+		public void Construct(
 			IRespawnService<Comet> cometRespawnService,
 			IFoodService pointRespawnService,
 			IRespawnService<Enemy> enemyRespawnService,
@@ -122,114 +122,114 @@ namespace PlanetIO
 			BordersTrigger bordersTrigger,
 			PlanetSkinCatalog skinCatalog
 		)
-        {
-            _skinCatalog = skinCatalog;
-            CometRespawnService = cometRespawnService;
-            FoodRespawnService = pointRespawnService;
-            _enemyRespawnService = enemyRespawnService;
-            _foodSpawnService = pointSpawnService;
-            _gameStateService = gameStateService;
-            _playerProfileService = playerProfileService;
-            _lootSpawnService = lootSpawnService;
-            SetBordersTrigger(bordersTrigger);
-        }
+		{
+			_skinCatalog = skinCatalog;
+			CometRespawnService = cometRespawnService;
+			FoodRespawnService = pointRespawnService;
+			_enemyRespawnService = enemyRespawnService;
+			_foodSpawnService = pointSpawnService;
+			_gameStateService = gameStateService;
+			_playerProfileService = playerProfileService;
+			_lootSpawnService = lootSpawnService;
+			SetBordersTrigger(bordersTrigger);
+		}
 
-        protected override void Awake()
-        {
-            base.Awake();
-            _rigidbody2D = GetComponent<Rigidbody2D>();
-            InitializeAbilities();
-        }
+		protected override void Awake()
+		{
+			base.Awake();
+			_rigidbody2D = GetComponent<Rigidbody2D>();
+			InitializeAbilities();
+		}
 
-        private void OnEnable()
-        {
+		private void OnEnable()
+		{
 			Arena.Register(this);
-            SubscribeToBorderEvent();
-        }
+			SubscribeToBorderEvent();
+		}
 
-        private void OnDisable()
-        {
+		private void OnDisable()
+		{
 			Arena.Unregister(this);
-            UnsubscribeFromBorderEvent();
-        }
+			UnsubscribeFromBorderEvent();
+		}
 
-        public override void OnNetworkSpawn()
-        {
-            base.OnNetworkSpawn();
-            SceneContainers.Attach(transform, SceneContainers.Players);
-            _networkDefeated.OnValueChanged += OnDefeatedChanged;
-            _networkBoosting.OnValueChanged += OnBoostingChanged;
-            _networkSpawnProtected.OnValueChanged += OnSpawnProtectionChanged;
-            _networkSkin.OnValueChanged += OnSkinChanged;
-            SubscribePerks();
-            AttachAbilityViews();
+		public override void OnNetworkSpawn()
+		{
+			base.OnNetworkSpawn();
+			SceneContainers.Attach(transform, SceneContainers.Players);
+			_networkDefeated.OnValueChanged += OnDefeatedChanged;
+			_networkBoosting.OnValueChanged += OnBoostingChanged;
+			_networkSpawnProtected.OnValueChanged += OnSpawnProtectionChanged;
+			_networkSkin.OnValueChanged += OnSkinChanged;
+			SubscribePerks();
+			AttachAbilityViews();
 
-            if (IsServer)
-            {
-                _highestTier = TierRules.MinTier;
-                _networkDefeated.Value = false;
-                Capacity = InitialCapacity;
-                _invincibilityTimeRemaining = _spawnInvincibilityTime;
-                SetServerBoosting(false);
-                _networkSpawnProtected.Value = true;
-                _continueUsedThisLife = false;
-                _boostTimer = 0f;
-            }
+			if (IsServer)
+			{
+				_highestTier = TierRules.MinTier;
+				_networkDefeated.Value = false;
+				Capacity = InitialCapacity;
+				_invincibilityTimeRemaining = _spawnInvincibilityTime;
+				SetServerBoosting(false);
+				_networkSpawnProtected.Value = true;
+				_continueUsedThisLife = false;
+				_boostTimer = 0f;
+			}
 
-            _visualEffects = GetComponent<PlayerVisualEffects>();
-            _visualEffects?.SetLocalAudio(IsOwner);
-            ApplyVisualState();
-            SetBodyActive(!IsDefeated);
+			_visualEffects = GetComponent<PlayerVisualEffects>();
+			_visualEffects?.SetLocalAudio(IsOwner);
+			ApplyVisualState();
+			SetBodyActive(!IsDefeated);
 
-            if (IsOwner)
-            {
-                SubmitNicknameRpc(_playerProfileService.Nickname);
-                SetSkinRpc((byte)_playerProfileService.SelectedSkin);
-            }
+			if (IsOwner)
+			{
+				SubmitNicknameRpc(_playerProfileService.Nickname);
+				SetSkinRpc((byte)_playerProfileService.SelectedSkin);
+			}
 
-            if (_networkDefeated.Value)
-            {
-                OnDefeatedChanged(false, true);
-            }
-        }
+			if (_networkDefeated.Value)
+			{
+				OnDefeatedChanged(false, true);
+			}
+		}
 
-        public override void OnNetworkDespawn()
-        {
-            _networkDefeated.OnValueChanged -= OnDefeatedChanged;
-            _networkBoosting.OnValueChanged -= OnBoostingChanged;
-            _networkSpawnProtected.OnValueChanged -= OnSpawnProtectionChanged;
-            _networkSkin.OnValueChanged -= OnSkinChanged;
-            UnsubscribePerks();
-            base.OnNetworkDespawn();
-        }
+		public override void OnNetworkDespawn()
+		{
+			_networkDefeated.OnValueChanged -= OnDefeatedChanged;
+			_networkBoosting.OnValueChanged -= OnBoostingChanged;
+			_networkSpawnProtected.OnValueChanged -= OnSpawnProtectionChanged;
+			_networkSkin.OnValueChanged -= OnSkinChanged;
+			UnsubscribePerks();
+			base.OnNetworkDespawn();
+		}
 
-        private void Update()
-        {
-            if (!IsServer)
-            {
-                return;
-            }
+		private void Update()
+		{
+			if (!IsServer)
+			{
+				return;
+			}
 
-            ApplyPendingCapacityRestore();
-            UpdateBoost(Time.deltaTime);
-            UpdatePerkOffers(Time.deltaTime);
-            UpdateAbilities(Time.deltaTime);
+			ApplyPendingCapacityRestore();
+			UpdateBoost(Time.deltaTime);
+			UpdatePerkOffers(Time.deltaTime);
+			UpdateAbilities(Time.deltaTime);
 
-            if (!IsDefeated && IsSpawnProtected)
-            {
-                _invincibilityTimeRemaining -= Time.deltaTime;
-            }
+			if (!IsDefeated && IsSpawnProtected)
+			{
+				_invincibilityTimeRemaining -= Time.deltaTime;
+			}
 
-            bool spawnProtected = !IsDefeated && IsSpawnProtected;
-            if (_networkSpawnProtected.Value != spawnProtected)
-            {
-                _networkSpawnProtected.Value = spawnProtected;
-            }
+			bool spawnProtected = !IsDefeated && IsSpawnProtected;
+			if (_networkSpawnProtected.Value != spawnProtected)
+			{
+				_networkSpawnProtected.Value = spawnProtected;
+			}
 
-            if (CanActInGameplay && _foodAttractionRadius > 0f)
-            {
-                AttractFood();
-            }
-        }
-    }
+			if (CanActInGameplay && _foodAttractionRadius > 0f)
+			{
+				AttractFood();
+			}
+		}
+	}
 }

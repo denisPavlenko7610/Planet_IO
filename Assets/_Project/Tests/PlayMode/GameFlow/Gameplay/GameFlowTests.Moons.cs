@@ -8,8 +8,8 @@ using Object = UnityEngine.Object;
 
 namespace PlanetIO.Tests
 {
-    public sealed partial class GameFlowTests
-    {
+	public sealed partial class GameFlowTests
+	{
 		[UnityTest, SharedWorld, Timeout(45000)]
 		public IEnumerator Moons_FirstMilestoneUnlocksTwoAndLaterTiersKeepTheirState()
 		{
@@ -33,110 +33,110 @@ namespace PlanetIO.Tests
 			Assert.That(player.MoonMask, Is.Zero);
 		}
 
-        [UnityTest, SharedWorld, Timeout(45000)]
-        public IEnumerator Moons_StrikeTransfersHalfDamageAndImmunityPreventsSecondHit()
-        {
-            yield return StartSharedMoonGame();
-            Player attacker = PrepareMoonPlayer();
-            Enemy victim = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude).First();
-            victim.Capacity = 1f;
-            PlaceAtMoon(attacker, victim.transform);
+		[UnityTest, SharedWorld, Timeout(45000)]
+		public IEnumerator Moons_StrikeTransfersHalfDamageAndImmunityPreventsSecondHit()
+		{
+			yield return StartSharedMoonGame();
+			Player attacker = PrepareMoonPlayer();
+			Enemy victim = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude).First();
+			victim.Capacity = 1f;
+			PlaceAtMoon(attacker, victim.transform);
 
-            StepMoons(attacker);
+			StepMoons(attacker);
 
-            Assert.That(victim.Capacity, Is.EqualTo(0.9f).Within(1e-5f), "GDD: 10% damage.");
-            Assert.That(attacker.Capacity, Is.EqualTo(0.45f).Within(1e-5f), "GDD: owner gains 50% of damage.");
-            PlaceAtMoon(attacker, victim.transform);
-            StepMoons(attacker);
-            Assert.That(victim.Capacity, Is.EqualTo(0.9f).Within(1e-5f), "GDD: one second of immunity to all moons.");
-        }
+			Assert.That(victim.Capacity, Is.EqualTo(0.9f).Within(1e-5f), "GDD: 10% damage.");
+			Assert.That(attacker.Capacity, Is.EqualTo(0.45f).Within(1e-5f), "GDD: owner gains 50% of damage.");
+			PlaceAtMoon(attacker, victim.transform);
+			StepMoons(attacker);
+			Assert.That(victim.Capacity, Is.EqualTo(0.9f).Within(1e-5f), "GDD: one second of immunity to all moons.");
+		}
 
-        [UnityTest, SharedWorld, Timeout(45000)]
-        public IEnumerator Moons_SpawnProtectedOwnerCannotStrike()
-        {
-            yield return StartSharedMoonGame();
-            Player attacker = PrepareMoonPlayer();
-            SetMoonField(attacker, "_invincibilityTimeRemaining", 1f);
-            Enemy victim = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude).First();
-            victim.Capacity = 1f;
-            PlaceAtMoon(attacker, victim.transform);
+		[UnityTest, SharedWorld, Timeout(45000)]
+		public IEnumerator Moons_SpawnProtectedOwnerCannotStrike()
+		{
+			yield return StartSharedMoonGame();
+			Player attacker = PrepareMoonPlayer();
+			SetMoonField(attacker, "_invincibilityTimeRemaining", 1f);
+			Enemy victim = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude).First();
+			victim.Capacity = 1f;
+			PlaceAtMoon(attacker, victim.transform);
 
-            StepMoons(attacker);
+			StepMoons(attacker);
 
-            Assert.That(victim.Capacity, Is.EqualTo(1f));
-            Assert.That(attacker.Capacity, Is.EqualTo(0.4f));
-        }
+			Assert.That(victim.Capacity, Is.EqualTo(1f));
+			Assert.That(attacker.Capacity, Is.EqualTo(0.4f));
+		}
 
-        [UnityTest, SharedWorld, Timeout(45000)]
-        public IEnumerator Moons_SpawnProtectedVictimCannotBeDamaged()
-        {
-            yield return StartSharedMoonGame();
-            Player victim = PrepareMoonPlayer();
-            SetMoonField(victim, "_invincibilityTimeRemaining", 1f);
-            Enemy attacker = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude).First();
-            attacker.Capacity = 1f;
-            attacker.transform.position = new Vector2(-40f, -40f);
-            PlaceAtMoon(attacker, victim.transform);
+		[UnityTest, SharedWorld, Timeout(45000)]
+		public IEnumerator Moons_SpawnProtectedVictimCannotBeDamaged()
+		{
+			yield return StartSharedMoonGame();
+			Player victim = PrepareMoonPlayer();
+			SetMoonField(victim, "_invincibilityTimeRemaining", 1f);
+			Enemy attacker = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude).First();
+			attacker.Capacity = 1f;
+			attacker.transform.position = new Vector2(-40f, -40f);
+			PlaceAtMoon(attacker, victim.transform);
 
-            StepMoons(attacker);
+			StepMoons(attacker);
 
-            Assert.That(victim.Capacity, Is.EqualTo(0.4f));
-            Assert.That(attacker.Capacity, Is.EqualTo(1f));
-        }
+			Assert.That(victim.Capacity, Is.EqualTo(0.4f));
+			Assert.That(attacker.Capacity, Is.EqualTo(1f));
+		}
 
-        [UnityTest, SharedWorld, Timeout(45000)]
-        public IEnumerator Moons_CometDestroysTheHitMoonAtOnceAndSparesTheOwner()
-        {
-            yield return StartSharedMoonGame();
-            Player player = PrepareMoonPlayer();
-            Comet comet = Object.FindObjectsByType<Comet>(FindObjectsInactive.Exclude).First();
-            Assert.That(player.MoonMask, Is.EqualTo(3));
+		[UnityTest, SharedWorld, Timeout(45000)]
+		public IEnumerator Moons_CometDestroysTheHitMoonAtOnceAndSparesTheOwner()
+		{
+			yield return StartSharedMoonGame();
+			Player player = PrepareMoonPlayer();
+			Comet comet = Object.FindObjectsByType<Comet>(FindObjectsInactive.Exclude).First();
+			Assert.That(player.MoonMask, Is.EqualTo(3));
 
-            Vector2 contact = PlaceAtMoon(player, comet.transform);
-            StepMoons(player);
+			Vector2 contact = PlaceAtMoon(player, comet.transform);
+			StepMoons(player);
 
-            Assert.That(Vector2.Distance(comet.transform.position, contact), Is.GreaterThan(0.1f), "Intercepted comet must respawn.");
-            Assert.That(player.Capacity, Is.EqualTo(0.4f), "Intercept must not damage the owner.");
-            Assert.That(player.MoonMask, Is.EqualTo(2), "Only the hit moon disappears, regardless of its durability.");
-        }
+			Assert.That(Vector2.Distance(comet.transform.position, contact), Is.GreaterThan(0.1f), "Intercepted comet must respawn.");
+			Assert.That(player.Capacity, Is.EqualTo(0.4f), "Intercept must not damage the owner.");
+			Assert.That(player.MoonMask, Is.EqualTo(2), "Only the hit moon disappears, regardless of its durability.");
+		}
 
-        [UnityTest, SharedWorld, Timeout(45000)]
-        public IEnumerator Moons_DefeatClearsSatellites()
-        {
-            yield return StartSharedMoonGame();
-            Player player = PrepareMoonPlayer();
-            Assert.That(player.MoonMask, Is.EqualTo(3));
+		[UnityTest, SharedWorld, Timeout(45000)]
+		public IEnumerator Moons_DefeatClearsSatellites()
+		{
+			yield return StartSharedMoonGame();
+			Player player = PrepareMoonPlayer();
+			Assert.That(player.MoonMask, Is.EqualTo(3));
 
-            player.Defeat();
+			player.Defeat();
 
-            Assert.That(player.IsDefeated, Is.True);
-            Assert.That(player.MoonMask, Is.Zero, "GDD 6.2: satellites reset on death.");
-        }
+			Assert.That(player.IsDefeated, Is.True);
+			Assert.That(player.MoonMask, Is.Zero, "GDD 6.2: satellites reset on death.");
+		}
 
-        [UnityTest, SharedWorld, Timeout(45000)]
-        public IEnumerator Moons_ContinueDoesNotRetainBrokenMoonFromPreviousLife()
-        {
-            yield return StartSharedMoonGame();
-            Player player = PrepareMoonPlayer();
-            player.Capacity = 1f;
+		[UnityTest, SharedWorld, Timeout(45000)]
+		public IEnumerator Moons_ContinueDoesNotRetainBrokenMoonFromPreviousLife()
+		{
+			yield return StartSharedMoonGame();
+			Player player = PrepareMoonPlayer();
+			player.Capacity = 1f;
 			MoonLoadout loadout = (MoonLoadout)typeof(PlanetBody).GetField("_moons", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(player);
-            for (int hit = 0; hit < MoonRules.MaxDurability; hit++) loadout.Hit(0);
+			for (int hit = 0; hit < MoonRules.MaxDurability; hit++) loadout.Hit(0);
 			typeof(PlanetBody).GetMethod("PublishMoonMask", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(player, null);
-            Assert.That(player.MoonMask, Is.EqualTo(2));
+			Assert.That(player.MoonMask, Is.EqualTo(2));
 			ViewBounds.Clear();
 			MoonRingView view = player.GetComponent<MoonRingView>();
 			typeof(MoonRingView).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(view, null);
 			Transform ring = (Transform)typeof(MoonRingView).GetField("_root", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view);
 			Assert.That(ring.Find("Moon_0").GetComponent<SpriteRenderer>().sprite, Is.SameAs(OverlaySprites.ThickRing));
 
-            player.Defeat();
-            player.ContinueRpc();
+			player.Defeat();
+			player.ContinueRpc();
 
-            Assert.That(player.IsDefeated, Is.False);
+			Assert.That(player.IsDefeated, Is.False);
 			Assert.That(player.Capacity, Is.EqualTo(1f).Within(1e-5f));
 			Assert.That(player.Tier, Is.EqualTo(3));
 			Assert.That(player.MoonMask, Is.EqualTo(3), "Continue rebuilds the two unlocked moons.");
-        }
+		}
 
 		[UnityTest, SharedWorld, Timeout(45000)]
 		public IEnumerator Moons_ViewHidesOutsideCameraAndReturnsWithoutStalePositions()
@@ -173,47 +173,49 @@ namespace PlanetIO.Tests
 			}
 		}
 
-        private static IEnumerator StartMoonGame(bool dailyWorld = false)
-        {
-            yield return StartSoloGame();
-            yield return WaitForGameplay(8f);
-            if (!dailyWorld)
-            {
-                ((System.IDisposable)ResolveGame<IWorldEvents>()).Dispose();
-            }
-        }
+		private static IEnumerator StartMoonGame(bool dailyWorld = false)
+		{
+			yield return StartSoloGame();
+			yield return WaitForGameplay(8f);
+			if (!dailyWorld)
+			{
+				((System.IDisposable)ResolveGame<IWorldEvents>()).Dispose();
+			}
+		}
 
-        private static Player PrepareMoonPlayer()
-        {
-            Player player = FindLocalPlayer();
-            Assert.That(player, Is.Not.Null);
-            player.Capacity = 0.4f;
-            player.transform.position = new Vector2(-40f, -40f);
-            SetMoonField(player, "_invincibilityTimeRemaining", 0f);
-            return player;
-        }
+		private static Player PrepareMoonPlayer()
+		{
+			Player player = FindLocalPlayer();
+			Assert.That(player, Is.Not.Null);
+			player.Capacity = 0.4f;
+			player.transform.position = new Vector2(-40f, -40f);
+			SetMoonField(player, "_invincibilityTimeRemaining", 0f);
+
+			return player;
+		}
 
 		private static Vector2 PlaceAtMoon(PlanetBody owner, Transform target)
-        {
-            Vector2 position = MoonRules.Position(owner.transform.position, owner.BodyRadius, 0,
-                owner.MoonSlots, OrbitClock.Now, owner.MoonPhaseDegrees, owner.MoonOrbitMultiplier, owner.MoonOrbitSpeedMultiplier);
-            target.position = position;
-            Physics2D.SyncTransforms();
-            return position;
-        }
+		{
+			Vector2 position = MoonRules.Position(owner.transform.position, owner.BodyRadius, 0,
+				owner.MoonSlots, OrbitClock.Now, owner.MoonPhaseDegrees, owner.MoonOrbitMultiplier, owner.MoonOrbitSpeedMultiplier);
+			target.position = position;
+			Physics2D.SyncTransforms();
+
+			return position;
+		}
 
 		private static void StepMoons(PlanetBody owner)
-        {
-            SetMoonField(owner, "_moonStepTimer", 0f);
+		{
+			SetMoonField(owner, "_moonStepTimer", 0f);
 			typeof(PlanetBody).GetMethod("FixedUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(owner, null);
-        }
+		}
 
-        private static void SetMoonField(object target, string name, object value)
-        {
-            FieldInfo field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)
+		private static void SetMoonField(object target, string name, object value)
+		{
+			FieldInfo field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)
 				?? typeof(PlanetBody).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null, name);
-            field.SetValue(target, value);
-        }
-    }
+			Assert.That(field, Is.Not.Null, name);
+			field.SetValue(target, value);
+		}
+	}
 }

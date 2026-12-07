@@ -2,8 +2,8 @@ using System;
 
 namespace PlanetIO
 {
-    public interface IBoostInput
-    {
-        event Action<bool> BoostChanged;
-    }
+	public interface IBoostInput
+	{
+		event Action<bool> BoostChanged;
+	}
 }

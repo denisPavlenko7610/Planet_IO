@@ -1,5 +1,4 @@
 using NUnit.Framework;
-using PlanetIO.Application;
 
 namespace PlanetIO.Tests
 {

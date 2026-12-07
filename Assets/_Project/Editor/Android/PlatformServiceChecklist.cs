@@ -19,6 +19,7 @@ namespace PlanetIO.Editor
 			if (missing.Count == 0)
 			{
 				Debug.Log("Planet IO platform services: every ID is filled in.");
+
 				return;
 			}
 
@@ -29,7 +30,7 @@ namespace PlanetIO.Editor
 
 		public static List<string> GetMissing()
 		{
-			var missing = new List<string>();
+			List<string> missing = new List<string>();
 			if (!HasPlayGamesAppId())
 			{
 				missing.Add(

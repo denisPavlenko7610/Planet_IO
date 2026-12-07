@@ -12,8 +12,10 @@ namespace PlanetIO.Tests
 		{
 			FoodRecord record = World.Create(position.position, 0.2f);
 			record.SetNutrition(nutrition);
+
 			return record;
 		}
+
 		public void PlayEatenEffect(FoodRecord food) { }
 	}
 }

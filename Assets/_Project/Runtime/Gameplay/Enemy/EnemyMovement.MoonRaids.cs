@@ -76,6 +76,7 @@ namespace PlanetIO
 				{
 					continue;
 				}
+
 				Vector2 offset = MoonRules.Position(
 						center,
 						_enemy.BodyRadius,
@@ -90,16 +91,20 @@ namespace PlanetIO
 				{
 					continue;
 				}
+
 				best = alignment;
 				heading = offset.normalized;
 			}
+
 			float standOff = MoonRaidRules.StandOff(_enemy.BodyRadius, target.BodyRadius);
 			if (Vector2.Distance(center, targetCenter) <
 				_enemy.BodyRadius + target.BodyRadius + _enemy.BodyRadius * 0.1f)
 			{
 				EndMoonRaid();
+
 				return;
 			}
+
 			SetTarget(targetCenter - heading * standOff, MovementState.Hunting);
 		}
 	}

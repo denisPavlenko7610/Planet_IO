@@ -7,75 +7,76 @@ using UnityEngine;
 
 namespace PlanetIO.Infrastructure.Networking
 {
-    public sealed class NgoSessionNetworkHandler : INetworkHandler
-    {
-        private const float ClientConnectionTimeoutSeconds = 10f;
+	public sealed class NgoSessionNetworkHandler : INetworkHandler
+	{
+		private const float ClientConnectionTimeoutSeconds = 10f;
 
-        private readonly NetworkManager _networkManager;
-        private readonly Action<bool> _beforeStart;
+		private readonly NetworkManager _networkManager;
+		private readonly Action<bool> _beforeStart;
 
-        public NgoSessionNetworkHandler(NetworkManager networkManager, Action<bool> beforeStart)
-        {
-            _networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
-            _beforeStart = beforeStart ?? throw new ArgumentNullException(nameof(beforeStart));
-        }
+		public NgoSessionNetworkHandler(NetworkManager networkManager, Action<bool> beforeStart)
+		{
+			_networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
+			_beforeStart = beforeStart ?? throw new ArgumentNullException(nameof(beforeStart));
+		}
 
-        public bool IsHost { get; private set; }
+		public bool IsHost { get; private set; }
 
-        public async Task StartAsync(NetworkConfiguration configuration)
-        {
-            if (_networkManager.NetworkConfig.NetworkTransport is not UnityTransport transport)
-            {
-                throw new InvalidOperationException("Sessions require Unity Transport.");
-            }
+		public async Task StartAsync(NetworkConfiguration configuration)
+		{
+			if (_networkManager.NetworkConfig.NetworkTransport is not UnityTransport transport)
+			{
+				throw new InvalidOperationException("Sessions require Unity Transport.");
+			}
 
-            IsHost = configuration.Role != NetworkRole.Client;
-            transport.SetRelayServerData(IsHost ? configuration.RelayServerData : configuration.RelayClientData);
-            _beforeStart(IsHost);
+			IsHost = configuration.Role != NetworkRole.Client;
+			transport.SetRelayServerData(IsHost ? configuration.RelayServerData : configuration.RelayClientData);
+			_beforeStart(IsHost);
 
-            if (IsHost)
-            {
-                if (!_networkManager.StartHost())
-                {
-                    throw new InvalidOperationException("NetworkManager rejected host start.");
-                }
+			if (IsHost)
+			{
+				if (!_networkManager.StartHost())
+				{
+					throw new InvalidOperationException("NetworkManager rejected host start.");
+				}
 
-                return;
-            }
+				return;
+			}
 
-            if (!_networkManager.StartClient())
-            {
-                throw new InvalidOperationException("NetworkManager rejected client start.");
-            }
+			if (!_networkManager.StartClient())
+			{
+				throw new InvalidOperationException("NetworkManager rejected client start.");
+			}
 
-            float deadline = Time.realtimeSinceStartup + ClientConnectionTimeoutSeconds;
-            while (!_networkManager.IsConnectedClient)
-            {
-                if (!_networkManager.IsListening || Time.realtimeSinceStartup > deadline)
-                {
-                    string reason = string.IsNullOrWhiteSpace(_networkManager.DisconnectReason)
-                        ? "Room did not respond."
-                        : _networkManager.DisconnectReason;
-                    throw new InvalidOperationException(reason);
-                }
+			float deadline = Time.realtimeSinceStartup + ClientConnectionTimeoutSeconds;
+			while (!_networkManager.IsConnectedClient)
+			{
+				if (!_networkManager.IsListening || Time.realtimeSinceStartup > deadline)
+				{
+					string reason = string.IsNullOrWhiteSpace(_networkManager.DisconnectReason)
+						? "Room did not respond."
+						: _networkManager.DisconnectReason;
 
-                await Awaitable.NextFrameAsync();
-            }
-        }
+					throw new InvalidOperationException(reason);
+				}
 
-        public async Task StopAsync()
-        {
-            if (_networkManager.IsListening && !_networkManager.ShutdownInProgress)
-            {
-                _networkManager.Shutdown();
-            }
+				await Awaitable.NextFrameAsync();
+			}
+		}
 
-            float deadline = Time.realtimeSinceStartup + 10f;
-            while (_networkManager.ShutdownInProgress || _networkManager.IsListening)
-            {
-                if (Time.realtimeSinceStartup > deadline) throw new TimeoutException("NGO shutdown timed out.");
-                await Awaitable.NextFrameAsync();
-            }
-        }
-    }
+		public async Task StopAsync()
+		{
+			if (_networkManager.IsListening && !_networkManager.ShutdownInProgress)
+			{
+				_networkManager.Shutdown();
+			}
+
+			float deadline = Time.realtimeSinceStartup + 10f;
+			while (_networkManager.ShutdownInProgress || _networkManager.IsListening)
+			{
+				if (Time.realtimeSinceStartup > deadline) throw new TimeoutException("NGO shutdown timed out.");
+				await Awaitable.NextFrameAsync();
+			}
+		}
+	}
 }

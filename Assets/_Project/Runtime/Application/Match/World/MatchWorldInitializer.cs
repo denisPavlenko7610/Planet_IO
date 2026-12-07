@@ -3,7 +3,7 @@ using System.Threading;
 using PlanetIO.Pooling;
 using UnityEngine;
 
-namespace PlanetIO.Application
+namespace PlanetIO
 {
 	internal sealed class MatchWorldInitializer
 	{

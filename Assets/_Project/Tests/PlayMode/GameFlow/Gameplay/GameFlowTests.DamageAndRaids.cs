@@ -40,7 +40,7 @@ namespace PlanetIO.Tests
 			bot.transform.position = target.transform.position + Vector3.right * 12f;
 			EnemyMovement movement = bot.GetComponent<EnemyMovement>();
 			movement.enabled = false;
-			var settings = Resolve<RD.Settings.ISettingsService>();
+			RD.Settings.ISettingsService settings = Resolve<RD.Settings.ISettingsService>();
 			int previous = settings.Get(GameSettingKeys.BotDifficulty);
 			try
 			{
@@ -187,6 +187,7 @@ namespace PlanetIO.Tests
 				SetMoonField(large, "_clashCooldown", 0f);
 				clash.Invoke(small, null);
 			}
+
 			Assert.That(small.MoonMask, Is.EqualTo(2));
 			Assert.That(large.MoonMask, Is.EqualTo(2));
 			Assert.That(small.Capacity, Is.EqualTo(0.4f));

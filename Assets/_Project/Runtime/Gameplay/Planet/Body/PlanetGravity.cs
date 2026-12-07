@@ -4,29 +4,29 @@ using UnityEngine;
 
 namespace PlanetIO
 {
-    [DisallowMultipleComponent]
-    [RequireComponent(typeof(Rigidbody2D))]
-    public sealed class PlanetGravity : MonoBehaviour
-    {
-        private readonly SlingshotState _slingshot = new();
+	[DisallowMultipleComponent]
+	[RequireComponent(typeof(Rigidbody2D))]
+	public sealed class PlanetGravity : MonoBehaviour
+	{
+		private readonly SlingshotState _slingshot = new();
 
 		private PlanetBody _planet;
-        private Rigidbody2D _rigidbody2D;
+		private Rigidbody2D _rigidbody2D;
 
-        public float SlingshotBoost => _slingshot.Boost;
+		public float SlingshotBoost => _slingshot.Boost;
 
-        public event Action SlingshotTriggered;
+		public event Action SlingshotTriggered;
 
-        private void Awake()
-        {
+		private void Awake()
+		{
 			_planet = GetComponent<PlanetBody>();
-            _rigidbody2D = GetComponent<Rigidbody2D>();
-        }
+			_rigidbody2D = GetComponent<Rigidbody2D>();
+		}
 
-        private void OnDisable()
-        {
-            _slingshot.Reset();
-        }
+		private void OnDisable()
+		{
+			_slingshot.Reset();
+		}
 
 		private void FixedUpdate()
 		{
@@ -37,6 +37,7 @@ namespace PlanetIO
 				!_planet.AreMoonsVisible)
 			{
 				_slingshot.Reset();
+
 				return;
 			}
 
@@ -141,5 +142,5 @@ namespace PlanetIO
 				}
 			}
 		}
-    }
+	}
 }

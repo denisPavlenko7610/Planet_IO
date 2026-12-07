@@ -100,6 +100,7 @@ namespace PlanetIO
 
 			_nextLeaderRefresh = Time.time + LeaderRefreshSeconds;
 			_leaderId = FindLeaderId();
+
 			return _leaderId;
 		}
 

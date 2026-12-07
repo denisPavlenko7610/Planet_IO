@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using VContainer.Unity;
 
-namespace PlanetIO.Application
+namespace PlanetIO
 {
 	public sealed class RunResultService : IRunStats, IStartable, ITickable, IDisposable
 	{
@@ -194,7 +194,6 @@ namespace PlanetIO.Application
 
 		private void CompletePlayAgain()
 		{
-			// A guest can receive the revive event before replicated mass and tier. Start the run in Tick.
 			_personalRecordPeak = _player.Capacity;
 			_continueUsed = false;
 			BeginRun();

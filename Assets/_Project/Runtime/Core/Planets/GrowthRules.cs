@@ -1,11 +1,11 @@
 namespace PlanetIO
 {
-    public static class GrowthRules
-    {
-        public static float FoodGrowth(float capacity, float eaterMultiplier, float valueMultiplier, float nutrition)
-        {
-            return nutrition > 0f ? nutrition : capacity * eaterMultiplier * valueMultiplier * 3f;
-        }
+	public static class GrowthRules
+	{
+		public static float FoodGrowth(float capacity, float eaterMultiplier, float valueMultiplier, float nutrition)
+		{
+			return nutrition > 0f ? nutrition : capacity * eaterMultiplier * valueMultiplier * 3f;
+		}
 
 		public static float ApplyFalloff(float growth, float currentCapacity, float falloff, bool isDroppedMass, bool ownBoostDrop = false)
 		{
@@ -19,5 +19,5 @@ namespace PlanetIO
 
 			return growth / (1f + effectiveMass * falloff);
 		}
-    }
+	}
 }

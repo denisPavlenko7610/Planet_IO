@@ -17,7 +17,7 @@ namespace PlanetIO.Infrastructure.Analytics
 
 		private static string Format(string eventName, (string Key, object Value)[] parameters)
 		{
-			var builder = new StringBuilder("[Analytics] ").Append(eventName);
+			StringBuilder builder = new StringBuilder("[Analytics] ").Append(eventName);
 			foreach ((string key, object value) in parameters)
 			{
 				builder.Append(' ').Append(key).Append('=').Append(value);
