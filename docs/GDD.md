@@ -959,6 +959,11 @@ Console.
 
 ## 8. Modes
 
+The CrazyGames WebGL build starts the bot arena through NGO's Single Player Transport, which runs in
+the browser without network sockets. Private rooms are available in the Android build. The WebGL
+build embeds the English UI string table as a player resource and retains sound effects. It ships
+without music or third-party ads for Basic Launch.
+
 | Mode                       | Status      |
 |----------------------------|-------------|
 | Classic arena (endless)    | exists      |

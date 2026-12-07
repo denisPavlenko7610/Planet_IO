@@ -8,112 +8,114 @@ using Random = UnityEngine.Random;
 
 namespace PlanetIO.Pooling
 {
-    public abstract class ObjectPool<T> : MonoBehaviour where T : MonoBehaviour
-    {
-        [SerializeField, Min(1)] private int _capacity = 30;
-        [SerializeField] private List<T> _prefabs = new();
+	public abstract class ObjectPool<T> : MonoBehaviour where T : MonoBehaviour
+	{
+		[SerializeField, Min(1)] private int _capacity = 30;
+		[SerializeField] private List<T> _prefabs = new();
 
-        private IObjectResolver _objectResolver;
+		private IObjectResolver _objectResolver;
 
-        protected virtual int MinimumCapacity => 1;
-        public int Capacity => Mathf.Max(_capacity, MinimumCapacity);
-        private IObjectPool<T> _pool;
+		protected virtual int MinimumCapacity => 1;
+		public int Capacity => Mathf.Max(_capacity, MinimumCapacity);
+		private IObjectPool<T> _pool;
 
-        protected virtual int MaximumPoolSize => Capacity;
+		protected virtual int MaximumPoolSize => Capacity;
 
-        [Inject]
-        public void Construct(IObjectResolver objectResolver)
-        {
-            _objectResolver = objectResolver
-                ?? throw new ArgumentNullException(nameof(objectResolver));
-        }
+		[Inject]
+		public void Construct(IObjectResolver objectResolver)
+		{
+			_objectResolver = objectResolver
+				?? throw new ArgumentNullException(nameof(objectResolver));
+		}
 
-        public void Initialize()
-        {
-            _pool ??= new UnityEngine.Pool.ObjectPool<T>(
-                CreatePooledObject,
-                ActivatePooledObject,
-                DeactivatePooledObject,
-                DestroyPooledObject,
+		public void Initialize()
+		{
+			_pool ??= new UnityEngine.Pool.ObjectPool<T>(
+				CreatePooledObject,
+				ActivatePooledObject,
+				DeactivatePooledObject,
+				DestroyPooledObject,
 #if UNITY_EDITOR
 				true,
 #else
-                false,
+				false,
 #endif
-                Capacity,
-                MaximumPoolSize);
-        }
+				Capacity,
+				MaximumPoolSize);
+		}
 
-        public T Get()
-        {
-            EnsureInitialized();
-            return _pool.Get();
-        }
+		public T Get()
+		{
+			EnsureInitialized();
 
-        public void Release(T pooledObject)
-        {
-            EnsureInitialized();
+			return _pool.Get();
+		}
 
-            if (pooledObject == null)
-            {
-                return;
-            }
+		public void Release(T pooledObject)
+		{
+			EnsureInitialized();
 
-            _pool.Release(pooledObject);
-        }
+			if (pooledObject == null)
+			{
+				return;
+			}
 
-        private void EnsureInitialized()
-        {
-            if (_pool == null)
-            {
-                throw new InvalidOperationException($"{GetType().Name} must be initialized before use.");
-            }
-        }
+			_pool.Release(pooledObject);
+		}
 
-        protected virtual T CreatePooledObject()
-        {
-            if (_prefabs == null || _prefabs.Count == 0)
-            {
-                throw new InvalidOperationException(
-                    $"{GetType().Name} requires at least one prefab.");
-            }
+		private void EnsureInitialized()
+		{
+			if (_pool == null)
+			{
+				throw new InvalidOperationException($"{GetType().Name} must be initialized before use.");
+			}
+		}
 
-            int prefabIndex = Random.Range(0, _prefabs.Count);
-            T prefab = _prefabs[prefabIndex];
-            if (prefab == null)
-            {
-                throw new InvalidOperationException(
-                    $"{GetType().Name} contains a missing prefab reference.");
-            }
+		protected virtual T CreatePooledObject()
+		{
+			if (_prefabs == null || _prefabs.Count == 0)
+			{
+				throw new InvalidOperationException(
+					$"{GetType().Name} requires at least one prefab.");
+			}
 
-            T pooledObject = _objectResolver.Instantiate(prefab, transform);
-            pooledObject.gameObject.SetActive(false);
-            return pooledObject;
-        }
+			int prefabIndex = Random.Range(0, _prefabs.Count);
+			T prefab = _prefabs[prefabIndex];
+			if (prefab == null)
+			{
+				throw new InvalidOperationException(
+					$"{GetType().Name} contains a missing prefab reference.");
+			}
 
-        protected virtual void ActivatePooledObject(T pooledObject)
-        {
-            pooledObject.gameObject.SetActive(true);
-        }
+			T pooledObject = _objectResolver.Instantiate(prefab, transform);
+			pooledObject.gameObject.SetActive(false);
 
-        protected virtual void DeactivatePooledObject(T pooledObject)
-        {
-            pooledObject.gameObject.SetActive(false);
-        }
+			return pooledObject;
+		}
 
-        protected virtual void DestroyPooledObject(T pooledObject)
-        {
-            if (pooledObject != null)
-            {
-                Destroy(pooledObject.gameObject);
-            }
-        }
+		protected virtual void ActivatePooledObject(T pooledObject)
+		{
+			pooledObject.gameObject.SetActive(true);
+		}
+
+		protected virtual void DeactivatePooledObject(T pooledObject)
+		{
+			pooledObject.gameObject.SetActive(false);
+		}
+
+		protected virtual void DestroyPooledObject(T pooledObject)
+		{
+			if (pooledObject != null)
+			{
+				Destroy(pooledObject.gameObject);
+			}
+		}
 
 #if UNITY_EDITOR
-        protected virtual void OnValidate()
-        {
-            _capacity = Mathf.Max(MinimumCapacity, _capacity);
-        }
+		protected virtual void OnValidate()
+		{
+			_capacity = Mathf.Max(MinimumCapacity, _capacity);
+		}
 #endif
-    }
+	}
 }

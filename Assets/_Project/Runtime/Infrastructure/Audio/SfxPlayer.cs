@@ -55,6 +55,7 @@ namespace PlanetIO.Infrastructure.Audio
 			LoopHandle loop = new(_audio.PlayFollowing(cue, follow, MaximumSfxVolume), this);
 			_loops.Add(loop);
 			loop.SetGain(_settings.Get(GameSettingKeys.SfxVolume));
+
 			return loop;
 		}
 

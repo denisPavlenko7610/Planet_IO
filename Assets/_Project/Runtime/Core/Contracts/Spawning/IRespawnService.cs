@@ -1,7 +1,7 @@
 namespace PlanetIO
 {
-    public interface IRespawnService<in T>
-    {
-        void Respawn(T entity);
-    }
+	public interface IRespawnService<in T>
+	{
+		void Respawn(T entity);
+	}
 }

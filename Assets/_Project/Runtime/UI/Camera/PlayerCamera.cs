@@ -63,6 +63,7 @@ namespace PlanetIO.UI.Camera
 			if (_player == null || !_player.IsSpawned)
 			{
 				ViewBounds.Clear();
+
 				return;
 			}
 

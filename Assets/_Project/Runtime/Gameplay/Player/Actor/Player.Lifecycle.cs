@@ -3,20 +3,20 @@ using UnityEngine;
 
 namespace PlanetIO
 {
-    public sealed partial class Player
-    {
+	public sealed partial class Player
+	{
 		protected override void DeathCheck(float capacity, float previousCapacity)
-        {
-            if (IsServer && capacity <= MinCapacity)
-            {
+		{
+			if (IsServer && capacity <= MinCapacity)
+			{
 				if (TryConsumeAblativeCrust(previousCapacity, true))
-                {
-                    return;
-                }
+				{
+					return;
+				}
 
 				DefeatWithMass(previousCapacity, LastAttackerName, LastAttackerClientId, LastAttackerTier);
-            }
-        }
+			}
+		}
 
 		public void Defeat(string killerName = null, ulong killerClientId = Constants.UnassignedClientId, int killerTier = 0)
 		{
@@ -25,113 +25,113 @@ namespace PlanetIO
 
 		internal void DefeatWithMass(float restoreCapacity, string killerName, ulong killerClientId, int killerTier, float? lootSource = null)
 		{
-            if (!IsServer || IsDefeated)
-            {
-                return;
-            }
+			if (!IsServer || IsDefeated)
+			{
+				return;
+			}
 
-            if (!string.IsNullOrEmpty(killerName))
-            {
+			if (!string.IsNullOrEmpty(killerName))
+			{
 				AnnounceDefeatRpc(killerName, killerClientId, killerTier);
-            }
+			}
 
 			ClearCapture();
-            ResetBoost();
+			ResetBoost();
 			_capacityAtDefeat = restoreCapacity;
-            _lootDrop = _lootSpawnService?.SpawnLoot(transform.position, lootSource ?? Capacity);
+			_lootDrop = _lootSpawnService?.SpawnLoot(transform.position, lootSource ?? Capacity);
 
-            if (_rigidbody2D != null)
-            {
-                _rigidbody2D.linearVelocity = Vector2.zero;
-            }
+			if (_rigidbody2D != null)
+			{
+				_rigidbody2D.linearVelocity = Vector2.zero;
+			}
 
-            ResetMoons();
-            _networkDefeated.Value = true;
-        }
+			ResetMoons();
+			_networkDefeated.Value = true;
+		}
 
-        private void OnDefeatedChanged(bool _, bool isDefeated)
-        {
-            SetBodyActive(!isDefeated);
+		private void OnDefeatedChanged(bool _, bool isDefeated)
+		{
+			SetBodyActive(!isDefeated);
 
-            if (isDefeated)
-            {
-                if (_rigidbody2D != null)
-                {
-                    _rigidbody2D.linearVelocity = Vector2.zero;
-                }
+			if (isDefeated)
+			{
+				if (_rigidbody2D != null)
+				{
+					_rigidbody2D.linearVelocity = Vector2.zero;
+				}
 
-                GameVfx.Death(transform.position, Color.white, Capacity);
+				GameVfx.Death(transform.position, Color.white, Capacity);
 
-                if (IsOwner)
-                {
-                    Defeated?.Invoke();
-                }
+				if (IsOwner)
+				{
+					Defeated?.Invoke();
+				}
 
-                return;
-            }
+				return;
+			}
 
-            if (IsOwner)
-            {
-                Revived?.Invoke();
-            }
-        }
+			if (IsOwner)
+			{
+				Revived?.Invoke();
+			}
+		}
 
-        private void SetBodyActive(bool active)
-        {
-            if (TryGetComponent(out Collider2D bodyCollider))
-            {
-                bodyCollider.enabled = active;
-            }
+		private void SetBodyActive(bool active)
+		{
+			if (TryGetComponent(out Collider2D bodyCollider))
+			{
+				bodyCollider.enabled = active;
+			}
 
-            if (TryGetComponent(out SpriteRenderer bodyRenderer))
-            {
-                bodyRenderer.enabled = active;
-            }
-        }
+			if (TryGetComponent(out SpriteRenderer bodyRenderer))
+			{
+				bodyRenderer.enabled = active;
+			}
+		}
 
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        public void ContinueRpc()
-        {
-            if (!IsServer ||
-                !IsDefeated ||
-                _continueUsedThisLife)
-            {
-                return;
-            }
+		[Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+		public void ContinueRpc()
+		{
+			if (!IsServer ||
+				!IsDefeated ||
+				_continueUsedThisLife)
+			{
+				return;
+			}
 
-            _continueUsedThisLife = true;
-            _lootDrop?.Discard();
-            _lootDrop = null;
-            ResetBoost();
-            Revive(_continueProtectionTime, Mathf.Max(InitialCapacity, _capacityAtDefeat * _continueMassFraction));
-        }
+			_continueUsedThisLife = true;
+			_lootDrop?.Discard();
+			_lootDrop = null;
+			ResetBoost();
+			Revive(_continueProtectionTime, Mathf.Max(InitialCapacity, _capacityAtDefeat * _continueMassFraction));
+		}
 
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        public void RespawnRpc()
-        {
-            if (!IsServer ||
-                !IsDefeated)
-            {
-                return;
-            }
+		[Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+		public void RespawnRpc()
+		{
+			if (!IsServer ||
+				!IsDefeated)
+			{
+				return;
+			}
 
-            _continueUsedThisLife = false;
-            _lootDrop = null;
-            ResetBoost();
+			_continueUsedThisLife = false;
+			_lootDrop = null;
+			ResetBoost();
 			ResetPerksForNewLife();
 			Capacity = InitialCapacity;
 			ResetMoonMilestone();
 			Teleport(PickRespawnPosition());
 			Revive(_spawnInvincibilityTime, InitialCapacity);
-        }
+		}
 
-        private void Revive(float protectionTime, float capacity)
-        {
-            _invincibilityTimeRemaining = protectionTime;
+		private void Revive(float protectionTime, float capacity)
+		{
+			_invincibilityTimeRemaining = protectionTime;
 			Capacity = capacity;
 			_networkSpawnProtected.Value = protectionTime > 0f;
-            _networkDefeated.Value = false;
-            RefreshMoonSlots();
-        }
-    }
+			_networkDefeated.Value = false;
+			RefreshMoonSlots();
+		}
+	}
 }

@@ -166,6 +166,7 @@ namespace PlanetIO.UI.Hud
 			if (_tutorials.IsFinished(definition))
 			{
 				UnityEngine.Object.Destroy(definition);
+
 				return;
 			}
 

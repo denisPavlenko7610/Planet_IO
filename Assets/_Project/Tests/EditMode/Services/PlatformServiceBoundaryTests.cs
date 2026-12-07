@@ -10,7 +10,7 @@ namespace PlanetIO.Tests
 		[Test]
 		public void Review_PromptsAtExactlyTheRunAndDayThresholds()
 		{
-			var state = new ServiceState { RunsFinished = ReviewPromptRules.MinRuns, FirstRunDay = 100 };
+			ServiceState state = new ServiceState { RunsFinished = ReviewPromptRules.MinRuns, FirstRunDay = 100 };
 
 			Assert.That(ReviewPromptRules.ShouldPrompt(state, true, 100 + ReviewPromptRules.MinDaysSinceFirstRun), Is.True);
 			Assert.That(ReviewPromptRules.ShouldPrompt(state, true, 100 + ReviewPromptRules.MinDaysSinceFirstRun - 1), Is.False);
@@ -86,8 +86,8 @@ namespace PlanetIO.Tests
 		[Test]
 		public void CloudWins_IdenticalProgressionKeepsLocal()
 		{
-			var local = new ProgressionState { Xp = 40, LastLoginDay = 7 };
-			var cloud = new ProgressionState { Xp = 40, LastLoginDay = 7 };
+			ProgressionState local = new ProgressionState { Xp = 40, LastLoginDay = 7 };
+			ProgressionState cloud = new ProgressionState { Xp = 40, LastLoginDay = 7 };
 
 			Assert.That(CloudSaveRules.CloudWins(local, cloud), Is.False);
 		}

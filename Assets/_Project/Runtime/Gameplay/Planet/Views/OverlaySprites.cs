@@ -4,17 +4,17 @@ using UnityEngine;
 
 namespace PlanetIO
 {
-    [NoAutoStaticsCleanup]
-    public static class OverlaySprites
-    {
-        private const int Size = 128;
+	[NoAutoStaticsCleanup]
+	public static class OverlaySprites
+	{
+		private const int Size = 128;
 		private const int RingSize = 512;
-        private const float RingThicknessPixels = 5f;
-        private const float ThickRingThicknessPixels = 16f;
+		private const float RingThicknessPixels = 5f;
+		private const float ThickRingThicknessPixels = 16f;
 
-        private static Sprite _ring;
-        private static Sprite _thickRing;
-        private static Sprite _dot;
+		private static Sprite _ring;
+		private static Sprite _thickRing;
+		private static Sprite _dot;
 		private static Sprite _chevron;
 
 		public static Sprite Chevron
@@ -54,10 +54,12 @@ namespace PlanetIO
 					pixels[y * Size + x] = new Color(shade, shade, shade, Mathf.Lerp(outline * 0.6f, 1f, stroke));
 				}
 			}
+
 			texture.SetPixels32(pixels);
 			texture.Apply(false, true);
 			Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, Size, Size), new Vector2(0.5f, 0.5f), Size);
 			sprite.hideFlags = HideFlags.HideAndDontSave;
+
 			return sprite;
 		}
 
@@ -65,59 +67,62 @@ namespace PlanetIO
 		{
 			Vector2 segment = end - start;
 			float along = Mathf.Clamp01(Vector2.Dot(point - start, segment) / segment.sqrMagnitude);
+
 			return Vector2.Distance(point, start + segment * along);
 		}
 
-        public static Sprite Ring
-        {
-            get
-            {
-                if (_ring == null)
-                {
-                    _ring = BuildRing(RingThicknessPixels);
-                }
+		public static Sprite Ring
+		{
+			get
+			{
+				if (_ring == null)
+				{
+					_ring = BuildRing(RingThicknessPixels);
+				}
 
-                return _ring;
-            }
-        }
+				return _ring;
+			}
+		}
 
-        public static Sprite ThickRing
-        {
-            get
-            {
-                if (_thickRing == null)
-                {
-                    _thickRing = BuildRing(ThickRingThicknessPixels);
-                }
+		public static Sprite ThickRing
+		{
+			get
+			{
+				if (_thickRing == null)
+				{
+					_thickRing = BuildRing(ThickRingThicknessPixels);
+				}
 
-                return _thickRing;
-            }
-        }
+				return _thickRing;
+			}
+		}
 
-        public static Sprite Dot
-        {
-            get
-            {
-                if (_dot == null)
-                {
-                    _dot = BuildDot();
-                }
+		public static Sprite Dot
+		{
+			get
+			{
+				if (_dot == null)
+				{
+					_dot = BuildDot();
+				}
 
-                return _dot;
-            }
-        }
+				return _dot;
+			}
+		}
 
-        private static Sprite BuildDot()
-        {
-            float radius = Size * 0.5f - 1f;
-            return BuildSprite(distance =>
-            {
-                float coverage = Mathf.Clamp01(radius - distance + 0.5f);
-                float soft = Mathf.Clamp01(1f - distance / radius);
-                return (byte)Mathf.RoundToInt(coverage * Mathf.Lerp(0.35f, 1f, soft) * 255f);
+		private static Sprite BuildDot()
+		{
+			float radius = Size * 0.5f - 1f;
+
+			return BuildSprite(distance =>
+			{
+				float coverage = Mathf.Clamp01(radius - distance + 0.5f);
+				float soft = Mathf.Clamp01(1f - distance / radius);
+
+				return (byte)Mathf.RoundToInt(coverage * Mathf.Lerp(0.35f, 1f, soft) * 255f);
 				}
 			);
-        }
+		}
 
 		private static Sprite BuildRing(float thickness)
 		{
@@ -170,5 +175,5 @@ namespace PlanetIO
 
 			return sprite;
 		}
-    }
+	}
 }

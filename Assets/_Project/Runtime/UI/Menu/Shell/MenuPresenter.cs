@@ -7,214 +7,216 @@ using RD.Localization;
 
 namespace PlanetIO.UI.Menu
 {
-    public sealed class MenuPresenter : IStartable, IDisposable
-    {
-        private readonly IMainMenuView _menuView;
-        private readonly INicknameInputView _nicknameInputView;
-        private readonly INetworkSessionService _networkSessionService;
-        private readonly IPlayerProfileService _playerProfileService;
-        private readonly IRoomPreferences _roomPreferences;
-        private readonly ILocalizationService _localization;
-        private readonly SettingsPresenter _settingsPresenter;
-        private bool _sessionRequestInProgress;
-        private bool _showingLocalError;
+	public sealed class MenuPresenter : IStartable, IDisposable
+	{
+		private readonly IMainMenuView _menuView;
+		private readonly INicknameInputView _nicknameInputView;
+		private readonly INetworkSessionService _networkSessionService;
+		private readonly IPlayerProfileService _playerProfileService;
+		private readonly IRoomPreferences _roomPreferences;
+		private readonly ILocalizationService _localization;
+		private readonly SettingsPresenter _settingsPresenter;
+		private bool _sessionRequestInProgress;
+		private bool _showingLocalError;
 
-        public MenuPresenter(
-            IMainMenuView menuView,
-            INicknameInputView nicknameInputView,
-            INetworkSessionService networkSessionService,
-            IPlayerProfileService playerProfileService,
-            IRoomPreferences roomPreferences,
-            ILocalizationService localization,
-            SettingsPresenter settingsPresenter)
-        {
-            _menuView = menuView ?? throw new ArgumentNullException(nameof(menuView));
-            _nicknameInputView = nicknameInputView ?? throw new ArgumentNullException(nameof(nicknameInputView));
-            _networkSessionService = networkSessionService ?? throw new ArgumentNullException(nameof(networkSessionService));
-            _playerProfileService = playerProfileService ?? throw new ArgumentNullException(nameof(playerProfileService));
-            _roomPreferences = roomPreferences ?? throw new ArgumentNullException(nameof(roomPreferences));
-            _localization = localization ?? throw new ArgumentNullException(nameof(localization));
-            _settingsPresenter = settingsPresenter ?? throw new ArgumentNullException(nameof(settingsPresenter));
-        }
+		public MenuPresenter(
+			IMainMenuView menuView,
+			INicknameInputView nicknameInputView,
+			INetworkSessionService networkSessionService,
+			IPlayerProfileService playerProfileService,
+			IRoomPreferences roomPreferences,
+			ILocalizationService localization,
+			SettingsPresenter settingsPresenter)
+		{
+			_menuView = menuView ?? throw new ArgumentNullException(nameof(menuView));
+			_nicknameInputView = nicknameInputView ?? throw new ArgumentNullException(nameof(nicknameInputView));
+			_networkSessionService = networkSessionService ?? throw new ArgumentNullException(nameof(networkSessionService));
+			_playerProfileService = playerProfileService ?? throw new ArgumentNullException(nameof(playerProfileService));
+			_roomPreferences = roomPreferences ?? throw new ArgumentNullException(nameof(roomPreferences));
+			_localization = localization ?? throw new ArgumentNullException(nameof(localization));
+			_settingsPresenter = settingsPresenter ?? throw new ArgumentNullException(nameof(settingsPresenter));
+		}
 
-        public void Start()
-        {
-            _menuView.PlayWithBotsRequested += OnPlayWithBotsRequested;
-            _menuView.CreateRoomRequested += OnCreateRoomRequested;
-            _menuView.QuickPlayRequested += OnQuickPlayRequested;
-            _menuView.JoinRoomRequested += OnJoinRoomRequested;
-            _menuView.SettingsRequested += OnSettingsRequested;
-            _nicknameInputView.NicknameChanged += OnNicknameChanged;
-            _nicknameInputView.RandomNicknameRequested += OnRandomNicknameRequested;
-            _playerProfileService.NicknameChanged += OnProfileNicknameChanged;
-            _networkSessionService.StateChanged += OnSessionStateChanged;
+		public void Start()
+		{
+			_menuView.PlayWithBotsRequested += OnPlayWithBotsRequested;
+			_menuView.CreateRoomRequested += OnCreateRoomRequested;
+			_menuView.QuickPlayRequested += OnQuickPlayRequested;
+			_menuView.JoinRoomRequested += OnJoinRoomRequested;
+			_menuView.SettingsRequested += OnSettingsRequested;
+			_nicknameInputView.NicknameChanged += OnNicknameChanged;
+			_nicknameInputView.RandomNicknameRequested += OnRandomNicknameRequested;
+			_playerProfileService.NicknameChanged += OnProfileNicknameChanged;
+			_networkSessionService.StateChanged += OnSessionStateChanged;
 			_networkSessionService.LoadingProgressChanged += OnLoadingProgressChanged;
-            _localization.LocaleChanged += OnLocaleChanged;
+			_localization.LocaleChanged += OnLocaleChanged;
 
-            _nicknameInputView.ShowNickname(_playerProfileService.Nickname);
-            _menuView.ShowRoomCode(LoadLastRoomCode());
-            _menuView.SetInteractionEnabled(true);
-            RenderTexts();
+			_nicknameInputView.ShowNickname(_playerProfileService.Nickname);
+			_menuView.ShowRoomCode(LoadLastRoomCode());
+			_menuView.SetInteractionEnabled(true);
+			RenderTexts();
 			OnLoadingProgressChanged(_networkSessionService.LoadingProgress);
-        }
+		}
 
-        public void Dispose()
-        {
-            _menuView.PlayWithBotsRequested -= OnPlayWithBotsRequested;
-            _menuView.CreateRoomRequested -= OnCreateRoomRequested;
-            _menuView.QuickPlayRequested -= OnQuickPlayRequested;
-            _menuView.JoinRoomRequested -= OnJoinRoomRequested;
-            _menuView.SettingsRequested -= OnSettingsRequested;
-            _nicknameInputView.NicknameChanged -= OnNicknameChanged;
-            _nicknameInputView.RandomNicknameRequested -= OnRandomNicknameRequested;
-            _playerProfileService.NicknameChanged -= OnProfileNicknameChanged;
-            _networkSessionService.StateChanged -= OnSessionStateChanged;
+		public void Dispose()
+		{
+			_menuView.PlayWithBotsRequested -= OnPlayWithBotsRequested;
+			_menuView.CreateRoomRequested -= OnCreateRoomRequested;
+			_menuView.QuickPlayRequested -= OnQuickPlayRequested;
+			_menuView.JoinRoomRequested -= OnJoinRoomRequested;
+			_menuView.SettingsRequested -= OnSettingsRequested;
+			_nicknameInputView.NicknameChanged -= OnNicknameChanged;
+			_nicknameInputView.RandomNicknameRequested -= OnRandomNicknameRequested;
+			_playerProfileService.NicknameChanged -= OnProfileNicknameChanged;
+			_networkSessionService.StateChanged -= OnSessionStateChanged;
 			_networkSessionService.LoadingProgressChanged -= OnLoadingProgressChanged;
-            _localization.LocaleChanged -= OnLocaleChanged;
-        }
+			_localization.LocaleChanged -= OnLocaleChanged;
+		}
 
-        private void OnLocaleChanged(LocaleChanged _)
-        {
-            RenderTexts();
-        }
+		private void OnLocaleChanged(LocaleChanged _)
+		{
+			RenderTexts();
+		}
 
-        private void RenderTexts()
-        {
-            int bestScore = _playerProfileService.BestScore;
-            _menuView.ShowBestScore(bestScore > 0 ? _localization.Get(LocalizationKeys.MenuBestScore, bestScore) : string.Empty);
+		private void RenderTexts()
+		{
+			int bestScore = _playerProfileService.BestScore;
+			_menuView.ShowBestScore(bestScore > 0 ? _localization.Get(LocalizationKeys.MenuBestScore, bestScore) : string.Empty);
 
-            if (!_showingLocalError)
-            {
-                RenderSessionStatus();
-            }
-        }
+			if (!_showingLocalError)
+			{
+				RenderSessionStatus();
+			}
+		}
 
-        private void RenderSessionStatus()
-        {
-            NetworkSessionState state = _networkSessionService.State;
-            _menuView.ShowStatus(
-                SessionStatusFormatter.Format(_localization, state, _networkSessionService.Mode,
-                    _networkSessionService.CurrentRoom.RoomCode, _networkSessionService.LastFailure),
-                SessionStatusFormatter.IsError(state));
-        }
+		private void RenderSessionStatus()
+		{
+			NetworkSessionState state = _networkSessionService.State;
+			_menuView.ShowStatus(
+				SessionStatusFormatter.Format(_localization, state, _networkSessionService.Mode,
+					_networkSessionService.CurrentRoom.RoomCode, _networkSessionService.LastFailure),
+				SessionStatusFormatter.IsError(state));
+		}
 
-        private void OnPlayWithBotsRequested()
-        {
-            _ = StartSessionAsync(_networkSessionService.StartSinglePlayerAsync);
-        }
+		private void OnPlayWithBotsRequested()
+		{
+			_ = StartSessionAsync(_networkSessionService.StartSinglePlayerAsync);
+		}
 
-        private void OnCreateRoomRequested()
-        {
-            _ = StartSessionAsync(() => _networkSessionService.StartHostAsync(RoomRules.DefaultMaxPlayers));
-        }
+		private void OnCreateRoomRequested()
+		{
+			_ = StartSessionAsync(() => _networkSessionService.StartHostAsync(RoomRules.DefaultMaxPlayers));
+		}
 
-        private void OnQuickPlayRequested()
-        {
-            _ = StartSessionAsync(_networkSessionService.StartQuickPlayAsync);
-        }
+		private void OnQuickPlayRequested()
+		{
+			_ = StartSessionAsync(_networkSessionService.StartQuickPlayAsync);
+		}
 
-        private void OnJoinRoomRequested(string roomCode)
-        {
-            string normalized = RoomRules.NormalizeRoomCode(roomCode);
-            if (!RoomRules.IsValidRoomCode(normalized))
-            {
-                _showingLocalError = true;
-                _menuView.ShowStatus(_localization.Get(LocalizationKeys.StatusEnterRoomCode), true);
-                return;
-            }
+		private void OnJoinRoomRequested(string roomCode)
+		{
+			string normalized = RoomRules.NormalizeRoomCode(roomCode);
+			if (!RoomRules.IsValidRoomCode(normalized))
+			{
+				_showingLocalError = true;
+				_menuView.ShowStatus(_localization.Get(LocalizationKeys.StatusEnterRoomCode), true);
 
-            _roomPreferences.Save(new RoomConnectionSettings(normalized, RoomRules.DefaultMaxPlayers));
-            _ = StartSessionAsync(() => _networkSessionService.StartClientAsync(normalized));
-        }
+				return;
+			}
 
-        private void OnSettingsRequested()
-        {
-            _settingsPresenter.Open();
-        }
+			_roomPreferences.Save(new RoomConnectionSettings(normalized, RoomRules.DefaultMaxPlayers));
+			_ = StartSessionAsync(() => _networkSessionService.StartClientAsync(normalized));
+		}
 
-        private void OnNicknameChanged(string nickname)
-        {
-            _playerProfileService.SetNickname(nickname);
-        }
+		private void OnSettingsRequested()
+		{
+			_settingsPresenter.Open();
+		}
 
-        private void OnRandomNicknameRequested()
-        {
-            _playerProfileService.SetRandomNickname();
-        }
+		private void OnNicknameChanged(string nickname)
+		{
+			_playerProfileService.SetNickname(nickname);
+		}
 
-        private void OnProfileNicknameChanged(string nickname)
-        {
-            _nicknameInputView.ShowNickname(nickname);
-        }
+		private void OnRandomNicknameRequested()
+		{
+			_playerProfileService.SetRandomNickname();
+		}
 
-        private void OnSessionStateChanged(NetworkSessionState state, string status)
-        {
-            _showingLocalError = false;
-            RenderSessionStatus();
+		private void OnProfileNicknameChanged(string nickname)
+		{
+			_nicknameInputView.ShowNickname(nickname);
+		}
+
+		private void OnSessionStateChanged(NetworkSessionState state, string status)
+		{
+			_showingLocalError = false;
+			RenderSessionStatus();
 			OnLoadingProgressChanged(_networkSessionService.LoadingProgress);
 
-            if (state == NetworkSessionState.Failed)
-            {
-                UnityLogger.LogWarning($"Session failed: {status}");
-                RestoreInteraction();
-            }
+			if (state == NetworkSessionState.Failed)
+			{
+				UnityLogger.LogWarning($"Session failed: {status}");
+				RestoreInteraction();
+			}
 			else if (state == NetworkSessionState.Offline)
 			{
 				RestoreInteraction();
 			}
-        }
+		}
 
 		private void OnLoadingProgressChanged(float progress)
 		{
 			_menuView.ShowLoadingProgress(_networkSessionService.State == NetworkSessionState.Loading, progress);
 		}
 
-        private string LoadLastRoomCode()
-        {
-            string roomCode = _roomPreferences.Load().RoomCode;
-            return roomCode == RoomRules.DefaultRoomCode ? string.Empty : roomCode;
-        }
+		private string LoadLastRoomCode()
+		{
+			string roomCode = _roomPreferences.Load().RoomCode;
 
-        private async Awaitable StartSessionAsync(Func<Awaitable<bool>> startSession)
-        {
-            if (_sessionRequestInProgress)
-            {
-                return;
-            }
+			return roomCode == RoomRules.DefaultRoomCode ? string.Empty : roomCode;
+		}
 
-            _sessionRequestInProgress = true;
-            _showingLocalError = false;
-            _menuView.SetInteractionEnabled(false);
+		private async Awaitable StartSessionAsync(Func<Awaitable<bool>> startSession)
+		{
+			if (_sessionRequestInProgress)
+			{
+				return;
+			}
 
-            try
-            {
-                if (await startSession())
-                {
-                    return;
-                }
+			_sessionRequestInProgress = true;
+			_showingLocalError = false;
+			_menuView.SetInteractionEnabled(false);
 
-                RestoreInteraction();
-                UnityLogger.LogWarning($"Session start failed: {_networkSessionService.Status}");
-            }
-            catch (OperationCanceledException)
-            {
-                _sessionRequestInProgress = false;
-                if (_menuView is UnityEngine.Object menuView && menuView)
-                {
-                    _menuView.SetInteractionEnabled(true);
-                }
-            }
-            catch (Exception exception)
-            {
-                RestoreInteraction();
-                UnityLogger.LogException(exception);
-            }
-        }
+			try
+			{
+				if (await startSession())
+				{
+					return;
+				}
 
-        private void RestoreInteraction()
-        {
-            _sessionRequestInProgress = false;
-            _menuView.SetInteractionEnabled(true);
-        }
-    }
+				RestoreInteraction();
+				UnityLogger.LogWarning($"Session start failed: {_networkSessionService.Status}");
+			}
+			catch (OperationCanceledException)
+			{
+				_sessionRequestInProgress = false;
+				if (_menuView is UnityEngine.Object menuView && menuView)
+				{
+					_menuView.SetInteractionEnabled(true);
+				}
+			}
+			catch (Exception exception)
+			{
+				RestoreInteraction();
+				UnityLogger.LogException(exception);
+			}
+		}
+
+		private void RestoreInteraction()
+		{
+			_sessionRequestInProgress = false;
+			_menuView.SetInteractionEnabled(true);
+		}
+	}
 }

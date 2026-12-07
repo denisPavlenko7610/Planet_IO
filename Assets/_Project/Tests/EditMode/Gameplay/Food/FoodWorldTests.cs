@@ -12,9 +12,9 @@ namespace PlanetIO.Tests
 		public void GridMatchesBruteForceAfterMovementRemovalAndSlotReuse()
 		{
 			FoodWorld world = new FoodWorld(true, WorldBounds.Area);
-			var random = new System.Random(42);
-			var records = new List<FoodRecord>();
-			var result = new List<FoodRecord>(256);
+			System.Random random = new System.Random(42);
+			List<FoodRecord> records = new List<FoodRecord>();
+			List<FoodRecord> result = new List<FoodRecord>(256);
 			for (int i = 0; i < 2000; i++) records.Add(world.Create(new Vector2((float)random.NextDouble() * 400f - 200f, (float)random.NextDouble() * 260f - 120f), 0.2f));
 			for (int i = 0; i < 200; i++) records[i].Position = new Vector2(i % 10, i % 7);
 			for (int i = 200; i < 250; i++) world.Remove(records[i]);
@@ -56,7 +56,7 @@ namespace PlanetIO.Tests
 		{
 			FoodWorld world = new FoodWorld(true, WorldBounds.Area);
 			FoodRecord food = world.Create(new Vector2(1.1f, 0f), 0.2f);
-			var buffer = new List<FoodRecord>();
+			List<FoodRecord> buffer = new List<FoodRecord>();
 			world.Query(Vector2.zero, 1f, buffer);
 			Assert.That(buffer, Does.Contain(food));
 			food.Position = Vector2.one * 10000f;
@@ -69,7 +69,7 @@ namespace PlanetIO.Tests
 		{
 			FoodWorld world = new FoodWorld(true, WorldBounds.Area);
 			FoodRecord food = world.Create(Vector2.zero, 0.2f);
-			var buffer = new List<FoodRecord>(32);
+			List<FoodRecord> buffer = new List<FoodRecord>(32);
 			for (int i = 0; i < 100; i++) { food.Position = Vector2.right * (i % 2); world.Query(Vector2.zero, 4f, buffer); }
 			long before = GC.GetAllocatedBytesForCurrentThread();
 			for (int i = 0; i < 1000; i++) { food.Position = Vector2.right * (i % 2); world.Query(Vector2.zero, 4f, buffer); }
@@ -96,15 +96,18 @@ namespace PlanetIO.Tests
 					FoodRecord food = world.At(slot++); if (!food.Active) continue;
 					_writer.Record(food); count++;
 				}
+
 				_writer.Buffer[countPosition] = (byte)count;
 				hash = FoodPacketWriter.Hash(hash, _writer.Buffer, start, _writer.Length - start);
 				replica.Receive(_writer.Buffer, _writer.Length); sent += count;
 			}
+
 			_writer.Reset(FoodMessage.End, epoch, revision);
 			_writer.UInt64(token);
 			_writer.UInt32(corruptChecksum ? hash ^ 1u : hash);
 			replica.Receive(_writer.Buffer, _writer.Length);
 		}
+
 		private void Delta(FoodReplica replica, FoodRecord food, ulong revision, ulong epoch = 1)
 		{
 			_writer.Reset(FoodMessage.Delta, epoch, revision); _writer.Byte(1); _writer.Record(food);
@@ -116,7 +119,8 @@ namespace PlanetIO.Tests
 		{
 			FoodWorld server = new FoodWorld(true, WorldBounds.Area);
 			for (int i = 0; i < 2000; i++) server.Create(new Vector2(i % 40 - 20, i / 40 - 25), 0.2f);
-			var first = new FoodReplica(); var second = new FoodReplica();
+			FoodReplica first = new FoodReplica();
+			FoodReplica second = new FoodReplica();
 			Snapshot(server, first, 1, 0, 1);
 			Assert.That(first.Ready, Is.True);
 			Assert.That(first.World.ActiveCount, Is.EqualTo(2000));
@@ -136,7 +140,7 @@ namespace PlanetIO.Tests
 		{
 			FoodWorld server = new FoodWorld(true, WorldBounds.Area);
 			FoodRecord food = server.Create(Vector2.zero, 0.2f);
-			var replica = new FoodReplica(); Snapshot(server, replica, 1, 0, 1);
+			FoodReplica replica = new FoodReplica(); Snapshot(server, replica, 1, 0, 1);
 			Delta(replica, food, 2);
 			Assert.That(replica.NeedsSnapshot, Is.True);
 			Snapshot(server, replica, 1, 2, 2);
@@ -154,7 +158,7 @@ namespace PlanetIO.Tests
 		{
 			FoodWorld server = new FoodWorld(true, WorldBounds.Area);
 			FoodRecord food = server.Create(Vector2.zero, 0.2f);
-			var replica = new FoodReplica(); Snapshot(server, replica, 1, 0, 1);
+			FoodReplica replica = new FoodReplica(); Snapshot(server, replica, 1, 0, 1);
 			int effects = 0; replica.Eaten += _ => effects++;
 			_writer.Reset(FoodMessage.Effects, 1, 1); _writer.Byte(1);
 			_writer.Float(0f); _writer.Float(0f); _writer.Float(0.2f); _writer.Byte(0); _writer.Byte(0);

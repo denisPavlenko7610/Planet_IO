@@ -4,25 +4,25 @@ using UnityEngine.UIElements;
 
 namespace PlanetIO.UI.Hud
 {
-    public readonly struct MinimapBlip
-    {
-        public readonly Vector2 NormalizedPosition;
-        public readonly Color Color;
+	public readonly struct MinimapBlip
+	{
+		public readonly Vector2 NormalizedPosition;
+		public readonly Color Color;
 		public readonly bool IsLocal;
 		public readonly bool IsEvent;
-        public readonly bool IsLeader;
+		public readonly bool IsLeader;
 		public readonly bool IsSurvey;
 
 		public MinimapBlip(Vector2 normalizedPosition, Color color, bool isLeader = false, bool isLocal = false, bool isEvent = false, bool isSurvey = false)
-        {
-            NormalizedPosition = normalizedPosition;
-            Color = color;
+		{
+			NormalizedPosition = normalizedPosition;
+			Color = color;
 			IsLocal = isLocal;
 			IsEvent = isEvent;
-            IsLeader = isLeader;
+			IsLeader = isLeader;
 			IsSurvey = isSurvey;
-        }
-    }
+		}
+	}
 
 	[DefaultExecutionOrder(100)]
 	[RequireComponent(typeof(UIDocument))]

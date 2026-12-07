@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace PlanetIO.Application
+namespace PlanetIO
 {
 	public sealed partial class WorldDirector
 	{

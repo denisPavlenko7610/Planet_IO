@@ -4,35 +4,35 @@ using UnityEngine;
 
 namespace PlanetIO
 {
-    public sealed partial class Player
-    {
-        public override bool IsHarmImmune => IsSpawnProtected;
+	public sealed partial class Player
+	{
+		public override bool IsHarmImmune => IsSpawnProtected;
 
-        public override bool AreMoonsVisible => !IsDefeated;
+		public override bool AreMoonsVisible => !IsDefeated;
 
-        protected override bool IsCombatActive => _gameStateService != null && CanActInGameplay;
+		protected override bool IsCombatActive => _gameStateService != null && CanActInGameplay;
 
-        protected override ulong AttributionClientId => OwnerClientId;
+		protected override ulong AttributionClientId => OwnerClientId;
 
-        protected override void ApplyKnockback(Vector2 velocity)
-        {
-            ApplyKnockbackRpc(velocity);
-        }
+		protected override void ApplyKnockback(Vector2 velocity)
+		{
+			ApplyKnockbackRpc(velocity);
+		}
 
-        [Rpc(SendTo.Owner)]
-        private void ApplyKnockbackRpc(Vector2 velocity)
-        {
-            ApplyKnockbackLocal(velocity);
-        }
+		[Rpc(SendTo.Owner)]
+		private void ApplyKnockbackRpc(Vector2 velocity)
+		{
+			ApplyKnockbackLocal(velocity);
+		}
 
-        private void AttractFood()
-        {
+		private void AttractFood()
+		{
 			PullFoodTowardsBody(
 				_foodAttractionRadius,
 				PerkRules.MagnetRadiusMultiplier(PerkMask),
 				_foodAttractionSpeed,
 				Time.deltaTime);
-        }
+		}
 
 		protected override void ResolvePlanetContact(PlanetBody other)
 		{
@@ -67,53 +67,53 @@ namespace PlanetIO
 			_enemyRespawnService.Respawn(enemy);
 		}
 
-        private void OnTriggerEnter2D(Collider2D other)
-        {
-            if (!IsServer ||
-                !CanActInGameplay ||
-                other == null)
-            {
-                return;
-            }
+		private void OnTriggerEnter2D(Collider2D other)
+		{
+			if (!IsServer ||
+				!CanActInGameplay ||
+				other == null)
+			{
+				return;
+			}
 
 			if (!IsSpawnProtected && !other.TryGetComponent(out PlanetBody _))
 			{
 				HandleEntityCollision(other);
 			}
-        }
+		}
 
-        private void TryEatPlayer(Player otherPlayer)
-        {
-            if (otherPlayer == this ||
-                otherPlayer.IsDefeated ||
-                otherPlayer.IsSpawnProtected ||
-                !CanDevour(otherPlayer))
-            {
-                return;
-            }
+		private void TryEatPlayer(Player otherPlayer)
+		{
+			if (otherPlayer == this ||
+				otherPlayer.IsDefeated ||
+				otherPlayer.IsSpawnProtected ||
+				!CanDevour(otherPlayer))
+			{
+				return;
+			}
 
-            if (otherPlayer.TryConsumeAblativeCrust())
-            {
-                return;
-            }
+			if (otherPlayer.TryConsumeAblativeCrust())
+			{
+				return;
+			}
 
-            int score = Constants.CapacityToScore(otherPlayer.Capacity);
-            NotifyKillRpc(otherPlayer.DisplayName, score);
+			int score = Constants.CapacityToScore(otherPlayer.Capacity);
+			NotifyKillRpc(otherPlayer.DisplayName, score);
 			float lootSource = AbsorbVictim(otherPlayer);
 			otherPlayer.DefeatWithMass(otherPlayer.Capacity, DisplayName, OwnerClientId, Tier, lootSource);
-        }
+		}
 
-        [Rpc(SendTo.Everyone)]
+		[Rpc(SendTo.Everyone)]
 		private void AnnounceDefeatRpc(FixedString64Bytes killerName, ulong killerClientId, int killerTier)
-        {
-            DefeatAnnounced?.Invoke(new DefeatAnnouncement(
+		{
+			DefeatAnnounced?.Invoke(new DefeatAnnouncement(
 				killerName.ToString(), killerClientId, killerTier, DisplayName, OwnerClientId));
-        }
+		}
 
-        [Rpc(SendTo.Owner)]
-        private void NotifyKillRpc(FixedString64Bytes victimName, int score)
-        {
-            Killed?.Invoke(victimName.ToString(), score);
-        }
-    }
+		[Rpc(SendTo.Owner)]
+		private void NotifyKillRpc(FixedString64Bytes victimName, int score)
+		{
+			Killed?.Invoke(victimName.ToString(), score);
+		}
+	}
 }

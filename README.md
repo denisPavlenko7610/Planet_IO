@@ -32,3 +32,11 @@ Unity 7 a23 uses the built-in script compiler for this project. Its experimental
 generated projects into the junction targets, where an open UnityTemplates project can also regenerate them.
 The **Disable MSBuild Compilation** option is stored in `ProjectSettings/EditorSettings.asset`.
 Keep Addressables at 4.2.0 while the linked `RD.Addressables` assembly excludes 5.0.0 and later.
+
+## WebGL build
+
+With Python 3.12 or later, Unity CLI and the project's Web Build Support module installed, run
+`py -3 Tools/build_web.py` from the project root. It builds from a temporary copy of the project
+and the UnityTemplates revision in `Tools/UnityTemplates.revision`. The build and its Unity log are written to `Builds/WebGL`.
+Serve the output over HTTP with `Content-Encoding: br` for Brotli files and
+`Content-Type: application/wasm` for the Wasm file.

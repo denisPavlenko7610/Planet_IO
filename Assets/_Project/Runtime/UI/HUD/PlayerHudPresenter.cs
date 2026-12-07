@@ -71,6 +71,7 @@ namespace PlanetIO.UI.Hud
 			if (!_view.PlanetStatsOpen)
 			{
 				_refreshStatsAt = 0f;
+
 				return;
 			}
 

@@ -1,7 +1,6 @@
 using System;
 using RD.Attributes;
 using PlanetIO.Core.Contracts.Loading;
-using PlanetIO.Application;
 using PlanetIO.Pooling;
 using PlanetIO.UI.Hud;
 using PlanetIO.UI.Camera;
@@ -15,133 +14,133 @@ using VContainer.Unity;
 
 namespace PlanetIO.Bootstrap
 {
-    public sealed partial class GameLifetimeScope : LifetimeScope
-    {
-        [Header("Pools")]
-        [SerializeField, Assign(AssignMode.Scene)]
-        private FoodPool _foodsPool;
+	public sealed partial class GameLifetimeScope : LifetimeScope
+	{
+		[Header("Pools")]
+		[SerializeField, Assign(AssignMode.Scene)]
+		private FoodPool _foodsPool;
 
-        [SerializeField, Assign(AssignMode.Scene)]
-        private ObjectPool<Enemy> _enemyPool;
+		[SerializeField, Assign(AssignMode.Scene)]
+		private ObjectPool<Enemy> _enemyPool;
 
-        [SerializeField, Assign(AssignMode.Scene)]
-        private ObjectPool<Comet> _cometsPool;
+		[SerializeField, Assign(AssignMode.Scene)]
+		private ObjectPool<Comet> _cometsPool;
 
-        [Header("Spawner services")]
-        [SerializeField, Assign(AssignMode.Scene)]
-        private FoodSpawner _foodSpawner;
+		[Header("Spawner services")]
+		[SerializeField, Assign(AssignMode.Scene)]
+		private FoodSpawner _foodSpawner;
 
-        [SerializeField, Assign(AssignMode.Scene)]
-        private CometSpawner _cometSpawner;
+		[SerializeField, Assign(AssignMode.Scene)]
+		private CometSpawner _cometSpawner;
 
-        [SerializeField, Assign(AssignMode.Scene)]
-        private EnemySpawner _enemySpawner;
+		[SerializeField, Assign(AssignMode.Scene)]
+		private EnemySpawner _enemySpawner;
 
-        [Header("Application")]
-        [SerializeField] private NetworkObject _playerPrefab;
+		[Header("Application")]
+		[SerializeField] private NetworkObject _playerPrefab;
 
-        [Header("Spawn")]
-        [SerializeField] private LayerMask _spawnBlockingLayers;
+		[Header("Spawn")]
+		[SerializeField] private LayerMask _spawnBlockingLayers;
 
-        [Header("UI")]
-        [SerializeField, Assign(AssignMode.Scene)]
-        private SessionHudView _sessionHudView;
+		[Header("UI")]
+		[SerializeField, Assign(AssignMode.Scene)]
+		private SessionHudView _sessionHudView;
 
-        protected override void Configure(IContainerBuilder builder)
-        {
-            builder.RegisterComponent(_foodsPool);
-            builder.RegisterComponent(_cometsPool).As<ObjectPool<Comet>>();
-            builder.RegisterComponent(_enemyPool).As<ObjectPool<Enemy>>();
+		protected override void Configure(IContainerBuilder builder)
+		{
+			builder.RegisterComponent(_foodsPool);
+			builder.RegisterComponent(_cometsPool).As<ObjectPool<Comet>>();
+			builder.RegisterComponent(_enemyPool).As<ObjectPool<Enemy>>();
 
-            builder.RegisterComponent(_foodSpawner)
-                .AsSelf()
-                .As<IFoodService>()
+			builder.RegisterComponent(_foodSpawner)
+				.AsSelf()
+				.As<IFoodService>()
 				.As<IRespawnService<FoodRecord>>()
-                .As<ISpawnService<FoodRecord>>()
-                .As<ILootSpawnService>()
-                .As<IFoodFieldGuide>()
-                .As<ICometFoodTrail>();
+				.As<ISpawnService<FoodRecord>>()
+				.As<ILootSpawnService>()
+				.As<IFoodFieldGuide>()
+				.As<ICometFoodTrail>();
 
-            builder.RegisterComponent(_cometSpawner)
-                .AsSelf()
-                .As<IRespawnService<Comet>>();
+			builder.RegisterComponent(_cometSpawner)
+				.AsSelf()
+				.As<IRespawnService<Comet>>();
 
-            builder.RegisterComponent(_enemySpawner)
-                .AsSelf()
-                .As<IRespawnService<Enemy>>();
+			builder.RegisterComponent(_enemySpawner)
+				.AsSelf()
+				.As<IRespawnService<Enemy>>();
 
-            if (_playerPrefab == null)
-            {
-                throw new InvalidOperationException(
-                    "[GameLifetimeScope] _playerPrefab is not assigned in the Inspector. Assign a NetworkObject prefab.");
-            }
+			if (_playerPrefab == null)
+			{
+				throw new InvalidOperationException(
+					"[GameLifetimeScope] _playerPrefab is not assigned in the Inspector. Assign a NetworkObject prefab.");
+			}
 
-            builder.RegisterInstance(_playerPrefab);
+			builder.RegisterInstance(_playerPrefab);
 
-            builder.RegisterComponentInHierarchy<BordersTrigger>();
+			builder.RegisterComponentInHierarchy<BordersTrigger>();
 
-            builder.RegisterComponentInHierarchy<BoostButton>()
-                .As<IBoostInput>();
+			builder.RegisterComponentInHierarchy<BoostButton>()
+				.As<IBoostInput>();
 
-            builder.RegisterComponentInHierarchy<NetworkWorldReadyState>();
+			builder.RegisterComponentInHierarchy<NetworkWorldReadyState>();
 
-            builder.RegisterEntryPoint<GameFlowService>()
-                .AsSelf()
-                .As<IGameStateService>();
+			builder.RegisterEntryPoint<GameFlowService>()
+				.AsSelf()
+				.As<IGameStateService>();
 
-            builder.RegisterEntryPoint<NetworkPlayerSpawner>()
-                .WithParameter(_spawnBlockingLayers);
+			builder.RegisterEntryPoint<NetworkPlayerSpawner>()
+				.WithParameter(_spawnBlockingLayers);
 
-            builder.RegisterComponentInHierarchy<ScoreText>()
-                .As<IScoreView>();
+			builder.RegisterComponentInHierarchy<ScoreText>()
+				.As<IScoreView>();
 
-            builder.RegisterComponentInHierarchy<PlayerCamera>();
-            builder.RegisterEntryPoint<LocalPlayerProvider>()
-                .As<ILocalPlayerProvider>();
+			builder.RegisterComponentInHierarchy<PlayerCamera>();
+			builder.RegisterEntryPoint<LocalPlayerProvider>()
+				.As<ILocalPlayerProvider>();
 
 			builder.RegisterEntryPoint<RunResultService>()
 				.AsSelf()
 				.As<IRunStats>();
-            builder.RegisterEntryPoint<WorldDirector>()
-                .As<IWorldEvents>();
-            builder.RegisterEntryPoint<LeaderboardPresenter>();
-            builder.RegisterEntryPoint<PingPresenter>();
-            builder.RegisterEntryPoint<DefeatPresenter>();
-            builder.RegisterEntryPoint<PlayerFeedbackPresenter>();
-            builder.RegisterEntryPoint<PlayerHudPresenter>();
+			builder.RegisterEntryPoint<WorldDirector>()
+				.As<IWorldEvents>();
+			builder.RegisterEntryPoint<LeaderboardPresenter>();
+			builder.RegisterEntryPoint<PingPresenter>();
+			builder.RegisterEntryPoint<DefeatPresenter>();
+			builder.RegisterEntryPoint<PlayerFeedbackPresenter>();
+			builder.RegisterEntryPoint<PlayerHudPresenter>();
 			builder.RegisterEntryPoint<GameplayTutorialPresenter>();
-            builder.RegisterEntryPoint<EventBannerPresenter>();
-            builder.RegisterEntryPoint<HudNavigationPresenter>();
-            builder.RegisterEntryPoint<ControlsLayoutPresenter>();
-            builder.RegisterComponentInHierarchy<SettingsView>()
-                .As<ISettingsView>()
-                .As<IServicesView>();
-            builder.RegisterEntryPoint<SettingsPresenter>().AsSelf();
-            builder.RegisterEntryPoint<ServicesPresenter>();
-            builder.Register<PauseService>(Lifetime.Scoped).As<IPauseService>();
-            builder.Register<UnityTimeScalePauseController>(Lifetime.Scoped);
-            builder.RegisterBuildCallback(container => container.Resolve<UnityTimeScalePauseController>());
-            builder.RegisterComponentInHierarchy<MinimapView>();
-            builder.RegisterEntryPoint<MinimapPresenter>();
+			builder.RegisterEntryPoint<EventBannerPresenter>();
+			builder.RegisterEntryPoint<HudNavigationPresenter>();
+			builder.RegisterEntryPoint<ControlsLayoutPresenter>();
+			builder.RegisterComponentInHierarchy<SettingsView>()
+				.As<ISettingsView>()
+				.As<IServicesView>();
+			builder.RegisterEntryPoint<SettingsPresenter>().AsSelf();
+			builder.RegisterEntryPoint<ServicesPresenter>();
+			builder.Register<PauseService>(Lifetime.Scoped).As<IPauseService>();
+			builder.Register<UnityTimeScalePauseController>(Lifetime.Scoped);
+			builder.RegisterBuildCallback(container => container.Resolve<UnityTimeScalePauseController>());
+			builder.RegisterComponentInHierarchy<MinimapView>();
+			builder.RegisterEntryPoint<MinimapPresenter>();
 
-            builder.RegisterComponentInHierarchy<GameLoadingView>()
-                .As<IGameLoadingView>();
+			builder.RegisterComponentInHierarchy<GameLoadingView>()
+				.As<IGameLoadingView>();
 
-            if (_sessionHudView == null)
-            {
-                throw new InvalidOperationException(
-                    "[GameLifetimeScope] _sessionHudView is not assigned. Add a SessionHudView component to a GameObject in the Game scene.");
-            }
+			if (_sessionHudView == null)
+			{
+				throw new InvalidOperationException(
+					"[GameLifetimeScope] _sessionHudView is not assigned. Add a SessionHudView component to a GameObject in the Game scene.");
+			}
 
-            builder.RegisterComponent(_sessionHudView)
-                .As<ISessionHudView>()
-                .As<IPerkView>()
-                .As<IRunResultView>()
-                .As<IWorldHudView>();
+			builder.RegisterComponent(_sessionHudView)
+				.As<ISessionHudView>()
+				.As<IPerkView>()
+				.As<IRunResultView>()
+				.As<IWorldHudView>();
 
 			builder.Register<PlanetDirectory>(Lifetime.Scoped)
 				.AsSelf()
 				.As<IPlayerRegistry>();
-        }
-    }
+		}
+	}
 }

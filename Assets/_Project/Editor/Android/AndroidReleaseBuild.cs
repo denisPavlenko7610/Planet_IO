@@ -77,7 +77,7 @@ namespace PlanetIO.Editor
 			int versionCode = AndroidBuildVersion.PrepareForBuild();
 
 			string buildDirectory =
-				Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", BuildDirectory));
+				Path.GetFullPath(Path.Combine(Application.dataPath, "..", BuildDirectory));
 			if (Directory.Exists(buildDirectory))
 			{
 				Directory.Delete(buildDirectory, recursive: true);
@@ -183,12 +183,12 @@ namespace PlanetIO.Editor
 		public void OnPreprocessBuild(BuildReport report)
 		{
 			if (report.summary.platform != BuildTarget.Android ||
-				UnityEngine.Application.unityVersion != "7000.0.0a16")
+				Application.unityVersion != "7000.0.0a16")
 			{
 				return;
 			}
 
-			string projectDirectory = Directory.GetParent(UnityEngine.Application.dataPath).FullName;
+			string projectDirectory = Directory.GetParent(Application.dataPath).FullName;
 			string cacheDirectory = Path.Combine(projectDirectory, "Library", "BurstCache", "Android-Arm");
 			if (Directory.Exists(cacheDirectory))
 			{
@@ -200,6 +200,7 @@ namespace PlanetIO.Editor
 			{
 				Directory.Delete(outputDirectory, recursive: true);
 			}
+
 			Debug.Log(
 				"Cleared Android Burst AOT cache and generated plugin to prevent stale pointer-size specializations."
 			);

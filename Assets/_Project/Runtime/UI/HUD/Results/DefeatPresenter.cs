@@ -1,5 +1,4 @@
 using System;
-using PlanetIO.Application;
 using RD.Haptics;
 using RD.Localization;
 using UnityEngine;
@@ -94,6 +93,7 @@ namespace PlanetIO.UI.Hud
 		private string BuildRewardText(int dust)
 		{
 			string text = _localization.Get(LocalizationKeys.ResultReward, _reward.XpGained, dust);
+
 			return _reward.RankedUp
 				? _localization.Get(LocalizationKeys.ResultRankUp) + "\n" + text
 				: text;

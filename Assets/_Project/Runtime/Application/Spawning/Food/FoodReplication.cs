@@ -45,6 +45,7 @@ namespace PlanetIO
 			foreach (int slot in _dirty) _marked[slot] = false;
 			_dirty.Clear();
 		}
+
 		private void Changed(FoodRecord food)
 		{
 			int slot = FoodWorld.SlotOf(food.Id);
@@ -52,6 +53,7 @@ namespace PlanetIO
 			_marked[slot] = true;
 			_dirty.Add(slot);
 		}
+
 		internal void QueueEffect(FoodEatEvent effect) => _effects.Add(effect);
 		private void Disconnected(ulong client) => _sentSnapshots.Remove(client);
 
@@ -68,8 +70,10 @@ namespace PlanetIO
 					_writer.Reset(FoodMessage.Request, 0, 0);
 					Send(NetworkManager.ServerClientId);
 				}
+
 				return;
 			}
+
 			if (!_ready) return;
 			_flush += deltaTime;
 			if (_flush < 0.1f) return;
@@ -85,8 +89,10 @@ namespace PlanetIO
 					_writer.Record(_authoritativeWorld.At(slot));
 					_marked[slot] = false;
 				}
+
 				Broadcast();
 			}
+
 			_dirty.Clear();
 			for (int start = 0; start < _effects.Count; start += FoodPacketWriter.RecordsPerPacket)
 			{
@@ -99,8 +105,10 @@ namespace PlanetIO
 					_writer.Float(effect.Position.x); _writer.Float(effect.Position.y); _writer.Float(effect.Size);
 					_writer.Byte(effect.Flavor); _writer.Byte(effect.Golden ? (byte)1 : (byte)0);
 				}
+
 				Broadcast();
 			}
+
 			_effects.Clear();
 		}
 
@@ -149,29 +157,34 @@ namespace PlanetIO
 					if (food?.Active != true) continue;
 					_writer.Record(food); count++;
 				}
+
 				if (count == 0) continue;
 				_writer.Buffer[countPosition] = (byte)count;
 				hash = FoodPacketWriter.Hash(hash, _writer.Buffer, start, _writer.Length - start);
 				sent += count;
 				Send(client);
 			}
+
 			_writer.Reset(FoodMessage.End, Epoch, _revision);
 			_writer.UInt64(token); _writer.UInt32(hash);
 			Send(client);
 		}
+
 		private void Broadcast()
 		{
-			var clients = _manager.ConnectedClientsIds;
+			IReadOnlyList<ulong> clients = _manager.ConnectedClientsIds;
 			for (int i = 0; i < clients.Count; i++)
 				if (clients[i] != _manager.LocalClientId && _sentSnapshots.ContainsKey(clients[i])) Send(clients[i]);
 		}
+
 		private void Send(ulong client)
 		{
-			using var writer = new FastBufferWriter(_writer.Length, Allocator.Temp);
+			using FastBufferWriter writer = new FastBufferWriter(_writer.Length, Allocator.Temp);
 			writer.WriteBytesSafe(_writer.Buffer, _writer.Length);
 			_manager.CustomMessagingManager.SendNamedMessage(MessageName, client, writer, NetworkDelivery.ReliableSequenced);
 			SentPackets++; SentBytes += _writer.Length;
 		}
+
 		public void Dispose()
 		{
 			_manager.OnClientDisconnectCallback -= Disconnected;

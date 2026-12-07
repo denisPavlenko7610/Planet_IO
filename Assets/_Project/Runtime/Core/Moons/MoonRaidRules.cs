@@ -30,6 +30,7 @@ namespace PlanetIO
 		public static float StandOff(float ownRadius, float targetRadius)
 		{
 			float gap = MoonRules.OuterExtent(ownRadius) - ownRadius;
+
 			return ownRadius + targetRadius + gap * 0.55f;
 		}
 
@@ -54,6 +55,7 @@ namespace PlanetIO
 
 			Vector2 normal = away.normalized;
 			Vector2 tangent = direction - normal * Vector2.Dot(direction, normal);
+
 			return tangent.sqrMagnitude > 0.0001f ? tangent.normalized : new Vector2(-normal.y, normal.x);
 		}
 	}

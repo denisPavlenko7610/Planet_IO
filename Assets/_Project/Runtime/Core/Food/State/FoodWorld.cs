@@ -79,6 +79,7 @@ namespace PlanetIO
 			ActiveCount++;
 			Link(record);
 			Touch(record);
+
 			return record;
 		}
 
@@ -95,6 +96,7 @@ namespace PlanetIO
 		public FoodRecord Find(ulong id)
 		{
 			FoodRecord record = At(SlotOf(id));
+
 			return record != null && record.Active && record.Id == id ? record : null;
 		}
 
@@ -154,6 +156,7 @@ namespace PlanetIO
 			if (radius <= 0f)
 			{
 				_excluded.Clear();
+
 				return;
 			}
 
@@ -181,7 +184,6 @@ namespace PlanetIO
 				return position;
 			}
 
-			// Extra distance gives the moving horizon time to pass before the next deflection.
 			float clearance = reach + 0.35f;
 			Vector2 target = center + Constants.NormalizedOrRight(offset) * clearance;
 			if (bounds.Contains(target))
@@ -189,7 +191,6 @@ namespace PlanetIO
 				return target;
 			}
 
-			// Near an arena edge, send the pellet inward rather than clamping it back into the core.
 			return center + Constants.NormalizedOrRight(bounds.center - center) * clearance;
 		}
 

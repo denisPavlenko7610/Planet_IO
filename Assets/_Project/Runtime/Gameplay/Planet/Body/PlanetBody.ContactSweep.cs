@@ -26,6 +26,7 @@ namespace PlanetIO
 			if (_captureRecovery > 0f)
 			{
 				_captureRecovery -= deltaTime;
+
 				return;
 			}
 
@@ -34,6 +35,7 @@ namespace PlanetIO
 				if (!CanBeCapturedBy(_captor))
 				{
 					InterruptCaptureFrom(_captor);
+
 					return;
 				}
 
@@ -56,6 +58,7 @@ namespace PlanetIO
 				{
 					_captor = candidate;
 					_captureStarted.Value = OrbitClock.Now;
+
 					return;
 				}
 			}

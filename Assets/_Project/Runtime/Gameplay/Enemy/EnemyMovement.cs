@@ -184,6 +184,7 @@ namespace PlanetIO
 			{
 				StopMovement();
 				StopBoost();
+
 				return;
 			}
 
@@ -244,6 +245,7 @@ namespace PlanetIO
 					_normalSpeed * speedMultiplier * boostMultiplier * Time.fixedDeltaTime
 				);
 			}
+
 			_rigidbody2D.linearVelocity = WorldBounds.KeepInside(
 				_rigidbody2D.position,
 				Direction * (_normalSpeed * speedMultiplier * boostMultiplier)
@@ -283,11 +285,14 @@ namespace PlanetIO
 				_boostCooldown = _boostRemaining + _difficultyTuning.BoostCooldown;
 				_boostTick = 0f;
 			}
+
 			if (!wanted || _boostRemaining <= 0f)
 			{
 				StopBoost();
+
 				return;
 			}
+
 			_boostRemaining = Mathf.Max(0f, _boostRemaining - deltaTime);
 			_boostTick -= deltaTime;
 			if (_boostTick <= 0f)
@@ -295,11 +300,14 @@ namespace PlanetIO
 				if (!_enemy.TrySpendBoostMass(out float spent))
 				{
 					StopBoost();
+
 					return;
 				}
+
 				_boostTick += BotDifficultyRules.BoostTickSeconds;
 				DropBoostFood(spent);
 			}
+
 			_enemy.SetBoosting(_boostRemaining > 0f);
 		}
 
@@ -309,11 +317,13 @@ namespace PlanetIO
 			{
 				return;
 			}
+
 			if (_boostDropPoint == null)
 			{
 				_boostDropPoint = new GameObject("BoostDropPoint").transform;
 				_boostDropPoint.SetParent(transform, false);
 			}
+
 			_enemy.DropBoostFood(
 				_foodSpawner,
 				_boostDropPoint,

@@ -17,6 +17,7 @@ namespace PlanetIO
 			Length = 0;
 			Byte(1); Byte((byte)type); UInt64(epoch); UInt64(revision);
 		}
+
 		public void Byte(byte value) { Buffer[Length++] = value; }
 		public void UInt32(uint value) { for (int i = 0; i < 4; i++) Byte((byte)(value >> (8 * i))); }
 		public void UInt64(ulong value) { for (int i = 0; i < 8; i++) Byte((byte)(value >> (8 * i))); }
@@ -26,9 +27,11 @@ namespace PlanetIO
 			UInt64(record.Id); Float(record.Position.x); Float(record.Position.y);
 			Float(record.Capacity); Float(record.ValueMultiplier); Byte(record.Flavor); Byte(record.Active ? (byte)1 : (byte)0);
 		}
+
 		public static uint Hash(uint hash, byte[] bytes, int start, int length)
 		{
 			for (int index = start; index < start + length; index++) hash = unchecked((hash ^ bytes[index]) * 16777619);
+
 			return hash;
 		}
 	}
@@ -46,6 +49,7 @@ namespace PlanetIO
 		{
 			float value = BitConverter.Int32BitsToSingle((int)UInt32());
 			if (!float.IsFinite(value)) throw new InvalidDataException("Non-finite food value.");
+
 			return value;
 		}
 	}
@@ -70,6 +74,7 @@ namespace PlanetIO
 			public byte Flavor;
 			public bool Active;
 		}
+
 		private readonly Update[] _updates = new Update[FoodPacketWriter.RecordsPerPacket];
 		private readonly FoodEatEvent[] _effects = new FoodEatEvent[FoodPacketWriter.RecordsPerPacket];
 		private FoodWorld _staging;
@@ -295,6 +300,7 @@ namespace PlanetIO
 				_updates[i] = new Update { Id = id, Position = position, Capacity = capacity, Value = value, Flavor = flavor, Active = active != 0 };
 			}
 		}
+
 		private static void Apply(FoodWorld world, Update update) => world.ApplyVisual(update.Id, update.Position, update.Capacity, update.Value, update.Flavor, update.Active);
 	}
 }

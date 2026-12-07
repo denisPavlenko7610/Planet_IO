@@ -371,7 +371,6 @@ namespace PlanetIO.Tests
 				Assert.That(guest.StartClient(), Is.True);
 				yield return WaitUntil(() => guest.IsConnectedClient, 10f);
 
-				// Seed the state normally reached after Relay and Game scene synchronization.
 				typeof(NetworkSessionService).GetProperty(nameof(NetworkSessionService.Mode))
 					.SetValue(session, NetworkSessionMode.Client);
 				typeof(NetworkSessionService).GetProperty(nameof(NetworkSessionService.State))
@@ -574,6 +573,7 @@ namespace PlanetIO.Tests
 			{
 				Object.Destroy(replica.gameObject);
 			}
+
 			yield return null;
 
 			Assert.That(registry.Count, Is.EqualTo(countBefore));
@@ -621,8 +621,9 @@ namespace PlanetIO.Tests
 			{
 				yield break;
 			}
-			var operation = scope.Container.Resolve<INetworkSessionService>().ShutdownAndReturnToMenuAsync();
-			var awaiter = operation.GetAwaiter();
+
+			Awaitable operation = scope.Container.Resolve<INetworkSessionService>().ShutdownAndReturnToMenuAsync();
+			Awaitable.Awaiter awaiter = operation.GetAwaiter();
 			while (!awaiter.IsCompleted)
 				yield return null;
 
@@ -661,7 +662,7 @@ namespace PlanetIO.Tests
 
 		private static IEnumerator Await(Awaitable<bool> operation, Action<bool> onResult)
 		{
-			var awaiter = operation.GetAwaiter();
+			Awaitable<bool>.Awaiter awaiter = operation.GetAwaiter();
 			while (!awaiter.IsCompleted)
 			{
 				yield return null;
@@ -708,6 +709,7 @@ namespace PlanetIO.Tests
 		private static FoodRecord[] AllFood()
 		{
 			FoodWorld world = Object.FindFirstObjectByType<FoodSpawner>().World;
+
 			return Enumerable.Range(0, world.UsedSlots).Select(world.At).Where(food => food?.Active == true).ToArray();
 		}
 
@@ -732,6 +734,7 @@ namespace PlanetIO.Tests
 				BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public
 			);
 			Assert.That(field, Is.Not.Null, fieldName);
+
 			return (T)field.GetValue(target);
 		}
 
@@ -742,6 +745,7 @@ namespace PlanetIO.Tests
 				BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public
 			);
 			Assert.That(field, Is.Not.Null, "Player.DefeatAnnounced backing field");
+
 			return (field.GetValue(null) as Delegate)?.GetInvocationList().Length ?? 0;
 		}
 

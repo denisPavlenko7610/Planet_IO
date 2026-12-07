@@ -2,18 +2,18 @@ using UnityEngine;
 
 namespace PlanetIO
 {
-    public enum EnemyIntent : byte
-    {
-        Roam,
-        Forage,
-        Hunt,
-        Evade,
+	public enum EnemyIntent : byte
+	{
+		Roam,
+		Forage,
+		Hunt,
+		Evade,
 		MoonRaid,
 		RetreatFromMoonRaid
-    }
+	}
 
-    public static class EnemyDecisionRules
-    {
+	public static class EnemyDecisionRules
+	{
 		public static EnemyIntent ChooseIntent(float ownCapacity, float targetPlanetCapacity, bool hasVisibleFood,
 			bool hasImmediateHazard, float huntSizeRatio, float threatSizeRatio,
 			bool canMoonRaid = false, bool isRaiding = false, bool sameRaidTarget = false)
@@ -23,10 +23,10 @@ namespace PlanetIO
 				return EnemyIntent.RetreatFromMoonRaid;
 			}
 
-            if (hasImmediateHazard)
-            {
-                return EnemyIntent.Evade;
-            }
+			if (hasImmediateHazard)
+			{
+				return EnemyIntent.Evade;
+			}
 
 			if (canMoonRaid)
 			{
@@ -34,42 +34,44 @@ namespace PlanetIO
 			}
 
 			if (targetPlanetCapacity > 0f)
-            {
+			{
 				if (targetPlanetCapacity >=
-                    ownCapacity * Mathf.Max(1f, threatSizeRatio))
-                {
-                    return EnemyIntent.Evade;
-                }
+					ownCapacity * Mathf.Max(1f, threatSizeRatio))
+				{
+					return EnemyIntent.Evade;
+				}
 
-                if (ownCapacity >=
+				if (ownCapacity >=
 					targetPlanetCapacity * Mathf.Max(1f, huntSizeRatio))
-                {
-                    return EnemyIntent.Hunt;
-                }
-            }
+				{
+					return EnemyIntent.Hunt;
+				}
+			}
 
-            return hasVisibleFood
-                ? EnemyIntent.Forage
-                : EnemyIntent.Roam;
-        }
+			return hasVisibleFood
+				? EnemyIntent.Forage
+				: EnemyIntent.Roam;
+		}
 
-        public static float GetCapacitySpeedMultiplier(
-            float capacity,
-            float minimumCapacity,
-            float massPenalty,
-            float minimumMultiplier)
-        {
-            float sizeAboveMinimum = Mathf.Max(0f, capacity - minimumCapacity);
-            return Mathf.Clamp(
-                1f - sizeAboveMinimum * Mathf.Max(0f, massPenalty),
-                Mathf.Clamp01(minimumMultiplier),
-                1f);
-        }
+		public static float GetCapacitySpeedMultiplier(
+			float capacity,
+			float minimumCapacity,
+			float massPenalty,
+			float minimumMultiplier)
+		{
+			float sizeAboveMinimum = Mathf.Max(0f, capacity - minimumCapacity);
 
-        public static float GetTurnSpeed(float smoothTurnSpeed, float dashTurnSpeed, float remainingDashTime)
-        {
-            float speed = Mathf.Max(0f, smoothTurnSpeed);
-            return remainingDashTime > 0f ? Mathf.Max(speed, dashTurnSpeed) : speed;
-        }
-    }
+			return Mathf.Clamp(
+				1f - sizeAboveMinimum * Mathf.Max(0f, massPenalty),
+				Mathf.Clamp01(minimumMultiplier),
+				1f);
+		}
+
+		public static float GetTurnSpeed(float smoothTurnSpeed, float dashTurnSpeed, float remainingDashTime)
+		{
+			float speed = Mathf.Max(0f, smoothTurnSpeed);
+
+			return remainingDashTime > 0f ? Mathf.Max(speed, dashTurnSpeed) : speed;
+		}
+	}
 }

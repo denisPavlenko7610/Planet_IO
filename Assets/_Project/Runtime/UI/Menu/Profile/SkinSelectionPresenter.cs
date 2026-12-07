@@ -106,6 +106,7 @@ namespace PlanetIO.UI.Menu
 			if (_profile.IsSkinUnlocked(index))
 			{
 				_profile.SelectSkin(index);
+
 				return;
 			}
 

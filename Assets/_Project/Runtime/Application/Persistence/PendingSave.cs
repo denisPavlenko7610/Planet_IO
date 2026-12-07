@@ -4,7 +4,7 @@ using RD.Foundation;
 using RD.Save;
 using UnityEngine;
 
-namespace PlanetIO.Application
+namespace PlanetIO
 {
 	internal sealed class PendingSave<T>
 	{

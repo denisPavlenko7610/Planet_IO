@@ -1,7 +1,7 @@
 namespace PlanetIO
 {
-    public interface IRunDifficultyProvider
-    {
-        BotDifficulty Current { get; }
-    }
+	public interface IRunDifficultyProvider
+	{
+		BotDifficulty Current { get; }
+	}
 }

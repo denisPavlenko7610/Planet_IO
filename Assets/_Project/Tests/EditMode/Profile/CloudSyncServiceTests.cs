@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using NUnit.Framework;
-using PlanetIO.Application;
 using RD.Save;
 using UnityEditor;
 using UnityEngine;
@@ -46,7 +45,7 @@ namespace PlanetIO.Tests
 
 		private static IEnumerator Run(Awaitable operation)
 		{
-			var awaiter = operation.GetAwaiter();
+			Awaitable.Awaiter awaiter = operation.GetAwaiter();
 			while (!awaiter.IsCompleted) yield return null;
 			awaiter.GetResult();
 		}
@@ -55,12 +54,13 @@ namespace PlanetIO.Tests
 
 		private static byte[] CloudBytes(int xp, string nickname)
 		{
-			var data = new CloudSaveData
+			CloudSaveData data = new CloudSaveData
 			{
 				Progression = new ProgressionState { Xp = xp, LastLoginDay = 100 },
 				Nickname = nickname,
 				SelectedSkin = string.Empty
 			};
+
 			return CloudSaveRules.Serialize(data);
 		}
 
@@ -398,12 +398,14 @@ namespace PlanetIO.Tests
 			public async Awaitable<bool> ExistsAsync(string slotId, CancellationToken token = default)
 			{
 				await System.Threading.Tasks.Task.Delay(1, token);
+
 				return _slots.ContainsKey(slotId);
 			}
 
 			public async Awaitable<string> ReadAsync(string slotId, CancellationToken token = default)
 			{
 				await System.Threading.Tasks.Task.Delay(1, token);
+
 				return _slots.TryGetValue(slotId, out string payload) ? payload : throw new FileNotFoundException();
 			}
 

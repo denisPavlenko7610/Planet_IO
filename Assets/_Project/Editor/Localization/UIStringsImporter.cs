@@ -109,6 +109,7 @@ namespace PlanetIO.Editor.Localization
 			}
 
 			LocalizationEditorSettings.ActiveLocalizationSettings = settings;
+
 			return settings;
 		}
 
@@ -126,6 +127,7 @@ namespace PlanetIO.Editor.Localization
 			locale.name = displayName;
 			AssetDatabase.CreateAsset(locale, $"{LocalesFolder}/{code}.asset");
 			LocalizationEditorSettings.AddLocale(locale);
+
 			return locale;
 		}
 

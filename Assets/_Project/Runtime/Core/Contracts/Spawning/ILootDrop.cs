@@ -1,7 +1,7 @@
 namespace PlanetIO
 {
-    public interface ILootDrop
-    {
-        void Discard();
-    }
+	public interface ILootDrop
+	{
+		void Discard();
+	}
 }

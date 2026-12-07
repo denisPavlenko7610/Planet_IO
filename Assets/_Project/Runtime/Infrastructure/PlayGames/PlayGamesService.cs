@@ -9,106 +9,107 @@ using GooglePlayGames.BasicApi.SavedGame;
 
 namespace PlanetIO.Infrastructure.PlayGames
 {
-    public sealed class PlayGamesService : IPlayGamesService
-    {
-        public event Action StateChanged;
+	public sealed class PlayGamesService : IPlayGamesService
+	{
+		public event Action StateChanged;
 
-        private bool _activated;
-        private bool _signedIn;
-        private bool _signingIn;
+		private bool _activated;
+		private bool _signedIn;
+		private bool _signingIn;
 
-        public bool IsAvailable => PlatformServiceIds.IsPlayableDevice && HasAppId();
+		public bool IsAvailable => PlatformServiceIds.IsPlayableDevice && HasAppId();
 
-        public bool IsSignedIn => _signedIn;
+		public bool IsSignedIn => _signedIn;
 
-        public void SignIn(bool interactive, Action<bool> completed)
-        {
+		public void SignIn(bool interactive, Action<bool> completed)
+		{
 #if UNITY_ANDROID
-            if (!IsAvailable || _signingIn)
-            {
-                completed?.Invoke(_signedIn);
-                return;
-            }
+			if (!IsAvailable || _signingIn)
+			{
+				completed?.Invoke(_signedIn);
 
-            Activate();
-            _signingIn = true;
-            Action<SignInStatus> handler = status =>
-            {
-                _signingIn = false;
-                SetSignedIn(status == SignInStatus.Success);
-                completed?.Invoke(_signedIn);
-            };
+				return;
+			}
 
-            if (interactive)
-            {
-                PlayGamesPlatform.Instance.ManuallyAuthenticate(handler);
-            }
-            else
-            {
-                PlayGamesPlatform.Instance.Authenticate(handler);
-            }
+			Activate();
+			_signingIn = true;
+			Action<SignInStatus> handler = status =>
+			{
+				_signingIn = false;
+				SetSignedIn(status == SignInStatus.Success);
+				completed?.Invoke(_signedIn);
+			};
+
+			if (interactive)
+			{
+				PlayGamesPlatform.Instance.ManuallyAuthenticate(handler);
+			}
+			else
+			{
+				PlayGamesPlatform.Instance.Authenticate(handler);
+			}
 #else
-            completed?.Invoke(false);
+			completed?.Invoke(false);
 #endif
-        }
+		}
 
-        public void ReportScore(LeaderboardKind board, long score)
-        {
+		public void ReportScore(LeaderboardKind board, long score)
+		{
 #if UNITY_ANDROID
-            string id = PlatformServiceIds.LeaderboardId(board);
-            if (!_signedIn || string.IsNullOrEmpty(id) || score <= 0)
-            {
-                return;
-            }
+			string id = PlatformServiceIds.LeaderboardId(board);
+			if (!_signedIn || string.IsNullOrEmpty(id) || score <= 0)
+			{
+				return;
+			}
 
-            PlayGamesPlatform.Instance.ReportScore(score, id, success =>
-            {
-                if (!success)
-                {
-                    Debug.LogWarning($"Play Games score report failed: {board}");
-                }
-            });
+			PlayGamesPlatform.Instance.ReportScore(score, id, success =>
+			{
+				if (!success)
+				{
+					Debug.LogWarning($"Play Games score report failed: {board}");
+				}
+			});
 #endif
-        }
+		}
 
-        public void Unlock(AchievementKind achievement)
-        {
+		public void Unlock(AchievementKind achievement)
+		{
 #if UNITY_ANDROID
-            string id = PlatformServiceIds.AchievementId(achievement);
-            if (!_signedIn || string.IsNullOrEmpty(id))
-            {
-                return;
-            }
+			string id = PlatformServiceIds.AchievementId(achievement);
+			if (!_signedIn || string.IsNullOrEmpty(id))
+			{
+				return;
+			}
 
-            PlayGamesPlatform.Instance.ReportProgress(id, 100.0, success =>
-            {
-                if (!success)
-                {
-                    Debug.LogWarning($"Play Games achievement report failed: {achievement}");
-                }
-            });
+			PlayGamesPlatform.Instance.ReportProgress(id, 100.0, success =>
+			{
+				if (!success)
+				{
+					Debug.LogWarning($"Play Games achievement report failed: {achievement}");
+				}
+			});
 #endif
-        }
+		}
 
-        public void ShowLeaderboards()
-        {
+		public void ShowLeaderboards()
+		{
 #if UNITY_ANDROID
-            if (_signedIn)
-            {
-                PlayGamesPlatform.Instance.ShowLeaderboardUI();
-            }
+			if (_signedIn)
+			{
+				PlayGamesPlatform.Instance.ShowLeaderboardUI();
+			}
 #endif
-        }
+		}
 
-        public void ShowAchievements()
-        {
+		public void ShowAchievements()
+		{
 #if UNITY_ANDROID
-            if (_signedIn)
-            {
-                PlayGamesPlatform.Instance.ShowAchievementsUI();
-            }
+			if (_signedIn)
+			{
+				PlayGamesPlatform.Instance.ShowAchievementsUI();
+			}
 #endif
-        }
+		}
 
 		public void SyncCloud(Func<byte[], byte[]> merge, TimeSpan playedTime, Action<bool> completed)
 		{
@@ -116,6 +117,7 @@ namespace PlanetIO.Infrastructure.PlayGames
 			if (!_signedIn)
 			{
 				completed(false);
+
 				return;
 			}
 
@@ -135,6 +137,7 @@ namespace PlanetIO.Infrastructure.PlayGames
 					if (result.Data == null || !result.ChangesLocal)
 					{
 						resolver.ChooseMetadata(original);
+
 						return;
 					}
 
@@ -145,6 +148,7 @@ namespace PlanetIO.Infrastructure.PlayGames
 					if (openStatus != SavedGameRequestStatus.Success)
 					{
 						completed(false);
+
 						return;
 					}
 
@@ -153,6 +157,7 @@ namespace PlanetIO.Infrastructure.PlayGames
 						if (readStatus != SavedGameRequestStatus.Success)
 						{
 							completed(false);
+
 							return;
 						}
 
@@ -160,6 +165,7 @@ namespace PlanetIO.Infrastructure.PlayGames
 						if (merged == null)
 						{
 							completed(true);
+
 							return;
 						}
 
@@ -173,37 +179,39 @@ namespace PlanetIO.Infrastructure.PlayGames
 		}
 
 #if UNITY_ANDROID
-        private void Activate()
-        {
-            if (_activated)
-            {
-                return;
-            }
+		private void Activate()
+		{
+			if (_activated)
+			{
+				return;
+			}
 
-            PlayGamesPlatform.Activate();
-            _activated = true;
-        }
+			PlayGamesPlatform.Activate();
+			_activated = true;
+		}
 #endif
 
-        private void SetSignedIn(bool value)
-        {
-            if (_signedIn == value)
-            {
-                return;
-            }
+		private void SetSignedIn(bool value)
+		{
+			if (_signedIn == value)
+			{
+				return;
+			}
 
-            _signedIn = value;
-            StateChanged?.Invoke();
-        }
+			_signedIn = value;
+			StateChanged?.Invoke();
+		}
 
-        private static bool HasAppId()
-        {
+		private static bool HasAppId()
+		{
 #if UNITY_ANDROID
-            PlayGamesSettings settings = PlayGamesSettings.LoadInstance();
-            return settings != null && !string.IsNullOrEmpty(settings.AppId);
+			PlayGamesSettings settings = PlayGamesSettings.LoadInstance();
+
+			return settings != null && !string.IsNullOrEmpty(settings.AppId);
 #else
-            return false;
+
+			return false;
 #endif
-        }
-    }
+		}
+	}
 }

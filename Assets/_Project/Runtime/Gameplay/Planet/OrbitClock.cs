@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace PlanetIO
 {
-    public static class OrbitClock
-    {
+	public static class OrbitClock
+	{
 		private static double? _soloOffset;
 
 		public static void UseSoloTime(bool enabled)
@@ -16,18 +16,19 @@ namespace PlanetIO
 			}
 		}
 
-        public static double Now
-        {
-            get
-            {
+		public static double Now
+		{
+			get
+			{
 				if (_soloOffset is double offset)
 				{
 					return Time.timeAsDouble + offset;
 				}
 
-                NetworkManager manager = NetworkManager.Singleton;
-                return manager != null && manager.IsListening ? manager.ServerTime.Time : Time.timeAsDouble;
-            }
-        }
-    }
+				NetworkManager manager = NetworkManager.Singleton;
+
+				return manager != null && manager.IsListening ? manager.ServerTime.Time : Time.timeAsDouble;
+			}
+		}
+	}
 }

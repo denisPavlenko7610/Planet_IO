@@ -40,6 +40,7 @@ namespace PlanetIO
 		public static float DistanceToEdge(Vector2 position)
 		{
 			Rect bounds = Area;
+
 			return Mathf.Min(
 				Mathf.Min(position.x - bounds.xMin, bounds.xMax - position.x),
 				Mathf.Min(position.y - bounds.yMin, bounds.yMax - position.y));

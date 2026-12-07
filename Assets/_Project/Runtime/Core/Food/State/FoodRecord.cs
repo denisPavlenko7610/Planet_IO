@@ -52,6 +52,7 @@ namespace PlanetIO
 			World.RequireAuthority();
 			if (!Active || Claimed) return false;
 			Claimed = true;
+
 			return true;
 		}
 

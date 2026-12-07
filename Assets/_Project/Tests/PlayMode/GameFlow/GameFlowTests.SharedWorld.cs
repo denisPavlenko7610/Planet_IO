@@ -59,12 +59,14 @@ namespace PlanetIO.Tests
 				_sharedWorldInUse &&
 				TestContext.CurrentContext.Result.Outcome.Status != TestStatus.Failed;
 			_sharedWorldInUse = false;
+
 			return keep;
 		}
 
 		private static bool SharedWorldAlive()
 		{
 			GameLifetimeScope scope = Object.FindAnyObjectByType<GameLifetimeScope>();
+
 			return scope != null &&
 				scope.Container != null &&
 				SceneManager.GetActiveScene().name == SceneNames.Game &&
@@ -90,7 +92,7 @@ namespace PlanetIO.Tests
 			gravity.enabled = true;
 			ViewBounds.Clear();
 
-			var enemies = ResolveGame<IRespawnService<Enemy>>();
+			IRespawnService<Enemy> enemies = ResolveGame<IRespawnService<Enemy>>();
 			foreach (Enemy enemy in Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude))
 			{
 				Park(enemy.transform, junkyard);
@@ -101,14 +103,14 @@ namespace PlanetIO.Tests
 				}
 			}
 
-			var comets = ResolveGame<IRespawnService<Comet>>();
+			IRespawnService<Comet> comets = ResolveGame<IRespawnService<Comet>>();
 			foreach (Comet comet in Object.FindObjectsByType<Comet>(FindObjectsInactive.Exclude))
 			{
 				comets.Respawn(comet);
 			}
 
 			FoodSpawner food = Object.FindFirstObjectByType<FoodSpawner>();
-			var leftovers = new List<FoodRecord>();
+			List<FoodRecord> leftovers = new List<FoodRecord>();
 			food.Query(new Vector2(-40f, -40f), 20f, leftovers);
 			foreach (FoodRecord leftover in leftovers)
 			{

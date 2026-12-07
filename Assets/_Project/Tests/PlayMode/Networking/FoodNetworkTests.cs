@@ -5,7 +5,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
 using NUnit.Framework;
-using PlanetIO.Application;
 using PlanetIO.Core.Contracts.Loading;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -22,7 +21,7 @@ namespace PlanetIO.Tests
 		private readonly List<ScriptableObject> _assets = new();
 		private NetworkManager Node(string name, ushort port)
 		{
-			var obj = new GameObject(name);
+			GameObject obj = new GameObject(name);
 			_objects.Add(obj);
 			NetworkManager manager = obj.AddComponent<NetworkManager>();
 			UnityTransport transport = obj.AddComponent<UnityTransport>();
@@ -31,17 +30,21 @@ namespace PlanetIO.Tests
 			manager.NetworkConfig.EnableSceneManagement = false;
 			manager.NetworkConfig.ForceSamePrefabs = false;
 			_managers.Add(manager);
+
 			return manager;
 		}
+
 		private FoodSpawner Food(NetworkManager manager)
 		{
-			var obj = new GameObject("Food table " + manager.name);
+			GameObject obj = new GameObject("Food table " + manager.name);
 			_objects.Add(obj);
 			FoodPool config = obj.AddComponent<FoodPool>();
 			FoodSpawner spawner = obj.AddComponent<FoodSpawner>();
 			spawner.Initialize(config, manager);
+
 			return spawner;
 		}
+
 		private static IEnumerator Wait(System.Func<bool> condition)
 		{
 			float end = Time.realtimeSinceStartup + 15f;
@@ -94,7 +97,6 @@ namespace PlanetIO.Tests
 			yield return Wait(() => !replica.NeedsSnapshot);
 			Assert.That(replica.World.ActiveCount, Is.EqualTo(recordCount));
 			Assert.That(hostReplication.SentPackets, Is.EqualTo(2 * snapshotPackets), "A revision gap should send one repair baseline.");
-
 		}
 
 		private static FoodReplication Replication(FoodSpawner spawner)
@@ -108,7 +110,7 @@ namespace PlanetIO.Tests
 		public IEnumerator BinarySnapshotsDeltasLateJoinAndIdleTrafficWorkOverNgoTransport()
 		{
 			ushort port;
-			using (var socket = new UdpClient(0)) port = (ushort)((IPEndPoint)socket.Client.LocalEndPoint).Port;
+			using (UdpClient socket = new UdpClient(0)) port = (ushort)((IPEndPoint)socket.Client.LocalEndPoint).Port;
 			NetworkManager host = Node("Food test host", port);
 			Assert.That(host.StartHost(), Is.True);
 			FoodSpawner server = Food(host);
@@ -215,7 +217,6 @@ namespace PlanetIO.Tests
 			string sharedName = guestPlayer.DisplayName;
 			serverPlayer.Defeat(sharedName, killerTier: previousTier + 1);
 
-			// Bind after the host announcement so this assertion requires the guest to receive its RPC.
 			using RunResultService runs = new(deps, deps, provider, null, deps, deps);
 			runs.Start();
 			long firstRun = runs.Current.RunId;

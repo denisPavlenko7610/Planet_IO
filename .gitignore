@@ -113,3 +113,5 @@ Assets/InitTestScene*.unity.meta
 /Assets/_Project/AddressableAssetsData/Windows/
 /Assets/_Project/AddressableAssetsData/Windows.meta
 docs/screenshots
+.cursor
+.mcp.json

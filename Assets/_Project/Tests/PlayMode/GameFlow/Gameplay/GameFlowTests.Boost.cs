@@ -48,6 +48,7 @@ namespace PlanetIO.Tests
 			{
 				yield return null;
 			}
+
 			yield return new WaitForFixedUpdate();
 
 			Assert.That(player.CanBoost, Is.False);

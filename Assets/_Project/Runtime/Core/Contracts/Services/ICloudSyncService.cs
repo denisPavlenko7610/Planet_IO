@@ -2,14 +2,14 @@ using System;
 
 namespace PlanetIO
 {
-    public interface ICloudSyncService
-    {
-        void SignIn(bool interactive, Action<bool> completed = null);
+	public interface ICloudSyncService
+	{
+		void SignIn(bool interactive, Action<bool> completed = null);
 
-        void SyncNow();
+		void SyncNow();
 
-        void RequestUpload();
+		void RequestUpload();
 
-        void FlushPending();
-    }
+		void FlushPending();
+	}
 }

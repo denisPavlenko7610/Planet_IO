@@ -2,14 +2,14 @@ using System;
 
 namespace PlanetIO
 {
-    public interface IRewardedAdsService
-    {
-        bool CanShowAd { get; }
+	public interface IRewardedAdsService
+	{
+		bool CanShowAd { get; }
 
-        void Initialize();
+		void Initialize();
 
-        void LoadAd();
+		void LoadAd();
 
-        void Show(Action<bool> onCompleted);
-    }
+		void Show(Action<bool> onCompleted);
+	}
 }

@@ -2,24 +2,24 @@ using UnityEngine;
 
 namespace PlanetIO
 {
-    public static class CombatRules
-    {
-        public const float DefaultEatSizeRatio = 1.20f;
+	public static class CombatRules
+	{
+		public const float DefaultEatSizeRatio = 1.20f;
 		public const float CaptureSeconds = 0.45f;
 		public const float CaptureRecoverySeconds = 0.25f;
 		public const float MaximumDirectCaptureFraction = 0.10f;
-        public const float LeaderBountyMultiplier = 1.25f;
-        public const float LootMassFraction = 0.6f;
+		public const float LeaderBountyMultiplier = 1.25f;
+		public const float LootMassFraction = 0.6f;
 
-        public static bool CanDevour(float attackerCapacity, float victimCapacity, float eatSizeRatio)
-        {
-            return attackerCapacity >= victimCapacity * Mathf.Max(1f, eatSizeRatio);
-        }
+		public static bool CanDevour(float attackerCapacity, float victimCapacity, float eatSizeRatio)
+		{
+			return attackerCapacity >= victimCapacity * Mathf.Max(1f, eatSizeRatio);
+		}
 
-        public static float AbsorbedMass(float victimCapacity, float absorbFraction)
-        {
-            return Mathf.Max(0f, victimCapacity) * Mathf.Clamp01(absorbFraction);
-        }
+		public static float AbsorbedMass(float victimCapacity, float absorbFraction)
+		{
+			return Mathf.Max(0f, victimCapacity) * Mathf.Clamp01(absorbFraction);
+		}
 
 		public static float DirectCaptureMass(float attackerCapacity, float absorbableMass)
 		{
@@ -42,5 +42,5 @@ namespace PlanetIO
 
 			return (firstCenter - secondCenter).sqrMagnitude <= reach * reach;
 		}
-    }
+	}
 }

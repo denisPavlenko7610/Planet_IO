@@ -207,6 +207,7 @@ namespace PlanetIO.Infrastructure.Audio
 				_audioSource.volume = 0f;
 				_audioSource.Play();
 				await FadeToAsync(TargetVolume, generation);
+
 				return IsCurrentRequest(generation);
 			}
 			catch (OperationCanceledException) { }

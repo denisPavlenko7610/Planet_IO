@@ -4,17 +4,17 @@ using UnityEngine;
 
 namespace PlanetIO
 {
-    public interface IServiceStateService
-    {
-        event Action Changed;
+	public interface IServiceStateService
+	{
+		event Action Changed;
 
-        bool IsLoaded { get; }
-        ServiceState State { get; }
+		bool IsLoaded { get; }
+		ServiceState State { get; }
 
-        Awaitable InitializeAsync(CancellationToken cancellationToken = default);
+		Awaitable InitializeAsync(CancellationToken cancellationToken = default);
 
-        void MarkDirty();
+		void MarkDirty();
 
-        Awaitable FlushAsync();
-    }
+		Awaitable FlushAsync();
+	}
 }

@@ -8,81 +8,82 @@ using RD.Foundation;
 using UnityEngine;
 using Random = System.Random;
 
-namespace PlanetIO.Application
+namespace PlanetIO
 {
-    public sealed class PlayerProfileService : IPlayerProfileService
-    {
-        private const string NicknameKey = "PlanetIO.Nickname";
-        private const string BestScoreKey = "PlanetIO.BestScore";
-        private const string SelectedSkinKey = "PlanetIO.Skins.Selected";
-        private const string UnlockedSkinsKey = "PlanetIO.Skins.Unlocked";
-        private const char UnlockedSeparator = ',';
+	public sealed class PlayerProfileService : IPlayerProfileService
+	{
+		private const string NicknameKey = "PlanetIO.Nickname";
+		private const string BestScoreKey = "PlanetIO.BestScore";
+		private const string SelectedSkinKey = "PlanetIO.Skins.Selected";
+		private const string UnlockedSkinsKey = "PlanetIO.Skins.Unlocked";
+		private const char UnlockedSeparator = ',';
 
-        private const string ProfileSlot = "player-profile";
-        private const int ProfileVersion = 1;
-        private readonly SaveStore _saves;
+		private const string ProfileSlot = "player-profile";
+		private const int ProfileVersion = 1;
+		private readonly SaveStore _saves;
 		private readonly PendingSave<ProfileData> _pendingSave;
 		private bool _initialized;
-        private readonly Random _random = new();
-        private readonly PlanetSkinCatalog _skinCatalog;
-        private readonly HashSet<string> _unlockedSkins = new();
+		private readonly Random _random = new();
+		private readonly PlanetSkinCatalog _skinCatalog;
+		private readonly HashSet<string> _unlockedSkins = new();
 
-        public PlayerProfileService(PlanetSkinCatalog skinCatalog, SaveStore saves)
-        {
-            _skinCatalog = skinCatalog ? skinCatalog : throw new ArgumentNullException(nameof(skinCatalog));
+		public PlayerProfileService(PlanetSkinCatalog skinCatalog, SaveStore saves)
+		{
+			_skinCatalog = skinCatalog ? skinCatalog : throw new ArgumentNullException(nameof(skinCatalog));
 			_saves = saves ?? throw new ArgumentNullException(nameof(saves));
 			_pendingSave = new PendingSave<ProfileData>(_saves, ProfileSlot, CreateSaveData);
 			SelectedSkin = FirstFreeSkin();
-            Nickname = PlanetNames.Get(0);
-        }
+			Nickname = PlanetNames.Get(0);
+		}
 
-        public async Awaitable InitializeAsync(CancellationToken cancellationToken = default)
-        {
-            if (_initialized) return;
-            ProfileData data;
-            try
-            {
-                data = await _saves.LoadAsync<ProfileData>(ProfileSlot, Validate, cancellationToken);
-            }
-            catch (FileNotFoundException)
-            {
-                data = ImportLegacy();
-                await _saves.SaveAsync(ProfileSlot, data, cancellationToken);
-            }
+		public async Awaitable InitializeAsync(CancellationToken cancellationToken = default)
+		{
+			if (_initialized) return;
+			ProfileData data;
+			try
+			{
+				data = await _saves.LoadAsync<ProfileData>(ProfileSlot, Validate, cancellationToken);
+			}
+			catch (FileNotFoundException)
+			{
+				data = ImportLegacy();
+				await _saves.SaveAsync(ProfileSlot, data, cancellationToken);
+			}
 
-            foreach (string id in data.UnlockedSkins) _unlockedSkins.Add(id);
-            int savedSkin = _skinCatalog.IndexOf(data.SelectedSkin);
-            SelectedSkin = savedSkin >= 0 && IsSkinUnlocked(savedSkin) ? savedSkin : FirstFreeSkin();
-            Nickname = NicknameRules.Normalize(data.Nickname);
-            BestScore = data.BestScore;
-            _initialized = true;
-            NicknameChanged?.Invoke(Nickname);
-            SkinChanged?.Invoke(SelectedSkin);
-            SkinsUnlocked?.Invoke();
-        }
+			foreach (string id in data.UnlockedSkins) _unlockedSkins.Add(id);
+			int savedSkin = _skinCatalog.IndexOf(data.SelectedSkin);
+			SelectedSkin = savedSkin >= 0 && IsSkinUnlocked(savedSkin) ? savedSkin : FirstFreeSkin();
+			Nickname = NicknameRules.Normalize(data.Nickname);
+			BestScore = data.BestScore;
+			_initialized = true;
+			NicknameChanged?.Invoke(Nickname);
+			SkinChanged?.Invoke(SelectedSkin);
+			SkinsUnlocked?.Invoke();
+		}
 
-        private ProfileData ImportLegacy()
-        {
-            string nickname = PlayerPrefs.GetString(NicknameKey, string.Empty);
-            return new ProfileData
-            {
-                Version = ProfileVersion,
-                Nickname = string.IsNullOrWhiteSpace(nickname)
-                    ? PlanetNames.Pick(_random) : NicknameRules.Normalize(nickname),
-                BestScore = Mathf.Max(0, PlayerPrefs.GetInt(BestScoreKey, 0)),
-                SelectedSkin = PlayerPrefs.GetString(SelectedSkinKey, string.Empty),
-                UnlockedSkins = PlayerPrefs.GetString(UnlockedSkinsKey, string.Empty)
-                    .Split(UnlockedSeparator).Where(id => !string.IsNullOrWhiteSpace(id)).ToArray()
-            };
-        }
+		private ProfileData ImportLegacy()
+		{
+			string nickname = PlayerPrefs.GetString(NicknameKey, string.Empty);
 
-        private static void Validate(ProfileData data)
-        {
-            if (data == null || data.Version != ProfileVersion || data.BestScore < 0 ||
-                string.IsNullOrWhiteSpace(data.Nickname) || data.UnlockedSkins == null ||
-                data.UnlockedSkins.Any(string.IsNullOrWhiteSpace))
-                throw new InvalidSaveDataException("Unsupported or invalid Planet_IO profile.");
-        }
+			return new ProfileData
+			{
+				Version = ProfileVersion,
+				Nickname = string.IsNullOrWhiteSpace(nickname)
+					? PlanetNames.Pick(_random) : NicknameRules.Normalize(nickname),
+				BestScore = Mathf.Max(0, PlayerPrefs.GetInt(BestScoreKey, 0)),
+				SelectedSkin = PlayerPrefs.GetString(SelectedSkinKey, string.Empty),
+				UnlockedSkins = PlayerPrefs.GetString(UnlockedSkinsKey, string.Empty)
+					.Split(UnlockedSeparator).Where(id => !string.IsNullOrWhiteSpace(id)).ToArray()
+			};
+		}
+
+		private static void Validate(ProfileData data)
+		{
+			if (data == null || data.Version != ProfileVersion || data.BestScore < 0 ||
+				string.IsNullOrWhiteSpace(data.Nickname) || data.UnlockedSkins == null ||
+				data.UnlockedSkins.Any(string.IsNullOrWhiteSpace))
+				throw new InvalidSaveDataException("Unsupported or invalid Planet_IO profile.");
+		}
 
 		public event Action Changed;
 
@@ -108,138 +109,141 @@ namespace PlanetIO.Application
 			UnlockedSkins = _unlockedSkins.OrderBy(id => id).ToArray()
 		};
 
-        [Serializable]
-        public sealed class ProfileData
-        {
-            public int Version;
-            public string Nickname;
-            public int BestScore;
-            public string SelectedSkin;
-            public string[] UnlockedSkins;
-        }
+		[Serializable]
+		public sealed class ProfileData
+		{
+			public int Version;
+			public string Nickname;
+			public int BestScore;
+			public string SelectedSkin;
+			public string[] UnlockedSkins;
+		}
 
-        public void ExportCloud(CloudSaveData data)
-        {
-            data.Nickname = Nickname;
-            data.BestScore = BestScore;
-            data.SelectedSkin = _skinCatalog.Get(SelectedSkin).Id;
-            data.UnlockedSkins = _unlockedSkins.OrderBy(id => id, StringComparer.Ordinal).ToArray();
-        }
+		public void ExportCloud(CloudSaveData data)
+		{
+			data.Nickname = Nickname;
+			data.BestScore = BestScore;
+			data.SelectedSkin = _skinCatalog.Get(SelectedSkin).Id;
+			data.UnlockedSkins = _unlockedSkins.OrderBy(id => id, StringComparer.Ordinal).ToArray();
+		}
 
-        public void ImportCloud(CloudSaveData data)
-        {
-            if (!_initialized || data == null)
-            {
-                return;
-            }
+		public void ImportCloud(CloudSaveData data)
+		{
+			if (!_initialized || data == null)
+			{
+				return;
+			}
 
-            foreach (string id in data.UnlockedSkins)
-            {
-                if (_skinCatalog.IndexOf(id) >= 0)
-                {
-                    _unlockedSkins.Add(id);
-                }
-            }
+			foreach (string id in data.UnlockedSkins)
+			{
+				if (_skinCatalog.IndexOf(id) >= 0)
+				{
+					_unlockedSkins.Add(id);
+				}
+			}
 
-            BestScore = Mathf.Max(BestScore, data.BestScore);
-            SetNickname(data.Nickname);
-            int skin = _skinCatalog.IndexOf(data.SelectedSkin);
-            if (skin >= 0 && IsSkinUnlocked(skin))
-            {
-                SelectSkin(skin);
-            }
+			BestScore = Mathf.Max(BestScore, data.BestScore);
+			SetNickname(data.Nickname);
+			int skin = _skinCatalog.IndexOf(data.SelectedSkin);
+			if (skin >= 0 && IsSkinUnlocked(skin))
+			{
+				SelectSkin(skin);
+			}
 
-            Save();
-            SkinsUnlocked?.Invoke();
-        }
+			Save();
+			SkinsUnlocked?.Invoke();
+		}
 
-        public event Action<string> NicknameChanged;
+		public event Action<string> NicknameChanged;
 
-        public string Nickname { get; private set; }
-        public int BestScore { get; private set; }
-        public int SelectedSkin { get; private set; }
+		public string Nickname { get; private set; }
+		public int BestScore { get; private set; }
+		public int SelectedSkin { get; private set; }
 
-        public event Action<int> SkinChanged;
-        public event Action SkinsUnlocked;
+		public event Action<int> SkinChanged;
+		public event Action SkinsUnlocked;
 
-        public bool IsSkinUnlocked(int skinIndex)
-        {
-            if (!_skinCatalog.IsValid(skinIndex))
-            {
-                return false;
-            }
+		public bool IsSkinUnlocked(int skinIndex)
+		{
+			if (!_skinCatalog.IsValid(skinIndex))
+			{
+				return false;
+			}
 
-            PlanetSkinCatalog.Skin skin = _skinCatalog.Get(skinIndex);
-            return skin.Free || _unlockedSkins.Contains(skin.Id);
-        }
+			PlanetSkinCatalog.Skin skin = _skinCatalog.Get(skinIndex);
 
-        public void UnlockSkin(int skinIndex)
-        {
-            if (!_skinCatalog.IsValid(skinIndex) || IsSkinUnlocked(skinIndex))
-            {
-                return;
-            }
+			return skin.Free || _unlockedSkins.Contains(skin.Id);
+		}
 
-            _unlockedSkins.Add(_skinCatalog.Get(skinIndex).Id);
-            Save();
-            SkinsUnlocked?.Invoke();
-        }
+		public void UnlockSkin(int skinIndex)
+		{
+			if (!_skinCatalog.IsValid(skinIndex) || IsSkinUnlocked(skinIndex))
+			{
+				return;
+			}
 
-        public bool SelectSkin(int skinIndex)
-        {
-            if (!IsSkinUnlocked(skinIndex) || skinIndex == SelectedSkin)
-            {
-                return false;
-            }
+			_unlockedSkins.Add(_skinCatalog.Get(skinIndex).Id);
+			Save();
+			SkinsUnlocked?.Invoke();
+		}
 
-            SelectedSkin = skinIndex;
-            Save();
-            SkinChanged?.Invoke(skinIndex);
-            return true;
-        }
+		public bool SelectSkin(int skinIndex)
+		{
+			if (!IsSkinUnlocked(skinIndex) || skinIndex == SelectedSkin)
+			{
+				return false;
+			}
 
-        private int FirstFreeSkin()
-        {
-            for (int index = 0; index < _skinCatalog.Count; index++)
-            {
-                if (_skinCatalog.Get(index).Free)
-                {
-                    return index;
-                }
-            }
+			SelectedSkin = skinIndex;
+			Save();
+			SkinChanged?.Invoke(skinIndex);
 
-            return 0;
-        }
+			return true;
+		}
 
-        public bool SubmitScore(int score)
-        {
-            if (score <= BestScore)
-            {
-                return false;
-            }
+		private int FirstFreeSkin()
+		{
+			for (int index = 0; index < _skinCatalog.Count; index++)
+			{
+				if (_skinCatalog.Get(index).Free)
+				{
+					return index;
+				}
+			}
 
-            BestScore = score;
-            Save();
-            return true;
-        }
+			return 0;
+		}
 
-        public void SetNickname(string nickname)
-        {
-            string normalizedNickname = NicknameRules.Normalize(nickname);
-            if (Nickname == normalizedNickname)
-            {
-                return;
-            }
+		public bool SubmitScore(int score)
+		{
+			if (score <= BestScore)
+			{
+				return false;
+			}
 
-            Nickname = normalizedNickname;
-            Save();
-            NicknameChanged?.Invoke(Nickname);
-        }
+			BestScore = score;
+			Save();
 
-        public void SetRandomNickname()
-        {
-            SetNickname(PlanetNames.Pick(_random, Nickname));
-        }
+			return true;
+		}
 
-    }
+		public void SetNickname(string nickname)
+		{
+			string normalizedNickname = NicknameRules.Normalize(nickname);
+			if (Nickname == normalizedNickname)
+			{
+				return;
+			}
+
+			Nickname = normalizedNickname;
+			Save();
+			NicknameChanged?.Invoke(Nickname);
+		}
+
+		public void SetRandomNickname()
+		{
+			SetNickname(PlanetNames.Pick(_random, Nickname));
+		}
+
+	}
 }

@@ -95,6 +95,7 @@ namespace PlanetIO
 			if (_boostDropCount >= MaximumBoostDrops || _pendingBoost.Count > 0)
 			{
 				_pendingBoost.Add(_fieldMap.CellOf(point), point, nutrition);
+
 				return null;
 			}
 
@@ -116,6 +117,7 @@ namespace PlanetIO
 				Vector2 point = WorldBounds.Clamp(position);
 				PendingPile pile = _pendingLoot.Add(_fieldMap.CellOf(point), point, nutrition);
 				drop.Defer(pile, nutrition);
+
 				return drop;
 			}
 
@@ -194,6 +196,7 @@ namespace PlanetIO
 				}
 
 				_world.Remove(food);
+
 				return;
 			}
 
@@ -201,6 +204,7 @@ namespace PlanetIO
 			{
 				_cometCount--;
 				_world.Remove(food);
+
 				return;
 			}
 
@@ -255,6 +259,7 @@ namespace PlanetIO
 					{ _relocateTimer = 0f; _fieldMap.RelocateField(); }
 				}
 			}
+
 			_replication.Tick(Time.unscaledDeltaTime);
 		}
 
