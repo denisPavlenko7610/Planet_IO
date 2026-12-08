@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using RD.Foundation;
 using UnityEngine;
 
 namespace PlanetIO.Tests
@@ -150,4 +151,45 @@ namespace PlanetIO.Tests
 
 		public void AddDust(int amount) { }
 		}
+
+	internal sealed class FakeNetworkSession : INetworkSessionService
+	{
+		public event Action<float> LoadingProgressChanged { add { } remove { } }
+		public event Action<NetworkSessionState, string> StateChanged { add { } remove { } }
+
+		public string LoadFailure { get; private set; }
+		public NetworkSessionState State { get; set; } = NetworkSessionState.Offline;
+		public SessionFailure LastFailure => SessionFailure.None;
+		public NetworkSessionMode Mode { get; set; } = NetworkSessionMode.None;
+		public RoomConnectionSettings CurrentRoom => RoomConnectionSettings.Default;
+		public string Status => string.Empty;
+		public float LoadingProgress => 0f;
+		public bool IsServer => false;
+		public bool IsSceneEventInProgress => false;
+
+		public Awaitable<bool> StartHostAsync(int maxPlayers) => throw new NotSupportedException();
+
+		public Awaitable<bool> StartClientAsync(string relayJoinCode) => throw new NotSupportedException();
+
+		public Awaitable<bool> StartSinglePlayerAsync() => throw new NotSupportedException();
+
+		public Awaitable<bool> StartQuickPlayAsync() => throw new NotSupportedException();
+
+		public Awaitable ShutdownAndReturnToMenuAsync() => throw new NotSupportedException();
+
+		public Awaitable ReturnToMenuAfterLoadFailureAsync(string reason)
+		{
+			LoadFailure = reason;
+
+			return AwaitableExtensions.Completed;
+		}
 	}
+
+	internal sealed class FakePlayerRegistry : IPlayerRegistry
+	{
+		public int Count => 0;
+		public Player LocalPlayer => null;
+
+		public bool IsAnyPlayerWithinDistance(Vector2 position, float maxDistance) => false;
+	}
+}

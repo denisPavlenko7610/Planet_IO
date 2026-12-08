@@ -9,14 +9,23 @@ namespace PlanetIO
 			NetworkVariableReadPermission.Everyone,
 			NetworkVariableWritePermission.Server);
 
-		public bool IsReady => _isReady.Value;
+		private readonly NetworkVariable<int> _worldDay = new(
+			0,
+			NetworkVariableReadPermission.Everyone,
+			NetworkVariableWritePermission.Server);
 
-		public void MarkReady()
+		public bool IsReady => _isReady.Value;
+		public int WorldDay => _worldDay.Value;
+
+		public void MarkReady(int worldDay)
 		{
-			if (IsServer)
+			if (!IsServer)
 			{
-				_isReady.Value = true;
+				return;
 			}
+
+			_worldDay.Value = worldDay;
+			_isReady.Value = true;
 		}
 	}
 }

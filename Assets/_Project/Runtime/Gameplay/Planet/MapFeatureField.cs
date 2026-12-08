@@ -36,11 +36,16 @@ namespace PlanetIO
 			set => _gravityScale = Mathf.Max(0.01f, value);
 		}
 
-		public static Anchor[] Anchors => _anchors ??= new Anchor[AnchorSlots];
+		private static Anchor[] Slots => _anchors ??= new Anchor[AnchorSlots];
+
+		public static Anchor GetAnchor(int slot)
+		{
+			return slot >= 0 && slot < AnchorSlots ? Slots[slot] : default;
+		}
 
 		public static void Reset()
 		{
-			Array.Clear(Anchors, 0, Anchors.Length);
+			Array.Clear(Slots, 0, Slots.Length);
 			_nebulae = Array.Empty<MapDisc>();
 			_gravityScale = 1f;
 		}
@@ -49,7 +54,7 @@ namespace PlanetIO
 		{
 			if (slot >= 0 && slot < AnchorSlots)
 			{
-				Anchors[slot] = anchor;
+				Slots[slot] = anchor;
 			}
 		}
 
@@ -57,7 +62,7 @@ namespace PlanetIO
 		{
 			if (slot >= 0 && slot < AnchorSlots)
 			{
-				Anchors[slot] = default;
+				Slots[slot] = default;
 			}
 		}
 

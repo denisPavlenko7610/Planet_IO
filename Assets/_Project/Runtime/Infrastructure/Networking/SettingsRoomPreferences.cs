@@ -1,4 +1,5 @@
 using UnityEngine;
+using RD.Foundation;
 using RD.Settings;
 
 namespace PlanetIO.Infrastructure.Networking
@@ -9,7 +10,7 @@ namespace PlanetIO.Infrastructure.Networking
 
 		private readonly ISettingsService _settings;
 
-		public SettingsRoomPreferences(ISettingsService settings, ISettingsStore store)
+		public SettingsRoomPreferences(ISettingsService settings, IKeyValueStore store)
 		{
 			_settings = settings;
 			if (!store.TryRead(GameSettingKeys.RoomCode.Id, out _) && PlayerPrefs.HasKey(RoomCodeKey))

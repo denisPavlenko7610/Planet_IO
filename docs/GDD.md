@@ -1,6 +1,7 @@
 # Planet IO: GDD and development plan
 
-Updated: November 20, 2026 (rules audit, section 5; the November 18 update covered qualified leaderboard records, cloud
+Updated: December 8, 2026 (stabilization pass: host-owned world day in section 6.8, runtime organization in section
+12, verification in appendix B); November 20, 2026 (rules audit, section 5; the November 18 update covered qualified leaderboard records, cloud
 upload queue and cleanup, section 7.2). Earlier
 sections:
 November 13, 2026. Implementation status was checked against the working tree, including uncommitted changes.
@@ -849,7 +850,7 @@ leader. The existing arrow shows the player's own movement direction.
 Phase 4 status: events, the map and the daily modifier are implemented in code. The event schedule is not sent
 over
 the network: every participant computes it from the day number (UTC) and server time (`CosmicEventRules`), only the
-server applies effects, everyone draws the visuals (`WorldDirector`). One event every 90–150 s, a banner 6 s before
+server applies effects, everyone draws the visuals (`WorldDirector` owns the rules, `WorldFeatureView` the visuals). One event every 90–150 s, a banner 6 s before
 the
 start, and a minimap marker for the whole event. Types come in triples (each once in random order), so there are never
 two identical events in a row.
@@ -864,8 +865,11 @@ two identical events in a row.
 The daily modifier (`DailyModifierRules`) is chosen by day: weak gravity ×0.5, strong ×1.5, gold rush (event loot ×2)
 or
 none; a banner shows at the 8th second of play. Gravity scales as a whole (planets, stars, the black hole), not only for
-events; we keep that. Known limitation: the day is taken on each device separately, so if midnight passes during a
-session the schedule can diverge between participants.
+events; we keep that. The host publishes the day number once, when the world becomes ready
+(`NetworkWorldReadyState.WorldDay`, a server-written network variable). Every peer builds its map, modifier, loot scale
+and event schedule from that number, so a device clock that is wrong or a midnight that passes during a session cannot
+make participants disagree. Slither.io has no such feature; the rule follows its server-authoritative world state.
+The online protocol version is `planet-io/9` because older peers derive the day from their own clock.
 
 ### 6.9. Map
 
@@ -1070,7 +1074,18 @@ rewards and death; the persisted haptics toggle controls all these calls.
 
 ### Runtime organization
 
-- Keep the existing runtime assemblies. Group core rules by feature and use the world bounds type as
+- Keep the existing runtime assemblies. Reference direction: Core has no project references, Gameplay uses Core,
+  Application and Infrastructure use Core and Gameplay, UI uses Core, Application and Gameplay, and Bootstrap
+  composes all of them. `RuntimeSourceRulesTests` guards Core from Netcode, VContainer, scenes and Unity Services, and
+  allows scene-wide object lookups only inside `NetworkObjectDependencyInjector`.
+- Identify a network session attempt by an attempt id and a cancellation token. A result that arrives after
+  its attempt was cancelled leaves its own session instead of adopting it. Teardown is bounded by timeouts and always
+  ends in `Offline` or `Failed`, never in `ShuttingDown`. See `docs/Networking.md` and `docs/Lifecycle.md`.
+- Keep pools creation-only. The spawner takes an inactive object, sets its state, then activates and spawns it.
+  Systems that need the live comets read `ObjectPool<Comet>.Created`.
+- Split `WorldDirector` (rules, server effects, timing) from `WorldFeatureView` (stars, nebulae, wormholes and the
+  black hole visual). The director builds the map once the host publishes the world day and never needs a visual root.
+- Group core rules by feature and use the world bounds type as
   the source of truth for arena geometry. Keep bot decision rules in Core.
 - Group application services by match, progression, and profile. Keep network player spawning with match orchestration.
 - Use GameplayTutorialPresenter for tutorial orchestration and SessionHudView.Tutorial for the
@@ -1408,3 +1423,12 @@ overlapping planet once the ratio reaches 1.08, the Ablative Crust loot (0.7 of 
 the bot magnet on Easy against Medium and Hard. Not done: the growth probe after the magnet refactor (the editor closed
 before it could run), a growth probe with comets and bots on, and any device or network-peer check. The loot, magnet and
 boost numbers remain hypotheses for playtests.
+
+### Stabilization pass verification (December 8, 2026)
+
+After the network lifecycle, match flow, pool, input and world-director changes, the Editor compiled cleanly, all 623
+EditMode tests passed and the full PlayMode suite passed 105 of 105 (180 s). New tests cover the world day number and two
+source-structure rules. Not done: an Android device run, a WebGL build and browser run, a real UGS and Relay session, and
+a growth-pace playtest (no size, speed, zoom or magnet rule changed). The online protocol moved to `planet-io/9`
+because the world day is now host-owned. Details: [RefactoringReport.md](RefactoringReport.md).
+

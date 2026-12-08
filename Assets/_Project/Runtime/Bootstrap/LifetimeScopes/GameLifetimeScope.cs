@@ -83,6 +83,7 @@ namespace PlanetIO.Bootstrap
 				.As<IBoostInput>();
 
 			builder.RegisterComponentInHierarchy<NetworkWorldReadyState>();
+			builder.Register<MatchWorldInitializer>(Lifetime.Scoped);
 
 			builder.RegisterEntryPoint<GameFlowService>()
 				.AsSelf()

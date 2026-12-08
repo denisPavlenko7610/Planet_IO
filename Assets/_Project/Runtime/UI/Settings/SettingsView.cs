@@ -228,7 +228,13 @@ namespace PlanetIO.UI.Settings
 		private static VisualElement CreateFill(Slider slider)
 		{
 			VisualElement tracker = slider.Q<VisualElement>(className: "unity-base-slider__tracker");
-			VisualElement fill = new();
+			VisualElement fill = tracker.Q<VisualElement>(className: FillClass);
+			if (fill != null)
+			{
+				return fill;
+			}
+
+			fill = new VisualElement();
 			fill.AddToClassList(FillClass);
 			fill.pickingMode = PickingMode.Ignore;
 			tracker.Add(fill);

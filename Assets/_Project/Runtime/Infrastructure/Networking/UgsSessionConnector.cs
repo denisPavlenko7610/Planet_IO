@@ -11,13 +11,14 @@ namespace PlanetIO.Infrastructure.Networking
 {
 	public sealed class UgsSessionConnector
 	{
+		public const string DifficultyProperty = "bot-difficulty";
+
 		private static readonly TimeSpan QuickJoinTimeout = TimeSpan.FromSeconds(3);
 
 		private bool _initialized;
 
 		public string LocalIdentity => AuthenticationService.Instance.PlayerId;
 		public ISession ActiveSession { get; private set; }
-		public const string DifficultyProperty = "bot-difficulty";
 		public int RequestedBotDifficulty { get; set; } = (int)BotDifficulty.Medium;
 
 		public static BotDifficulty ReadDifficulty(IReadOnlyDictionary<string, SessionProperty> properties)
@@ -27,12 +28,6 @@ namespace PlanetIO.Infrastructure.Networking
 				? (BotDifficulty)BotDifficultyRules.Normalize(value) : BotDifficulty.Medium;
 		}
 
-		private Dictionary<string, SessionProperty> CreateProperties() => new()
-		{
-			[DifficultyProperty] = new SessionProperty(BotDifficultyRules.Normalize(RequestedBotDifficulty)
-				.ToString(CultureInfo.InvariantCulture))
-		};
-
 		public async Awaitable<ISession> CreatePrivateRoomAsync(int maxPlayers, INetworkHandler networkHandler)
 		{
 			await EnsureInitializedAsync();
@@ -40,9 +35,7 @@ namespace PlanetIO.Infrastructure.Networking
 				.WithRelayNetwork()
 				.WithNetworkHandler(networkHandler);
 
-			ActiveSession = await MultiplayerService.Instance.CreateSessionAsync(options);
-
-			return ActiveSession;
+			return await MultiplayerService.Instance.CreateSessionAsync(options);
 		}
 
 		public async Awaitable<ISession> JoinByCodeAsync(string code, INetworkHandler networkHandler)
@@ -50,9 +43,7 @@ namespace PlanetIO.Infrastructure.Networking
 			await EnsureInitializedAsync();
 			JoinSessionOptions options = new JoinSessionOptions().WithNetworkHandler(networkHandler);
 
-			ActiveSession = await MultiplayerService.Instance.JoinSessionByCodeAsync(code, options);
-
-			return ActiveSession;
+			return await MultiplayerService.Instance.JoinSessionByCodeAsync(code, options);
 		}
 
 		public async Awaitable<ISession> QuickPlayAsync(int maxPlayers, INetworkHandler networkHandler)
@@ -63,15 +54,24 @@ namespace PlanetIO.Infrastructure.Networking
 				.WithRelayNetwork()
 				.WithNetworkHandler(networkHandler);
 
-			ActiveSession = await MultiplayerService.Instance.MatchmakeSessionAsync(quickJoin, options);
-
-			return ActiveSession;
+			return await MultiplayerService.Instance.MatchmakeSessionAsync(quickJoin, options);
 		}
 
-		public async Awaitable LeaveAsync(bool closeRoom = false)
+		public void Adopt(ISession session)
+		{
+			ActiveSession = session;
+		}
+
+		public Awaitable LeaveAsync(bool closeRoom = false)
 		{
 			ISession session = ActiveSession;
 			ActiveSession = null;
+
+			return LeaveAsync(session, closeRoom);
+		}
+
+		public async Awaitable LeaveAsync(ISession session, bool closeRoom)
+		{
 			if (session == null)
 			{
 				return;
@@ -100,6 +100,12 @@ namespace PlanetIO.Infrastructure.Networking
 				UnityLogger.LogWarning($"Leaving session failed: {exception.Message}");
 			}
 		}
+
+		private Dictionary<string, SessionProperty> CreateProperties() => new()
+		{
+			[DifficultyProperty] = new SessionProperty(BotDifficultyRules.Normalize(RequestedBotDifficulty)
+				.ToString(CultureInfo.InvariantCulture))
+		};
 
 		private async Awaitable EnsureInitializedAsync()
 		{

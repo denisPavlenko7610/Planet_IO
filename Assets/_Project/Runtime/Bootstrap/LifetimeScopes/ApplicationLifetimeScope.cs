@@ -92,7 +92,7 @@ namespace PlanetIO.Bootstrap
 			builder.Register<LocalAnalyticsService>(Lifetime.Singleton).AsSelf().As<IAnalyticsService>();
 			builder.Register<ProgressionService>(Lifetime.Singleton).AsSelf().As<IProgressionService>();
 			builder.Register<AddressableService>(Lifetime.Singleton);
-			builder.Register<ISettingsStore>(_ => new PlayerPrefsSettingsStore(GameSettingKeys.StorePrefix), Lifetime.Singleton);
+			builder.Register<IKeyValueStore>(_ => new PlayerPrefsKeyValueStore(GameSettingKeys.StorePrefix), Lifetime.Singleton);
 			builder.Register<SettingsService>(Lifetime.Singleton).As<ISettingsService>();
 			builder.RegisterEntryPoint<GameSettingsApplier>();
 #if UNITY_WEBGL && !UNITY_EDITOR

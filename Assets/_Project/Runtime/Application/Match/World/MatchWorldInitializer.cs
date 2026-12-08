@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace PlanetIO
 {
-	internal sealed class MatchWorldInitializer
+	public sealed class MatchWorldInitializer
 	{
 		private readonly FoodSpawner _foodSpawner;
 		private readonly CometSpawner _cometSpawner;
@@ -24,13 +24,13 @@ namespace PlanetIO
 			ObjectPool<Enemy> enemyPool,
 			NetworkWorldReadyState worldReadyState)
 		{
-			_foodSpawner = foodSpawner;
+			_foodSpawner = foodSpawner ?? throw new ArgumentNullException(nameof(foodSpawner));
 			_cometSpawner = cometSpawner ?? throw new ArgumentNullException(nameof(cometSpawner));
 			_enemySpawner = enemySpawner ?? throw new ArgumentNullException(nameof(enemySpawner));
-			_foodsPool = foodsPool;
+			_foodsPool = foodsPool ?? throw new ArgumentNullException(nameof(foodsPool));
 			_cometsPool = cometsPool ?? throw new ArgumentNullException(nameof(cometsPool));
 			_enemyPool = enemyPool ?? throw new ArgumentNullException(nameof(enemyPool));
-			_worldReadyState = worldReadyState;
+			_worldReadyState = worldReadyState ?? throw new ArgumentNullException(nameof(worldReadyState));
 		}
 
 		public async Awaitable<bool> InitializeAsync(Func<bool> canInitialize, CancellationToken cancellation)
@@ -49,7 +49,7 @@ namespace PlanetIO
 			}
 
 			_foodSpawner.MarkWorldReady();
-			_worldReadyState.MarkReady();
+			_worldReadyState.MarkReady(WorldSeedRules.DayNumber(DateTime.UtcNow));
 
 			return true;
 		}

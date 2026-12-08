@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -10,20 +11,28 @@ namespace PlanetIO.Infrastructure.Networking
 	public sealed class NgoSessionNetworkHandler : INetworkHandler
 	{
 		private const float ClientConnectionTimeoutSeconds = 10f;
+		private const float ShutdownTimeoutSeconds = 10f;
 
 		private readonly NetworkManager _networkManager;
 		private readonly Action<bool> _beforeStart;
+		private readonly CancellationToken _cancellation;
 
-		public NgoSessionNetworkHandler(NetworkManager networkManager, Action<bool> beforeStart)
+		public NgoSessionNetworkHandler(
+			NetworkManager networkManager,
+			Action<bool> beforeStart,
+			CancellationToken cancellation)
 		{
 			_networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
 			_beforeStart = beforeStart ?? throw new ArgumentNullException(nameof(beforeStart));
+			_cancellation = cancellation;
 		}
 
 		public bool IsHost { get; private set; }
 
 		public async Task StartAsync(NetworkConfiguration configuration)
 		{
+			_cancellation.ThrowIfCancellationRequested();
+
 			if (_networkManager.NetworkConfig.NetworkTransport is not UnityTransport transport)
 			{
 				throw new InvalidOperationException("Sessions require Unity Transport.");
@@ -51,6 +60,8 @@ namespace PlanetIO.Infrastructure.Networking
 			float deadline = Time.realtimeSinceStartup + ClientConnectionTimeoutSeconds;
 			while (!_networkManager.IsConnectedClient)
 			{
+				_cancellation.ThrowIfCancellationRequested();
+
 				if (!_networkManager.IsListening || Time.realtimeSinceStartup > deadline)
 				{
 					string reason = string.IsNullOrWhiteSpace(_networkManager.DisconnectReason)
@@ -66,15 +77,24 @@ namespace PlanetIO.Infrastructure.Networking
 
 		public async Task StopAsync()
 		{
+			if (_cancellation.IsCancellationRequested)
+			{
+				return;
+			}
+
 			if (_networkManager.IsListening && !_networkManager.ShutdownInProgress)
 			{
 				_networkManager.Shutdown();
 			}
 
-			float deadline = Time.realtimeSinceStartup + 10f;
+			float deadline = Time.realtimeSinceStartup + ShutdownTimeoutSeconds;
 			while (_networkManager.ShutdownInProgress || _networkManager.IsListening)
 			{
-				if (Time.realtimeSinceStartup > deadline) throw new TimeoutException("NGO shutdown timed out.");
+				if (Time.realtimeSinceStartup > deadline)
+				{
+					throw new TimeoutException("NGO shutdown timed out.");
+				}
+
 				await Awaitable.NextFrameAsync();
 			}
 		}

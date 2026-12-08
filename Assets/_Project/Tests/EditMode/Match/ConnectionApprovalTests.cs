@@ -1,6 +1,8 @@
 using System.Text;
 using System.Reflection;
+using RD.Foundation;
 using RD.Save;
+using RD.Settings;
 using RD.SceneFlow;
 using UnityEditor;
 using UnityEngine.SceneManagement;
@@ -50,7 +52,8 @@ namespace PlanetIO.Tests
 					"Assets/_Project/Settings/SceneFlow/SceneCatalog.asset");
 				session = new NetworkSessionService(manager,
 					new PlayerProfileService(skins, new SaveStore(System.IO.Path.GetTempPath())),
-					new SceneFlow(scenes));
+					new SceneFlow(scenes),
+					new RD.Settings.SettingsService(new MemoryKeyValueStore()));
 				MethodInfo sceneEvent = typeof(NetworkSessionService).GetMethod("OnSceneEvent",
 					BindingFlags.Instance | BindingFlags.NonPublic);
 				sceneEvent.Invoke(session, new object[] { new SceneEvent

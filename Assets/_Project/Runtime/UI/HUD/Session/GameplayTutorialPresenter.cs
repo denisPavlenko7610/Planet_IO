@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using PlanetIO.Pooling;
 using RD.Localization;
 using RD.Pause;
 using RD.Settings;
@@ -38,6 +39,7 @@ namespace PlanetIO.UI.Hud
 		private readonly IPauseService _pauses;
 		private readonly IFoodService _food;
 		private readonly IProgressionService _progression;
+		private readonly ObjectPool<Comet> _comets;
 		private readonly TutorialService _tutorials = new(new PlayerPrefsTutorialProgressStore("PlanetIO.Onboarding."));
 		private readonly TutorialDefinition[] _lessons = new TutorialDefinition[(int)Lesson.Count];
 		private readonly List<FoodRecord> _nearbyFood = new();
@@ -58,7 +60,8 @@ namespace PlanetIO.UI.Hud
 			IGameStateService game,
 			IPauseService pauses,
 			IFoodService food,
-			IProgressionService progression)
+			IProgressionService progression,
+			ObjectPool<Comet> comets)
 		{
 			_hud = (SessionHudView)view;
 			_players = players;
@@ -71,6 +74,7 @@ namespace PlanetIO.UI.Hud
 			_pauses = pauses;
 			_food = food;
 			_progression = progression;
+			_comets = comets;
 		}
 
 		public void Start()
@@ -183,7 +187,7 @@ namespace PlanetIO.UI.Hud
 				return;
 			}
 
-			MapFeatureField.Anchor hole = MapFeatureField.Anchors[MapFeatureField.BlackHoleSlot];
+			MapFeatureField.Anchor hole = MapFeatureField.GetAnchor(MapFeatureField.BlackHoleSlot);
 			float holeNoticeDistance = hole.ZoneRadius + 2f;
 			if (IsPending(Lesson.BlackHole) && hole.Radius > 0f &&
 				IsNear(hole.Position, position, holeNoticeDistance) && TryShow(Lesson.BlackHole))
@@ -193,10 +197,11 @@ namespace PlanetIO.UI.Hud
 
 			if (IsPending(Lesson.Comet))
 			{
-				Comet[] comets = UnityEngine.Object.FindObjectsByType<Comet>(FindObjectsSortMode.None);
-				foreach (Comet comet in comets)
+				IReadOnlyList<Comet> comets = _comets.Created;
+				for (int index = 0; index < comets.Count; index++)
 				{
-					if (comet.IsSpawned && IsNear(comet.transform.position, position, CometNoticeDistance) &&
+					Comet comet = comets[index];
+					if (comet != null && comet.IsSpawned && IsNear(comet.transform.position, position, CometNoticeDistance) &&
 						IsVisible(camera, comet.transform.position) && TryShow(Lesson.Comet))
 					{
 						return;

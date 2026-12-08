@@ -40,8 +40,9 @@ namespace PlanetIO
 
 		private T CreateSpawnedObject(Vector2 position, float capacity)
 		{
-			T spawnedObject = _objectPool.Get();
+			T spawnedObject = _objectPool.GetInactive();
 			SetState(spawnedObject, position, capacity);
+			spawnedObject.gameObject.SetActive(true);
 			SpawnNetworkObject(spawnedObject);
 
 			return spawnedObject;

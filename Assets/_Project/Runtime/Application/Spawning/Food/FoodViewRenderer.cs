@@ -32,7 +32,7 @@ namespace PlanetIO
 			float height = _camera.orthographicSize + 4f, width = _camera.orthographicSize * _camera.aspect + 4f;
 			Rect rect = new(center.x - width, center.y - height, width * 2f, height * 2f);
 			world.QueryRect(rect, _query);
-			MapFeatureField.Anchor hole = MapFeatureField.Anchors[MapFeatureField.BlackHoleSlot];
+			MapFeatureField.Anchor hole = MapFeatureField.GetAnchor(MapFeatureField.BlackHoleSlot);
 			float viewScale = FoodViewScale.Factor;
 			float blend = 1f - Mathf.Exp(-deltaTime / 0.06f);
 			foreach (FoodRecord food in _query)

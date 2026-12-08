@@ -176,7 +176,7 @@ namespace PlanetIO.Tests
 
 			flow.Tick();
 			Assert.That(flow.State, Is.EqualTo(GameState.WaitingForPlayers));
-			typeof(GameFlowService).GetField("_guestReadinessDeadline", BindingFlags.Instance | BindingFlags.NonPublic)
+			typeof(GameFlowService).GetField("_readinessDeadline", BindingFlags.Instance | BindingFlags.NonPublic)
 				.SetValue(flow, Time.realtimeSinceStartupAsDouble);
 
 			flow.Tick();
@@ -250,13 +250,13 @@ namespace PlanetIO.Tests
 			inactiveSpawners.transform.SetParent(root.transform);
 			food = root.AddComponent<FoodSpawner>();
 			loading = new LoadingViewSpy();
-			GameFlowService flow = new(
+			FoodPool foodPool = root.AddComponent<FoodPool>();
+			NetworkWorldReadyState worldReady = root.AddComponent<NetworkWorldReadyState>();
+			MatchWorldInitializer initializer = new(
 				food, inactiveSpawners.AddComponent<CometSpawner>(), inactiveSpawners.AddComponent<EnemySpawner>(),
-				root.AddComponent<FoodPool>(), root.AddComponent<CometPool>(), root.AddComponent<EnemyPool>(),
-				manager, root.AddComponent<NetworkWorldReadyState>(), loading);
-			flow.ConfigureSession(session);
+				foodPool, root.AddComponent<CometPool>(), root.AddComponent<EnemyPool>(), worldReady);
 
-			return flow;
+			return new GameFlowService(food, foodPool, manager, worldReady, initializer, new PlayerRegistryStub(), loading, session);
 		}
 
 		private NetworkObject CreatePlayer(
@@ -303,6 +303,14 @@ namespace PlanetIO.Tests
 			public void Show() => Visible = true;
 
 			public void Hide() => Visible = false;
+		}
+
+		private sealed class PlayerRegistryStub : IPlayerRegistry
+		{
+			public int Count => 0;
+			public Player LocalPlayer => null;
+
+			public bool IsAnyPlayerWithinDistance(Vector2 position, float maxDistance) => false;
 		}
 
 		private sealed class SessionSpy : INetworkSessionService

@@ -14,6 +14,7 @@ namespace PlanetIO
 		public override void OnNetworkSpawn()
 		{
 			base.OnNetworkSpawn();
+
 			if (!IsOwner)
 			{
 				enabled = false;
@@ -21,10 +22,7 @@ namespace PlanetIO
 				return;
 			}
 
-			_controls = new PlayerControls();
-			_controls.Enable();
-			_controls.Move.Movement.performed += UpdateInput;
-			_controls.Move.Movement.canceled += CanceledInput;
+			EnableInput();
 		}
 
 		public override void OnNetworkDespawn()
@@ -33,7 +31,31 @@ namespace PlanetIO
 			base.OnNetworkDespawn();
 		}
 
-		private void OnDisable() => ReleaseInput();
+		private void OnEnable()
+		{
+			if (IsSpawned && IsOwner)
+			{
+				EnableInput();
+			}
+		}
+
+		private void OnDisable()
+		{
+			ReleaseInput();
+		}
+
+		private void EnableInput()
+		{
+			if (_controls != null || !isActiveAndEnabled)
+			{
+				return;
+			}
+
+			_controls = new PlayerControls();
+			_controls.Enable();
+			_controls.Move.Movement.performed += UpdateInput;
+			_controls.Move.Movement.canceled += CanceledInput;
+		}
 
 		private void UpdateInput(InputAction.CallbackContext context)
 		{

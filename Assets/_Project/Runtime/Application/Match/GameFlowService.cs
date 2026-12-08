@@ -1,6 +1,5 @@
 using RD.Foundation;
 using System;
-using VContainer;
 using System.Threading;
 using PlanetIO.Core.Contracts.Loading;
 using PlanetIO.Pooling;
@@ -12,40 +11,37 @@ namespace PlanetIO
 {
 	public sealed class GameFlowService : IGameStateService, IAsyncStartable, ITickable, IDisposable
 	{
-		private const double GuestReadinessTimeoutSeconds = 15d;
+		private const double ReadinessTimeoutSeconds = 15d;
 
 		private readonly FoodSpawner _foodSpawner;
-		private readonly MatchWorldInitializer _worldInitializer;
 		private readonly FoodPool _foodsPool;
 		private readonly NetworkManager _networkManager;
 		private readonly NetworkWorldReadyState _worldReadyState;
+		private readonly MatchWorldInitializer _worldInitializer;
+		private readonly IPlayerRegistry _players;
 		private readonly IGameLoadingView _loadingView;
-		private INetworkSessionService _session;
+		private readonly INetworkSessionService _session;
 
-		[Inject]
-		public void ConfigureSession(INetworkSessionService session) => _session = session;
-
-		private double _guestReadinessDeadline = double.PositiveInfinity;
+		private double _readinessDeadline = double.PositiveInfinity;
 
 		public GameFlowService(
-			FoodSpawner pointSpawner,
-			CometSpawner cometSpawner,
-			EnemySpawner enemySpawner,
-			FoodPool pointsPool,
-			ObjectPool<Comet> cometsPool,
-			ObjectPool<Enemy> enemyPool,
+			FoodSpawner foodSpawner,
+			FoodPool foodsPool,
 			NetworkManager networkManager,
 			NetworkWorldReadyState worldReadyState,
-			IGameLoadingView loadingView
-		)
+			MatchWorldInitializer worldInitializer,
+			IPlayerRegistry players,
+			IGameLoadingView loadingView,
+			INetworkSessionService session)
 		{
-			_foodSpawner = pointSpawner ?? throw new ArgumentNullException(nameof(pointSpawner));
-			_foodsPool = pointsPool ?? throw new ArgumentNullException(nameof(pointsPool));
+			_foodSpawner = foodSpawner ?? throw new ArgumentNullException(nameof(foodSpawner));
+			_foodsPool = foodsPool ?? throw new ArgumentNullException(nameof(foodsPool));
 			_networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
 			_worldReadyState = worldReadyState ?? throw new ArgumentNullException(nameof(worldReadyState));
+			_worldInitializer = worldInitializer ?? throw new ArgumentNullException(nameof(worldInitializer));
+			_players = players ?? throw new ArgumentNullException(nameof(players));
 			_loadingView = loadingView ?? throw new ArgumentNullException(nameof(loadingView));
-			_worldInitializer = new MatchWorldInitializer(
-				_foodSpawner, cometSpawner, enemySpawner, _foodsPool, cometsPool, enemyPool, _worldReadyState);
+			_session = session ?? throw new ArgumentNullException(nameof(session));
 		}
 
 		public event Action<GameState, GameState> StateChanged;
@@ -55,7 +51,7 @@ namespace PlanetIO
 
 		public async Awaitable StartAsync(CancellationToken cancellation = default)
 		{
-			OrbitClock.UseSoloTime(_session?.Mode == NetworkSessionMode.SinglePlayer);
+			OrbitClock.UseSoloTime(_session.Mode == NetworkSessionMode.SinglePlayer);
 			TransitionTo(GameState.Initializing);
 			_loadingView.Show();
 
@@ -80,49 +76,37 @@ namespace PlanetIO
 				initialized = false;
 			}
 
-			if (initialized)
-			{
-				TransitionTo(GameState.WaitingForPlayers);
-			}
-			else
-			{
-				await FailStartupAsync("World initialization failed");
-			}
-		}
-
-		private async Awaitable FailStartupAsync(string reason)
-		{
-			if (State == GameState.ShuttingDown)
+			if (State != GameState.Initializing)
 			{
 				return;
 			}
 
-			UnityLogger.LogWarning(reason);
-			_loadingView.Hide();
-			BeginShutdown();
-
-			if (_session != null)
+			if (!initialized)
 			{
-				await _session.ReturnToMenuAfterLoadFailureAsync(reason);
+				await FailStartupAsync("World initialization failed");
+
+				return;
 			}
+
+			_readinessDeadline = Time.realtimeSinceStartupAsDouble + ReadinessTimeoutSeconds;
+			TransitionTo(GameState.WaitingForPlayers);
 		}
 
 		public void Tick()
 		{
-			if (State == GameState.Playing) _loadingView.Hide();
 			switch (State)
 			{
+				case GameState.WaitingForPlayers when !IsSessionAlive():
+					TransitionTo(GameState.GameOver);
+					break;
+
 				case GameState.WaitingForPlayers when IsArenaReady():
 					TransitionTo(GameState.Playing);
 					_loadingView.Hide();
 					break;
 
-				case GameState.WaitingForPlayers when !_networkManager.IsServer &&
-					Time.realtimeSinceStartupAsDouble >= _guestReadinessDeadline:
-					string reason = _foodSpawner.IsReplicaReady
-						? "Timed out waiting for the game world to become ready"
-						: "Timed out waiting for the initial food snapshot";
-					_ = FailStartupAsync(reason);
+				case GameState.WaitingForPlayers when Time.realtimeSinceStartupAsDouble >= _readinessDeadline:
+					_ = FailStartupAsync(DescribeReadinessTimeout());
 					break;
 
 				case GameState.Playing when !IsSessionAlive():
@@ -151,6 +135,20 @@ namespace PlanetIO
 			BeginShutdown();
 		}
 
+		private async Awaitable FailStartupAsync(string reason)
+		{
+			if (State == GameState.ShuttingDown)
+			{
+				return;
+			}
+
+			UnityLogger.LogWarning(reason);
+			_loadingView.Hide();
+			BeginShutdown();
+
+			await _session.ReturnToMenuAfterLoadFailureAsync(reason);
+		}
+
 		private async Awaitable<bool> InitializeWorldAsync(CancellationToken cancellation)
 		{
 			if (!_networkManager.IsListening)
@@ -159,10 +157,9 @@ namespace PlanetIO
 			}
 
 			_foodSpawner.Initialize(_foodsPool, _networkManager);
+
 			if (!_networkManager.IsServer)
 			{
-				_guestReadinessDeadline = Time.realtimeSinceStartupAsDouble + GuestReadinessTimeoutSeconds;
-
 				return State == GameState.Initializing && _networkManager.IsListening;
 			}
 
@@ -176,14 +173,27 @@ namespace PlanetIO
 
 		private bool IsArenaReady()
 		{
-			if (!IsSessionAlive() || !_worldReadyState.IsReady || !_foodSpawner.IsReplicaReady)
+			if (!_worldReadyState.IsReady || !_foodSpawner.IsReplicaReady || _players.LocalPlayer == null)
 			{
 				return false;
 			}
 
-			return _networkManager.IsServer
-				? _networkManager.ConnectedClientsList.Count > 0
-				: _networkManager.IsConnectedClient;
+			return _networkManager.IsServer || _networkManager.IsConnectedClient;
+		}
+
+		private string DescribeReadinessTimeout()
+		{
+			if (!_foodSpawner.IsReplicaReady)
+			{
+				return "Timed out waiting for the initial food snapshot";
+			}
+
+			if (!_worldReadyState.IsReady)
+			{
+				return "Timed out waiting for the game world to become ready";
+			}
+
+			return "Timed out waiting for the local player";
 		}
 
 		private bool IsSessionAlive()
