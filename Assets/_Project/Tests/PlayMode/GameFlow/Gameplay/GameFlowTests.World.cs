@@ -14,7 +14,7 @@ namespace PlanetIO.Tests
 	public sealed partial class GameFlowTests
 	{
 		private static int TodaySeed() =>
-			WorldSeedRules.FromDay((int)(DateTime.UtcNow - DateTime.UnixEpoch).TotalDays);
+			WorldSeedRules.FromDay(WorldSeedRules.DayNumber(DateTime.UtcNow));
 
 		private static WorldDirector ResolveDirector() => (WorldDirector)ResolveGame<IWorldEvents>();
 
@@ -35,8 +35,7 @@ namespace PlanetIO.Tests
 		private static void ForceEvent(WorldDirector director, CosmicEvent worldEvent)
 		{
 			SetDirectorField(director, "_event", worldEvent);
-			Type phase = typeof(WorldDirector).GetNestedType("Phase", BindingFlags.NonPublic);
-			SetDirectorField(director, "_phase", Enum.ToObject(phase, 2));
+			SetDirectorField(director, "_phase", WorldEventPhase.Active);
 		}
 
 		private static CosmicEvent FindEvent(CosmicEventType type)
@@ -61,14 +60,14 @@ namespace PlanetIO.Tests
 		{
 			yield return StartMoonGame(dailyWorld: true);
 
-			MapFeatureField.Anchor[] anchors = MapFeatureField.Anchors;
 			for (int slot = 0; slot < MapFeatureRules.StarCount; slot++)
 			{
-				Assert.That(anchors[slot].Strength, Is.GreaterThan(0f), $"star {slot}");
-				Assert.That(anchors[slot].ZoneRadius, Is.EqualTo(MapFeatureRules.StarZoneRadius));
+				MapFeatureField.Anchor anchor = MapFeatureField.GetAnchor(slot);
+				Assert.That(anchor.Strength, Is.GreaterThan(0f), $"star {slot}");
+				Assert.That(anchor.ZoneRadius, Is.EqualTo(MapFeatureRules.StarZoneRadius));
 			}
 
-			Assert.That(anchors[MapFeatureField.BlackHoleSlot].Strength, Is.Zero);
+			Assert.That(MapFeatureField.GetAnchor(MapFeatureField.BlackHoleSlot).Strength, Is.Zero);
 			Assert.That(GameObject.Find("WorldFeatures"), Is.Not.Null);
 			Assert.That(
 				MapFeatureField.GravityScale,
@@ -101,7 +100,7 @@ namespace PlanetIO.Tests
 		{
 			yield return StartMoonGame(dailyWorld: true);
 			Player player = PrepareMoonPlayer();
-			MapFeatureField.Anchor star = MapFeatureField.Anchors[0];
+			MapFeatureField.Anchor star = MapFeatureField.GetAnchor(0);
 			float distance = star.Radius + (star.ZoneRadius - star.Radius) * 0.5f;
 			Vector2 start = star.Position + Vector2.right * distance;
 			Rigidbody2D body = player.GetComponent<Rigidbody2D>();

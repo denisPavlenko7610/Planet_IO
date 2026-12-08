@@ -1,21 +1,14 @@
 using System;
 using System.Collections.Generic;
+using PlanetIO.Pooling;
 using Unity.Netcode;
 using UnityEngine;
 using VContainer.Unity;
-using Object = UnityEngine.Object;
 
 namespace PlanetIO
 {
-	public sealed partial class WorldDirector : IWorldEvents, IStartable, ITickable, IDisposable
+	public sealed class WorldDirector : IWorldEvents, ITickable, IDisposable
 	{
-		private enum Phase : byte
-		{
-			Idle,
-			Warning,
-			Active
-		}
-
 		private const float ServerStepSeconds = 0.1f;
 		private const int MeteorCometCount = 12;
 		private const float MeteorStagger = 6f;
@@ -24,6 +17,8 @@ namespace PlanetIO
 		private const float LootMassFraction = CombatRules.LootMassFraction;
 
 		private readonly NetworkManager _networkManager;
+		private readonly NetworkWorldReadyState _worldReady;
+		private readonly ObjectPool<Comet> _comets;
 		private readonly PlanetDirectory _arena;
 		private readonly ILootSpawnService _loot;
 		private readonly FoodSpawner _food;
@@ -32,7 +27,9 @@ namespace PlanetIO
 		private readonly List<CometMovement> _launched = new();
 		private readonly HashSet<ulong> _blackHoleVictims = new();
 		private readonly Dictionary<ulong, double> _portalReady = new();
-		private Phase _phase;
+		private readonly List<ulong> _expiredPortals = new();
+		private WorldFeatureView _view;
+		private WorldEventPhase _phase;
 		private CosmicEvent _event;
 		private int _activeIndex = -1;
 		private int _seed;
@@ -41,9 +38,13 @@ namespace PlanetIO
 		private float _lootScale = 1f;
 		private Vector2 _portalA;
 		private Vector2 _portalB;
+		private bool _mapBuilt;
+		private bool _disposed;
 
 		public WorldDirector(
 			NetworkManager networkManager,
+			NetworkWorldReadyState worldReady,
+			ObjectPool<Comet> comets,
 			PlanetDirectory arena,
 			ILootSpawnService loot,
 			FoodSpawner food,
@@ -52,6 +53,8 @@ namespace PlanetIO
 		{
 			_arena = arena;
 			_networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
+			_worldReady = worldReady ?? throw new ArgumentNullException(nameof(worldReady));
+			_comets = comets ?? throw new ArgumentNullException(nameof(comets));
 			_loot = loot ?? throw new ArgumentNullException(nameof(loot));
 			_food = food ?? throw new ArgumentNullException(nameof(food));
 			_gameState = gameState ?? throw new ArgumentNullException(nameof(gameState));
@@ -64,36 +67,37 @@ namespace PlanetIO
 
 		public DailyModifier Modifier { get; private set; }
 
-		public bool HasMarker => _phase != Phase.Idle;
+		public bool HasMarker => _phase != WorldEventPhase.Idle;
 
-		public CosmicEventType MarkerType => _phase != Phase.Idle ? _event.Type : CosmicEventType.None;
+		public CosmicEventType MarkerType => _phase != WorldEventPhase.Idle ? _event.Type : CosmicEventType.None;
 
-		public Vector2 MarkerPosition => _phase != Phase.Idle ? _event.PositionAt(OrbitClock.Now) : Vector2.zero;
-
-		public void Start()
-		{
-			int day = (int)(DateTime.UtcNow - DateTime.UnixEpoch).TotalDays;
-			_seed = WorldSeedRules.FromDay(day);
-			Modifier = DailyModifierRules.ForDay(day);
-			_lootScale = DailyModifierRules.LootScale(Modifier);
-
-			MapFeatureField.Reset();
-			MapFeatureField.GravityScale = DailyModifierRules.GravityScale(Modifier);
-			BuildMap();
-		}
+		public Vector2 MarkerPosition => _phase != WorldEventPhase.Idle ? _event.PositionAt(OrbitClock.Now) : Vector2.zero;
 
 		public void Dispose()
 		{
+			_disposed = true;
+			_mapBuilt = false;
 			MapFeatureField.Reset();
 			_food.SetBlackHole(Vector2.zero, 0f);
-			DestroyVisuals();
+			_view?.Dispose();
+			_view = null;
 		}
 
 		public void Tick()
 		{
-			if (_root == null)
+			if (_disposed)
 			{
 				return;
+			}
+
+			if (!_mapBuilt)
+			{
+				if (!_worldReady.IsReady)
+				{
+					return;
+				}
+
+				BuildWorld(_worldReady.WorldDay);
 			}
 
 			double now = OrbitClock.Now;
@@ -118,6 +122,18 @@ namespace PlanetIO
 			}
 		}
 
+		private void BuildWorld(int day)
+		{
+			_seed = WorldSeedRules.FromDay(day);
+			Modifier = DailyModifierRules.ForDay(day);
+			_lootScale = DailyModifierRules.LootScale(Modifier);
+
+			MapFeatureField.Reset();
+			MapFeatureField.GravityScale = DailyModifierRules.GravityScale(Modifier);
+			BuildMap();
+			_mapBuilt = true;
+		}
+
 		private void BuildMap()
 		{
 			Vector2[] stars = new Vector2[MapFeatureRules.StarCount];
@@ -138,7 +154,7 @@ namespace PlanetIO
 			MapFeatureField.SetNebulae(nebulae);
 
 			MapFeatureRules.Wormholes(_seed, out _portalA, out _portalB);
-			BuildVisuals(stars, nebulae);
+			_view = new WorldFeatureView(stars, nebulae, _portalA, _portalB);
 		}
 
 		private void UpdatePhase(double now)
@@ -147,24 +163,24 @@ namespace PlanetIO
 
 			if (found && current.Index != _activeIndex)
 			{
-				if (_phase != Phase.Idle)
+				if (_phase != WorldEventPhase.Idle)
 				{
 					FinishEvent();
 				}
 
 				_activeIndex = current.Index;
 				_event = current;
-				_phase = Phase.Warning;
+				_phase = WorldEventPhase.Warning;
 				Warned?.Invoke(current.Type);
 			}
 
-			if (_phase == Phase.Warning && now >= _event.StartTime)
+			if (_phase == WorldEventPhase.Warning && now >= _event.StartTime)
 			{
-				_phase = Phase.Active;
+				_phase = WorldEventPhase.Active;
 				BeginEvent();
 			}
 
-			if (!found && _phase != Phase.Idle)
+			if (!found && _phase != WorldEventPhase.Idle)
 			{
 				FinishEvent();
 			}
@@ -201,14 +217,14 @@ namespace PlanetIO
 				GameVfx.Death(_event.Position, new Color(1f, 0.85f, 0.3f), 2f);
 			}
 
-			_phase = Phase.Idle;
+			_phase = WorldEventPhase.Idle;
 			_activeIndex = -1;
 			Ended?.Invoke(type);
 		}
 
 		private void UpdateAnchor(double now)
 		{
-			if (_phase == Phase.Active && _event.Type == CosmicEventType.BlackHole)
+			if (_phase == WorldEventPhase.Active && _event.Type == CosmicEventType.BlackHole)
 			{
 				Vector2 position = _event.PositionAt(now);
 				MapFeatureField.SetAnchor(
@@ -227,14 +243,42 @@ namespace PlanetIO
 			_food.SetBlackHole(Vector2.zero, 0f);
 		}
 
+		private void UpdateVisuals(double now)
+		{
+			_view?.Update(now, _phase, _event);
+		}
+
 		private void ServerStep(double now)
 		{
-			if (_phase == Phase.Active && _event.Type == CosmicEventType.BlackHole)
+			if (_phase == WorldEventPhase.Active && _event.Type == CosmicEventType.BlackHole)
 			{
 				DamageInsideBlackHole(now);
 			}
 
 			UpdateWormholes(now);
+			PrunePortalCooldowns(now);
+		}
+
+		private void PrunePortalCooldowns(double now)
+		{
+			if (_portalReady.Count == 0)
+			{
+				return;
+			}
+
+			_expiredPortals.Clear();
+			foreach (KeyValuePair<ulong, double> entry in _portalReady)
+			{
+				if (now >= entry.Value)
+				{
+					_expiredPortals.Add(entry.Key);
+				}
+			}
+
+			for (int index = 0; index < _expiredPortals.Count; index++)
+			{
+				_portalReady.Remove(_expiredPortals[index]);
+			}
 		}
 
 		private void DamageInsideBlackHole(double now)
@@ -303,27 +347,31 @@ namespace PlanetIO
 
 		private void LaunchMeteors()
 		{
-			Comet[] comets = Object.FindObjectsByType<Comet>(FindObjectsInactive.Exclude);
-			int count = Mathf.Min(MeteorCometCount, comets.Length);
+			IReadOnlyList<Comet> pool = _comets.Created;
+			int count = Mathf.Min(MeteorCometCount, pool.Count);
 			Vector2 direction = _event.Direction;
 			Vector2 perpendicular = new(-direction.y, direction.x);
 			float travel = (float)(_event.Speed * _event.DurationSeconds);
 			float laneWidth = CosmicEventRules.MeteorBandHalfWidth * 2f / Mathf.Max(1, count);
 
 			_launched.Clear();
-			for (int index = 0; index < count; index++)
+			int lane = 0;
+			for (int index = 0; index < pool.Count && lane < count; index++)
 			{
-				if (!comets[index].TryGetComponent(out CometMovement movement))
+				Comet comet = pool[index];
+				if (comet == null || !comet.isActiveAndEnabled || !comet.IsSpawned ||
+					!comet.TryGetComponent(out CometMovement movement))
 				{
 					continue;
 				}
 
-				float lane = (index - (count - 1) * 0.5f) * laneWidth;
+				float offset = (lane - (count - 1) * 0.5f) * laneWidth;
 				Vector2 start = _event.Position - direction * (travel * 0.5f)
-								+ perpendicular * lane
-								- direction * (index * MeteorStagger);
+								+ perpendicular * offset
+								- direction * (lane * MeteorStagger);
 				movement.Launch(start, direction, _event.Speed + UnityEngine.Random.Range(-1f, 1f));
 				_launched.Add(movement);
+				lane++;
 			}
 		}
 

@@ -32,16 +32,26 @@ namespace PlanetIO.Tests
 			_transitions.Clear();
 			_root = new GameObject("GameFlowServiceTests");
 			_loadingView = new LoadingViewSpy();
-			_service = new GameFlowService(
-				_root.AddComponent<FoodSpawner>(),
+			FoodSpawner foodSpawner = _root.AddComponent<FoodSpawner>();
+			FoodPool foodPool = _root.AddComponent<FoodPool>();
+			NetworkWorldReadyState worldReadyState = _root.AddComponent<NetworkWorldReadyState>();
+			MatchWorldInitializer worldInitializer = new(
+				foodSpawner,
 				_root.AddComponent<CometSpawner>(),
 				_root.AddComponent<EnemySpawner>(),
-				_root.AddComponent<FoodPool>(),
+				foodPool,
 				_root.AddComponent<CometPool>(),
 				_root.AddComponent<EnemyPool>(),
+				worldReadyState);
+			_service = new GameFlowService(
+				foodSpawner,
+				foodPool,
 				_root.AddComponent<NetworkManager>(),
-				_root.AddComponent<NetworkWorldReadyState>(),
-				_loadingView);
+				worldReadyState,
+				worldInitializer,
+				new FakePlayerRegistry(),
+				_loadingView,
+				new FakeNetworkSession());
 			_service.StateChanged += (previous, next) => _transitions.Add((previous, next));
 		}
 

@@ -2,8 +2,8 @@ using RD.Foundation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using RD.Settings;
-using VContainer;
 using Unity.Netcode;
 #if UNITY_WEBGL && !UNITY_EDITOR
 using Unity.Netcode.Transports.SinglePlayer;
@@ -26,32 +26,36 @@ namespace PlanetIO.Infrastructure.Networking
 		private const float ProgressSceneLoaded = 0.94f;
 		private const float ProgressTrackMax = 0.9f;
 
+		private const float ListeningTimeoutSeconds = 3f;
+		private const float ShutdownTimeoutSeconds = 10f;
+		private const float TeardownWaitTimeoutSeconds = 20f;
+
 		private readonly NetworkManager _networkManager;
 		private readonly ConnectionApprovalHandler _approvalHandler;
 		private readonly ISceneFlow _sceneFlow;
+		private readonly IPlayerProfileService _playerProfileService;
+		private readonly ISettingsService _settings;
 		private readonly UgsSessionConnector _sessionConnector = new();
 		private readonly Dictionary<ulong, string> _approvedPlayers = new();
+
 		private NetworkSceneManager _networkSceneManager;
-		private readonly IPlayerProfileService _playerProfileService;
-
 		private AsyncOperation _sceneLoad;
-		private bool _connectingOnline;
+		private CancellationTokenSource _attemptCancellation;
+		private int _attemptId;
 		private bool _subscribed;
-		private bool _shutdownRequested;
-		private ISettingsService _settings;
-
-		[Inject]
-		public void ConfigureSettings(ISettingsService settings) => _settings = settings;
+		private bool _disposed;
 
 		public NetworkSessionService(
 			NetworkManager networkManager,
 			IPlayerProfileService playerProfileService,
-			ISceneFlow sceneFlow)
+			ISceneFlow sceneFlow,
+			ISettingsService settings)
 		{
 			_networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
 			_approvalHandler = new ConnectionApprovalHandler(networkManager);
 			_playerProfileService = playerProfileService ?? throw new ArgumentNullException(nameof(playerProfileService));
 			_sceneFlow = sceneFlow ?? throw new ArgumentNullException(nameof(sceneFlow));
+			_settings = settings ?? throw new ArgumentNullException(nameof(settings));
 		}
 
 		public event Action<float> LoadingProgressChanged;
@@ -66,6 +70,8 @@ namespace PlanetIO.Infrastructure.Networking
 		public bool IsServer => _networkManager != null && _networkManager.IsServer;
 		public bool IsSceneEventInProgress { get; private set; }
 
+		private bool IsTearingDown => _disposed || State == NetworkSessionState.ShuttingDown;
+
 		public void Start()
 		{
 			Subscribe();
@@ -75,7 +81,7 @@ namespace PlanetIO.Infrastructure.Networking
 		{
 			int playerLimit = RoomRules.ClampMaxPlayers(maxPlayers);
 
-			return StartSessionAsync(NetworkSessionState.StartingHost, "Creating room...",
+			return StartOnlineSessionAsync(NetworkSessionState.StartingHost, "Creating room...",
 				handler => _sessionConnector.CreatePrivateRoomAsync(playerLimit, handler));
 		}
 
@@ -91,23 +97,87 @@ namespace PlanetIO.Infrastructure.Networking
 				return CompletedFalse();
 			}
 
-			return StartSessionAsync(NetworkSessionState.StartingClient, $"Connecting to {room.RoomCode}...",
+			return StartOnlineSessionAsync(NetworkSessionState.StartingClient, $"Connecting to {room.RoomCode}...",
 				handler => _sessionConnector.JoinByCodeAsync(room.RoomCode, handler), room);
 		}
 
 		public Awaitable<bool> StartQuickPlayAsync()
 		{
-			return StartSessionAsync(NetworkSessionState.Searching, "Searching for a match...",
+			return StartOnlineSessionAsync(NetworkSessionState.Searching, "Searching for a match...",
 				handler => _sessionConnector.QuickPlayAsync(RoomRules.QuickPlayMaxPlayers, handler));
 		}
 
-		private async Awaitable<bool> StartSessionAsync(
+		public async Awaitable<bool> StartSinglePlayerAsync()
+		{
+			if (!TryBeginAttempt(out int attempt, out _))
+			{
+				return false;
+			}
+
+			try
+			{
+				CurrentRoom = new RoomConnectionSettings("SOLO", 1);
+				Mode = NetworkSessionMode.SinglePlayer;
+				UseLocalTransport();
+				SetState(NetworkSessionState.StartingSinglePlayer, "Starting single player");
+				_networkManager.ConnectionApprovalCallback = ConnectionApprovalHandler.ApproveSinglePlayerConnection;
+
+				if (!_networkManager.StartHost())
+				{
+					FailStart("Failed to start single player");
+
+					return false;
+				}
+
+				SubscribeSceneManager();
+
+				if (!await WaitForListeningAsync(attempt, "Single player did not transition to Listening state"))
+				{
+					return false;
+				}
+
+				return await LoadGameAsync(attempt);
+			}
+			catch (OperationCanceledException)
+			{
+				await AbortStartAsync("Single player start was cancelled", attempt);
+
+				return false;
+			}
+			catch (Exception exception)
+			{
+				UnityLogger.LogException(exception);
+				await AbortStartAsync($"Session error: {exception.Message}", attempt);
+
+				return false;
+			}
+		}
+
+		public Awaitable ShutdownAndReturnToMenuAsync() => ReturnToMenuAsync();
+
+		public Awaitable ReturnToMenuAfterLoadFailureAsync(string reason) => ReturnToMenuAsync(SessionFailure.MatchLoadFailed, reason);
+
+		public void Dispose()
+		{
+			if (_disposed)
+			{
+				return;
+			}
+
+			_disposed = true;
+			InvalidateAttempt();
+			_sceneLoad = null;
+			_networkManager.ConnectionApprovalCallback = null;
+			Unsubscribe();
+		}
+
+		private async Awaitable<bool> StartOnlineSessionAsync(
 			NetworkSessionState startingState,
 			string startingStatus,
 			Func<INetworkHandler, Awaitable<ISession>> connect,
 			RoomConnectionSettings? requestedRoom = null)
 		{
-			if (!CanStartSession())
+			if (!TryBeginAttempt(out int attempt, out CancellationToken cancellation))
 			{
 				return false;
 			}
@@ -119,20 +189,21 @@ namespace PlanetIO.Infrastructure.Networking
 
 			Mode = startingState == NetworkSessionState.StartingHost ? NetworkSessionMode.Host : NetworkSessionMode.Client;
 			SetState(startingState, startingStatus);
-			_sessionConnector.RequestedBotDifficulty = _settings?.Get(GameSettingKeys.BotDifficulty) ?? 1;
-			NgoSessionNetworkHandler handler = new(_networkManager, PrepareConnection);
+			_sessionConnector.RequestedBotDifficulty = _settings.Get(GameSettingKeys.BotDifficulty);
+			NgoSessionNetworkHandler handler = new(_networkManager, PrepareConnection, cancellation);
 
 			try
 			{
-				_connectingOnline = true;
 				ISession session = await connect(handler);
-				_connectingOnline = false;
 
-				if (_shutdownRequested)
+				if (!IsCurrent(attempt))
 				{
+					await _sessionConnector.LeaveAsync(session, handler.IsHost);
+
 					return false;
 				}
 
+				_sessionConnector.Adopt(session);
 				Mode = handler.IsHost ? NetworkSessionMode.Host : NetworkSessionMode.Client;
 				CurrentRoom = new RoomConnectionSettings(session.Code ?? string.Empty, session.MaxPlayers,
 					UgsSessionConnector.ReadDifficulty(session.Properties));
@@ -148,33 +219,29 @@ namespace PlanetIO.Infrastructure.Networking
 					return true;
 				}
 
-				if (!await WaitForListeningAsync("Room did not transition to Listening state"))
+				if (!await WaitForListeningAsync(attempt, "Room did not transition to Listening state"))
 				{
 					return false;
 				}
 
 				SetState(NetworkSessionState.StartingHost, $"Room created. Code: {CurrentRoom.RoomCode}");
 
-				return await LoadGameAsync();
+				return await LoadGameAsync(attempt);
 			}
 			catch (OperationCanceledException)
 			{
-				_connectingOnline = false;
-				if (!_shutdownRequested)
-				{
-					await AbortStartAsync("Session start was cancelled");
-				}
+				await AbortStartAsync("Session start was cancelled", attempt);
 
 				return false;
 			}
 			catch (Exception exception)
 			{
-				_connectingOnline = false;
-				if (!_shutdownRequested)
+				if (IsCurrent(attempt))
 				{
 					UnityLogger.LogException(exception);
-					await AbortStartAsync($"Session error: {exception.Message}");
 				}
+
+				await AbortStartAsync($"Session error: {exception.Message}", attempt);
 
 				return false;
 			}
@@ -207,61 +274,89 @@ namespace PlanetIO.Infrastructure.Networking
 			return false;
 		}
 
-		public async Awaitable<bool> StartSinglePlayerAsync()
+		private bool TryBeginAttempt(out int attempt, out CancellationToken cancellation)
 		{
-			RoomConnectionSettings singlePlayerRoom = new("SOLO", 1);
+			attempt = 0;
+			cancellation = default;
 
 			if (!CanStartSession())
 			{
 				return false;
 			}
 
-			CurrentRoom = singlePlayerRoom;
-			Mode = NetworkSessionMode.SinglePlayer;
-			UseLocalTransport();
-			SetState(NetworkSessionState.StartingSinglePlayer, "Starting single player");
-			_networkManager.ConnectionApprovalCallback = ConnectionApprovalHandler.ApproveSinglePlayerConnection;
-
-			if (!_networkManager.StartHost())
-			{
-				FailStart("Failed to start single player");
-
-				return false;
-			}
-
-			SubscribeSceneManager();
-
-			if (!await WaitForListeningAsync(
-				"Single player did not transition to Listening state",
-				"Single player start was cancelled"))
-			{
-				return false;
-			}
-
-			return await LoadGameAsync();
-		}
-
-		private async Awaitable<bool> WaitForListeningAsync(string notListeningReason, string cancelledReason = null)
-		{
-			if (!await WaitOneFrameAsync())
-			{
-				await AbortStartAsync(cancelledReason ?? notListeningReason);
-
-				return false;
-			}
-
-			if (!_networkManager.IsListening || !_networkManager.IsServer)
-			{
-				await AbortStartAsync(notListeningReason);
-
-				return false;
-			}
+			InvalidateAttempt();
+			_attemptCancellation = new CancellationTokenSource();
+			attempt = _attemptId;
+			cancellation = _attemptCancellation.Token;
+			LastFailure = SessionFailure.None;
+			SetProgress(0f);
 
 			return true;
 		}
 
-		private async Awaitable<bool> LoadGameAsync()
+		private void InvalidateAttempt()
 		{
+			_attemptId++;
+
+			if (_attemptCancellation == null)
+			{
+				return;
+			}
+
+			_attemptCancellation.Cancel();
+			_attemptCancellation.Dispose();
+			_attemptCancellation = null;
+		}
+
+		private bool IsCurrent(int attempt) => !_disposed && attempt == _attemptId;
+
+		private bool CanStartSession()
+		{
+			return !_disposed &&
+				(State is NetworkSessionState.Offline or NetworkSessionState.Failed) &&
+				!_networkManager.IsListening &&
+				!_networkManager.ShutdownInProgress;
+		}
+
+		private async Awaitable<bool> WaitForListeningAsync(int attempt, string notListeningReason)
+		{
+			float deadline = Time.realtimeSinceStartup + ListeningTimeoutSeconds;
+
+			while (true)
+			{
+				if (!await WaitOneFrameAsync())
+				{
+					await AbortStartAsync("Session start was cancelled", attempt);
+
+					return false;
+				}
+
+				if (!IsCurrent(attempt))
+				{
+					return false;
+				}
+
+				if (_networkManager.IsListening && _networkManager.IsServer)
+				{
+					return true;
+				}
+
+				if (Time.realtimeSinceStartup >= deadline)
+				{
+					await AbortStartAsync(notListeningReason, attempt);
+
+					return false;
+				}
+			}
+		}
+
+		private async Awaitable<bool> LoadGameAsync(int attempt)
+		{
+			if (!IsCurrent(attempt))
+			{
+				return false;
+			}
+
 			if (!_networkManager.IsServer || _networkSceneManager == null)
 			{
 				await ReturnToMenuAfterLoadFailureAsync("NetworkSceneManager is not ready yet");
@@ -280,28 +375,26 @@ namespace PlanetIO.Infrastructure.Networking
 			return false;
 		}
 
-		public Awaitable ShutdownAndReturnToMenuAsync() => ReturnToMenuAsync();
-
-		public Awaitable ReturnToMenuAfterLoadFailureAsync(string reason) => ReturnToMenuAsync(SessionFailure.MatchLoadFailed, reason);
-
 		private async Awaitable ReturnToMenuAsync(SessionFailure failure = SessionFailure.None, string reason = null)
 		{
-			if (_shutdownRequested)
+			if (_disposed)
 			{
 				return;
 			}
 
-			_shutdownRequested = true;
+			if (State == NetworkSessionState.ShuttingDown)
+			{
+				await WaitWhileAsync(() => State == NetworkSessionState.ShuttingDown && !_disposed, TeardownWaitTimeoutSeconds);
+
+				return;
+			}
+
+			InvalidateAttempt();
 			SetState(NetworkSessionState.ShuttingDown, "Shutting down network session");
 
 			try
 			{
 				await StopNetworkManagerAsync();
-				while (_connectingOnline)
-				{
-					await Awaitable.NextFrameAsync();
-				}
-
 				await _sessionConnector.LeaveAsync(Mode == NetworkSessionMode.Host);
 				ResetConnectionConfiguration();
 				Mode = NetworkSessionMode.None;
@@ -309,31 +402,37 @@ namespace PlanetIO.Infrastructure.Networking
 				SetProgress(0f);
 
 				await _sceneFlow.ChangeSceneAsync(SceneIds.Menu);
-				if (failure == SessionFailure.None)
-				{
-					SetState(NetworkSessionState.Offline, "Ready to connect");
-				}
-				else
-				{
-					LastFailure = failure;
-					SetState(NetworkSessionState.Failed, reason);
-				}
 			}
 			catch (OperationCanceledException)
 			{
 			}
-			finally
+			catch (Exception exception)
 			{
-				_shutdownRequested = false;
-			}
-		}
+				UnityLogger.LogException(exception);
 
-		public void Dispose()
-		{
-			_shutdownRequested = true;
-			_sceneLoad = null;
-			_networkManager.ConnectionApprovalCallback = null;
-			Unsubscribe();
+				if (failure == SessionFailure.None)
+				{
+					failure = SessionFailure.ConnectionFailed;
+					reason = $"Failed to leave the session cleanly: {exception.Message}";
+				}
+			}
+
+			if (_disposed)
+			{
+				return;
+			}
+
+			Mode = NetworkSessionMode.None;
+			CurrentRoom = RoomConnectionSettings.Default;
+
+			if (failure == SessionFailure.None)
+			{
+				SetState(NetworkSessionState.Offline, "Ready to connect");
+
+				return;
+			}
+
+			Fail(failure, reason);
 		}
 
 		private void UseLocalTransport()
@@ -353,34 +452,35 @@ namespace PlanetIO.Infrastructure.Networking
 #endif
 		}
 
-		private bool CanStartSession()
-		{
-			if (_shutdownRequested || _connectingOnline || _networkManager.IsListening || _networkManager.ShutdownInProgress)
-			{
-				return false;
-			}
-
-			_shutdownRequested = false;
-			SetProgress(0f);
-
-			return true;
-		}
-
-		private void FailStart(string reason)
+		private void FailStart(string reason, SessionFailure failure = SessionFailure.ConnectionFailed)
 		{
 			Mode = NetworkSessionMode.None;
 			CurrentRoom = RoomConnectionSettings.Default;
 			ResetConnectionConfiguration();
 			IsSceneEventInProgress = false;
 			SetProgress(0f);
-			SetState(NetworkSessionState.Failed, reason);
+			Fail(failure, reason);
 		}
 
-		private async Awaitable AbortStartAsync(string reason)
+		private async Awaitable AbortStartAsync(string reason, int attempt, SessionFailure failure = SessionFailure.ConnectionFailed)
 		{
+			if (!IsCurrent(attempt))
+			{
+				return;
+			}
+
+			InvalidateAttempt();
+			int abortAttempt = _attemptId;
+
 			await _sessionConnector.LeaveAsync();
 			await StopNetworkManagerAsync();
-			FailStart(reason);
+
+			if (!IsCurrent(abortAttempt) || IsTearingDown)
+			{
+				return;
+			}
+
+			FailStart(reason, failure);
 		}
 
 		private async Awaitable StopNetworkManagerAsync()
@@ -390,17 +490,18 @@ namespace PlanetIO.Infrastructure.Networking
 			IsSceneEventInProgress = false;
 			UnsubscribeSceneManager();
 
-			if (_networkManager.IsListening)
+			if (_networkManager.IsListening && !_networkManager.ShutdownInProgress)
 			{
 				_networkManager.Shutdown();
 			}
 
-			while (_networkManager.ShutdownInProgress || (sceneLoad != null && !sceneLoad.isDone))
+			await WaitWhileAsync(
+				() => _networkManager.ShutdownInProgress || (sceneLoad != null && !sceneLoad.isDone),
+				ShutdownTimeoutSeconds);
+
+			if (_networkManager.ShutdownInProgress || (sceneLoad != null && !sceneLoad.isDone))
 			{
-				if (!await WaitOneFrameAsync())
-				{
-					return;
-				}
+				UnityLogger.LogWarning("Network shutdown did not finish in time; continuing teardown.");
 			}
 		}
 
@@ -409,6 +510,19 @@ namespace PlanetIO.Infrastructure.Networking
 			_networkManager.ConnectionApprovalCallback = null;
 			_networkManager.NetworkConfig.ConnectionData = Array.Empty<byte>();
 			_approvedPlayers.Clear();
+		}
+
+		private static async Awaitable WaitWhileAsync(Func<bool> condition, float timeoutSeconds)
+		{
+			float deadline = Time.realtimeSinceStartup + timeoutSeconds;
+
+			while (condition() && Time.realtimeSinceStartup < deadline)
+			{
+				if (!await WaitOneFrameAsync())
+				{
+					return;
+				}
+			}
 		}
 
 		private static async Awaitable<bool> WaitOneFrameAsync()
@@ -499,7 +613,7 @@ namespace PlanetIO.Infrastructure.Networking
 		{
 			_approvedPlayers.Remove(clientId);
 
-			if (clientId != _networkManager.LocalClientId || _shutdownRequested)
+			if (clientId != _networkManager.LocalClientId || IsTearingDown)
 			{
 				return;
 			}
@@ -509,25 +623,30 @@ namespace PlanetIO.Infrastructure.Networking
 
 		private void HandleLocalDisconnect()
 		{
-			if (_shutdownRequested)
+			if (IsTearingDown)
 			{
 				return;
 			}
 
 			bool inMatch = State is NetworkSessionState.Loading or NetworkSessionState.InGame;
 			string disconnectReason = _networkManager.DisconnectReason;
-			LastFailure = inMatch && Mode == NetworkSessionMode.Client
+			SessionFailure failure = inMatch && Mode == NetworkSessionMode.Client
 				? SessionFailure.HostLeft
 				: SessionFailureReasons.FromDisconnectReason(disconnectReason, Mode == NetworkSessionMode.Client);
 			string reason = string.IsNullOrWhiteSpace(disconnectReason)
 				? "Connection to room closed"
 				: disconnectReason;
 
-			SetState(NetworkSessionState.Failed, reason);
-
 			if (inMatch)
 			{
-				_ = ReturnToMenuAsync(LastFailure, $"Connection lost: {reason}");
+				_ = ReturnToMenuAsync(failure, $"Connection lost: {reason}");
+
+				return;
+			}
+
+			if (_attemptCancellation != null)
+			{
+				_ = AbortStartAsync(reason, _attemptId, failure);
 			}
 		}
 
@@ -571,7 +690,7 @@ namespace PlanetIO.Infrastructure.Networking
 
 		private void OnSceneEvent(SceneEvent sceneEvent)
 		{
-			if (_shutdownRequested)
+			if (IsTearingDown)
 			{
 				return;
 			}
@@ -638,7 +757,7 @@ namespace PlanetIO.Infrastructure.Networking
 
 			try
 			{
-				while (!operation.isDone && operation == _sceneLoad)
+				while (!operation.isDone && operation == _sceneLoad && !IsTearingDown)
 				{
 					float normalized = Mathf.Clamp01(operation.progress / ProgressTrackMax);
 					SetProgress(Mathf.Lerp(ProgressSceneLoading, ProgressTrackMax, normalized));
@@ -648,6 +767,10 @@ namespace PlanetIO.Infrastructure.Networking
 			catch (OperationCanceledException)
 			{
 			}
+			catch (Exception exception)
+			{
+				UnityLogger.LogException(exception);
+			}
 		}
 
 		private void SetProgress(float progress)
@@ -656,17 +779,14 @@ namespace PlanetIO.Infrastructure.Networking
 			LoadingProgressChanged?.Invoke(LoadingProgress);
 		}
 
+		private void Fail(SessionFailure failure, string reason)
+		{
+			LastFailure = failure == SessionFailure.None ? SessionFailure.ConnectionFailed : failure;
+			SetState(NetworkSessionState.Failed, reason);
+		}
+
 		private void SetState(NetworkSessionState state, string status)
 		{
-			if (state != NetworkSessionState.Failed)
-			{
-				LastFailure = SessionFailure.None;
-			}
-			else if (LastFailure == SessionFailure.None)
-			{
-				LastFailure = SessionFailure.ConnectionFailed;
-			}
-
 			State = state;
 			Status = status;
 			StateChanged?.Invoke(state, status);

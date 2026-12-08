@@ -13,12 +13,14 @@ namespace PlanetIO.Pooling
 		[SerializeField, Min(1)] private int _capacity = 30;
 		[SerializeField] private List<T> _prefabs = new();
 
+		private readonly List<T> _created = new();
 		private IObjectResolver _objectResolver;
-
-		protected virtual int MinimumCapacity => 1;
-		public int Capacity => Mathf.Max(_capacity, MinimumCapacity);
 		private IObjectPool<T> _pool;
 
+		public int Capacity => Mathf.Max(_capacity, MinimumCapacity);
+		public IReadOnlyList<T> Created => _created;
+
+		protected virtual int MinimumCapacity => 1;
 		protected virtual int MaximumPoolSize => Capacity;
 
 		[Inject]
@@ -32,7 +34,7 @@ namespace PlanetIO.Pooling
 		{
 			_pool ??= new UnityEngine.Pool.ObjectPool<T>(
 				CreatePooledObject,
-				ActivatePooledObject,
+				null,
 				DeactivatePooledObject,
 				DestroyPooledObject,
 #if UNITY_EDITOR
@@ -44,7 +46,7 @@ namespace PlanetIO.Pooling
 				MaximumPoolSize);
 		}
 
-		public T Get()
+		public T GetInactive()
 		{
 			EnsureInitialized();
 
@@ -89,13 +91,9 @@ namespace PlanetIO.Pooling
 
 			T pooledObject = _objectResolver.Instantiate(prefab, transform);
 			pooledObject.gameObject.SetActive(false);
+			_created.Add(pooledObject);
 
 			return pooledObject;
-		}
-
-		protected virtual void ActivatePooledObject(T pooledObject)
-		{
-			pooledObject.gameObject.SetActive(true);
 		}
 
 		protected virtual void DeactivatePooledObject(T pooledObject)
@@ -105,10 +103,18 @@ namespace PlanetIO.Pooling
 
 		protected virtual void DestroyPooledObject(T pooledObject)
 		{
+			_created.Remove(pooledObject);
+
 			if (pooledObject != null)
 			{
 				Destroy(pooledObject.gameObject);
 			}
+		}
+
+		private void OnDestroy()
+		{
+			_pool?.Clear();
+			_created.Clear();
 		}
 
 #if UNITY_EDITOR

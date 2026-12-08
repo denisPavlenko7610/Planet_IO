@@ -248,6 +248,17 @@ namespace PlanetIO.Tests
 		}
 
 		[Test]
+		public void WorldSeedRules_DayNumberCountsUtcDaysSinceUnixEpoch()
+		{
+			System.DateTime epoch = System.DateTime.UnixEpoch;
+
+			Assert.That(WorldSeedRules.DayNumber(epoch), Is.EqualTo(0));
+			Assert.That(WorldSeedRules.DayNumber(epoch.AddHours(23.9)), Is.EqualTo(0));
+			Assert.That(WorldSeedRules.DayNumber(epoch.AddDays(1)), Is.EqualTo(1));
+			Assert.That(WorldSeedRules.DayNumber(epoch.AddDays(20000).AddHours(5)), Is.EqualTo(20000));
+		}
+
+		[Test]
 		public void NetworkWorldReadyState_MarkReadyWithoutServerKeepsWaiting()
 		{
 			NetworkWorldReadyState state =
@@ -255,7 +266,7 @@ namespace PlanetIO.Tests
 
 			try
 			{
-				state.MarkReady();
+				state.MarkReady(WorldSeedRules.DayNumber(System.DateTime.UtcNow));
 
 				Assert.That(state.IsReady, Is.False);
 			}

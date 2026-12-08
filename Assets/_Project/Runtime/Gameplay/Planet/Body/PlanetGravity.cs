@@ -101,10 +101,9 @@ namespace PlanetIO
 
 		private static void AddAnchorPull(Vector2 position, ref PullSum pull)
 		{
-			MapFeatureField.Anchor[] anchors = MapFeatureField.Anchors;
-			for (int index = 0; index < anchors.Length; index++)
+			for (int index = 0; index < MapFeatureField.AnchorSlots; index++)
 			{
-				MapFeatureField.Anchor anchor = anchors[index];
+				MapFeatureField.Anchor anchor = MapFeatureField.GetAnchor(index);
 				if (anchor.Strength <= 0f)
 				{
 					continue;

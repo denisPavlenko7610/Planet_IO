@@ -1,6 +1,5 @@
 using RD.Foundation;
 using System;
-using VContainer;
 using System.Collections.Generic;
 using System.Linq;
 using RD.Localization;
@@ -15,18 +14,17 @@ namespace PlanetIO.UI.Settings
 		private readonly ISettingsService _settings;
 		private readonly ILocalizationService _localization;
 		private readonly IAdPrivacyService _adPrivacyService;
-		private INetworkSessionService _session;
-		private bool IsOnline => _session?.Mode is NetworkSessionMode.Host or NetworkSessionMode.Client;
-
-		[Inject]
-		public void ConfigureSession(INetworkSessionService session) => _session = session;
+		private readonly INetworkSessionService _session;
+		private bool IsOnline => _session.Mode is NetworkSessionMode.Host or NetworkSessionMode.Client;
 
 		public SettingsPresenter(
 			ISettingsView view,
 			ISettingsService settings,
 			ILocalizationService localization,
-			IAdPrivacyService adPrivacyService)
+			IAdPrivacyService adPrivacyService,
+			INetworkSessionService session)
 		{
+			_session = session ?? throw new ArgumentNullException(nameof(session));
 			_view = view ?? throw new ArgumentNullException(nameof(view));
 			_settings = settings ?? throw new ArgumentNullException(nameof(settings));
 			_localization = localization ?? throw new ArgumentNullException(nameof(localization));

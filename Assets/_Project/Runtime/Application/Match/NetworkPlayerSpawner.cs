@@ -1,8 +1,10 @@
 using System;
+using RD.Foundation;
 using Unity.Netcode;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
+using Object = UnityEngine.Object;
 
 namespace PlanetIO
 {
@@ -13,11 +15,13 @@ namespace PlanetIO
 		private const float SpawnClearance = 2.5f;
 		private const float GoldenAngle = 137.50776f;
 		private const int MaximumSpawnAttempts = 24;
+		private const int BlockerBufferSize = 8;
 
 		private readonly NetworkManager _networkManager;
 		private readonly NetworkObject _playerPrefab;
 		private readonly LayerMask _spawnBlockingLayers;
 		private readonly IObjectResolver _resolver;
+		private readonly Collider2D[] _blockerBuffer = new Collider2D[BlockerBufferSize];
 
 		public NetworkPlayerSpawner(
 			NetworkManager networkManager,
@@ -71,29 +75,65 @@ namespace PlanetIO
 				Quaternion.identity
 			);
 
-			player.SpawnAsPlayerObject(clientId, true);
+			try
+			{
+				player.SpawnAsPlayerObject(clientId, true);
+			}
+			catch (Exception exception)
+			{
+				UnityLogger.LogException(exception);
+			}
+
+			if (!player.IsSpawned)
+			{
+				UnityLogger.LogWarning($"Player object for client {clientId} failed to spawn and was destroyed.");
+				Object.Destroy(player.gameObject);
+			}
 		}
 
 		private Vector3 FindSafeSpawnPosition(ulong clientId)
 		{
-			Vector3 fallback = GetSpawnCandidate(clientId, 0);
+			Vector3 leastCrowded = GetSpawnCandidate(clientId, 0);
+			int fewestBlockers = int.MaxValue;
 
 			for (int attempt = 0; attempt < MaximumSpawnAttempts; attempt++)
 			{
 				Vector3 candidate = GetSpawnCandidate(clientId, attempt);
-				if (!IsPositionBlocked(candidate))
+				int blockers = CountBlockers(candidate);
+
+				if (blockers == 0)
 				{
 					return candidate;
 				}
+
+				if (blockers < fewestBlockers)
+				{
+					fewestBlockers = blockers;
+					leastCrowded = candidate;
+				}
 			}
 
-			return fallback;
+			UnityLogger.LogWarning(
+				$"No free spawn position for client {clientId}; using the least crowded one ({fewestBlockers} blockers).");
+
+			return leastCrowded;
 		}
 
-		private bool IsPositionBlocked(Vector2 candidate)
+		private int CountBlockers(Vector2 candidate)
 		{
-			return _spawnBlockingLayers.value != 0 &&
-				Physics2D.OverlapCircle(candidate, SpawnClearance, _spawnBlockingLayers) != null;
+			if (_spawnBlockingLayers.value == 0)
+			{
+				return 0;
+			}
+
+			ContactFilter2D filter = new()
+			{
+				useLayerMask = true,
+				layerMask = _spawnBlockingLayers,
+				useTriggers = true
+			};
+
+			return Physics2D.OverlapCircle(candidate, SpawnClearance, filter, _blockerBuffer);
 		}
 
 		private static Vector3 GetSpawnCandidate(ulong clientId, int attempt)

@@ -22,6 +22,7 @@ namespace PlanetIO.UI.Vfx
 		private IObjectPool<ParticleSystem> _eatPool;
 		private IObjectPool<ParticleSystem> _deathPool;
 		private IObjectPool<ParticleSystem> _impactPool;
+		private UnityEngine.Camera _view;
 
 		private void Awake()
 		{
@@ -41,6 +42,22 @@ namespace PlanetIO.UI.Vfx
 			{
 				GameVfx.Player = null;
 			}
+		}
+
+		private void OnDestroy()
+		{
+			for (int index = 0; index < _active.Count; index++)
+			{
+				if (_active[index].Effect != null)
+				{
+					Destroy(_active[index].Effect.gameObject);
+				}
+			}
+
+			_active.Clear();
+			_eatPool?.Clear();
+			_deathPool?.Clear();
+			_impactPool?.Clear();
 		}
 
 		private void Update()
@@ -81,15 +98,19 @@ namespace PlanetIO.UI.Vfx
 			Play(_impactPool, position, Color.white, ScaleFor(size, _impactScaleRange));
 		}
 
-		private static bool IsNearView(Vector2 position)
+		private bool IsNearView(Vector2 position)
 		{
-			UnityEngine.Camera view = UnityEngine.Camera.main;
-			if (view == null)
+			if (_view == null)
+			{
+				_view = UnityEngine.Camera.main;
+			}
+
+			if (_view == null)
 			{
 				return true;
 			}
 
-			Vector3 viewPoint = view.WorldToViewportPoint(position);
+			Vector3 viewPoint = _view.WorldToViewportPoint(position);
 
 			return viewPoint.x is > -ViewCullMargin and < 1f + ViewCullMargin &&
 				viewPoint.y is > -ViewCullMargin and < 1f + ViewCullMargin;

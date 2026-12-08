@@ -31,3 +31,19 @@
   weaken it without a GDD decision.
 - Put movement, size, camera and food rules in pure classes under `Runtime/Core` with EditMode tests.
 - After changing size, speed, zoom or the magnet, re-measure the growth pace from GDD section 4 in a playtest.
+
+## Architecture and lifecycle
+
+- Layer rules, composition and the documented statics are in [docs/Architecture.md](docs/Architecture.md); read it before
+  adding a reference between assemblies. `RuntimeSourceRulesTests` enforces that Core stays free of Netcode, VContainer,
+  scenes and Unity Services, and that scene-wide object lookups stay out of runtime code.
+- Use constructor injection for services. Give every wait on an external system a timeout and every async result an
+  owner check. Fire-and-forget calls must catch and log their own exceptions
+  ([docs/CodingStandards.md](docs/CodingStandards.md)).
+- Pools only create objects; the spawner sets state, then activates.
+- The world day comes from the host (`NetworkWorldReadyState.WorldDay`). Bump `RoomRules.ProtocolVersion` when peers of
+  different builds cannot play together.
+- Do not add code comments or XML docs. Put explanations in `docs/`.
+- Do not commit unless asked, and do not add co-author trailers.
+- Test commands and fixtures are in [docs/Testing.md](docs/Testing.md). Open risks and remaining work are in
+  [docs/KnownIssues.md](docs/KnownIssues.md).
