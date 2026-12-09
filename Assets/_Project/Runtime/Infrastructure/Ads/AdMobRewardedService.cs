@@ -176,8 +176,18 @@ namespace PlanetIO.Infrastructure.Ads
 
 		private async Awaitable ReloadAfterDelayAsync()
 		{
-			await Awaitable.WaitForSecondsAsync(ReloadDelaySeconds);
-			LoadAd();
+			try
+			{
+				await Awaitable.WaitForSecondsAsync(ReloadDelaySeconds);
+				LoadAd();
+			}
+			catch (OperationCanceledException)
+			{
+			}
+			catch (Exception exception)
+			{
+				Debug.LogException(exception);
+			}
 		}
 	}
 }

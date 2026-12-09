@@ -151,6 +151,10 @@ namespace PlanetIO.Infrastructure.Mobile
 			catch (OperationCanceledException)
 			{
 			}
+			catch (Exception exception)
+			{
+				UnityLogger.LogException(exception);
+			}
 			finally
 			{
 				_memoryCleanupInProgress = false;

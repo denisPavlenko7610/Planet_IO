@@ -7,13 +7,13 @@ Numbers and design intent live in [GDD.md](GDD.md). This page maps each system t
 | Size and score          | `Core/Planets` (`PlanetSizeRules`, `Constants`)         | `Player`, `PlanetBody`                                            |
 | Movement and boost      | `Core/Movement`                                         | `PlayerMovement`, `Player.Boost`                                  |
 | Camera and zoom         | `Core/Presentation`                                     | `PlayerCamera`, `ViewBounds`, `FoodViewScale`                     |
-| Food                    | `Core/Food` (`FoodWorld`, `FoodRecord`, `FoodWire`)     | `FoodSpawner`, `FoodReplication`, `FoodViewRenderer`              |
+| Food                    | `Core/Food` (`FoodWorld`, `FoodRecord`, `FoodWire`, `PendingPiles`) | `FoodSpawner`, `LootDrop`, `FoodReplication`, `FoodViewRenderer` |
 | Magnet                  | `Core/Food` field map and sweep rules                   | `FoodSpawner`                                                     |
-| Moons and raids         | `Core/Moons`                                            | `PlanetBody.Moons`, `PlanetBody.ContactSweep`, `EnemyMovement.MoonRaids` |
+| Moons and raids         | `Core/Moons` (`MoonRules`, `MoonRing`, `MoonGeometry`)  | `PlanetBody.Moons`, `PlanetBody.ContactSweep`, `EnemyMovement.MoonRaids` |
 | Combat and loot         | `Core/Combat` (`CombatRules`)                           | `Player.Combat`, `ILootSpawnService`                              |
 | Gravity                 | `Core/Planets` gravity rules                            | `PlanetGravity`, `MapFeatureField`                                |
 | Tiers and perks         | `Core/Perks`, tier rules                                | `Player.Perks`                                                    |
-| Bots                    | `Core/Bots` (`EnemyDecisionRules`)                      | `Enemy`, `EnemyAwareness`, `EnemyMovement`                        |
+| Bots                    | `Core/Bots` (`EnemyDecisionRules`)                      | `Enemy`, `EnemyAwareness`, `EnemyMovement`, `EnemyBoost`, `EnemyDash` |
 | Comets                  | comet rules in Core                                     | `Comet`, `CometMovement`, `CometSpawner`                          |
 | Cosmic events and map   | `CosmicEventRules`, `MapFeatureRules`, `WorldSeedRules`, `DailyModifierRules` | `WorldDirector` (rules), `WorldFeatureView` (visuals) |
 | Progression and missions| `Core/Progression` (`ProgressionState`)                 | `ProgressionService`, `RunResultService`, `RunCompletionService`  |

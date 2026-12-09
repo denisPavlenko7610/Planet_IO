@@ -1,7 +1,5 @@
 using RD.Foundation;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using RD.Settings;
 using Unity.Netcode;
@@ -22,26 +20,20 @@ namespace PlanetIO.Infrastructure.Networking
 		private const string LocalAddress = "127.0.0.1";
 		private const ushort LocalPort = 7777;
 
-		private const float ProgressSceneLoading = 0.04f;
-		private const float ProgressSceneLoaded = 0.94f;
-		private const float ProgressTrackMax = 0.9f;
-
 		private const float ListeningTimeoutSeconds = 3f;
 		private const float ShutdownTimeoutSeconds = 10f;
 		private const float TeardownWaitTimeoutSeconds = 20f;
 
 		private readonly NetworkManager _networkManager;
-		private readonly ConnectionApprovalHandler _approvalHandler;
 		private readonly ISceneFlow _sceneFlow;
 		private readonly IPlayerProfileService _playerProfileService;
 		private readonly ISettingsService _settings;
 		private readonly UgsSessionConnector _sessionConnector = new();
-		private readonly Dictionary<ulong, string> _approvedPlayers = new();
+		private readonly RoomAdmission _admission;
+		private readonly SceneLoadProgress _sceneProgress;
 
 		private NetworkSceneManager _networkSceneManager;
-		private AsyncOperation _sceneLoad;
-		private CancellationTokenSource _attemptCancellation;
-		private int _attemptId;
+		private readonly SessionAttempts _attempts = new();
 		private bool _subscribed;
 		private bool _disposed;
 
@@ -52,10 +44,12 @@ namespace PlanetIO.Infrastructure.Networking
 			ISettingsService settings)
 		{
 			_networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
-			_approvalHandler = new ConnectionApprovalHandler(networkManager);
 			_playerProfileService = playerProfileService ?? throw new ArgumentNullException(nameof(playerProfileService));
 			_sceneFlow = sceneFlow ?? throw new ArgumentNullException(nameof(sceneFlow));
 			_settings = settings ?? throw new ArgumentNullException(nameof(settings));
+			_admission = new RoomAdmission(networkManager, _sessionConnector, () => CurrentRoom);
+			_sceneProgress = new SceneLoadProgress(() => IsTearingDown);
+			_sceneProgress.Changed += OnSceneProgressChanged;
 		}
 
 		public event Action<float> LoadingProgressChanged;
@@ -66,7 +60,7 @@ namespace PlanetIO.Infrastructure.Networking
 		public NetworkSessionMode Mode { get; private set; } = NetworkSessionMode.None;
 		public RoomConnectionSettings CurrentRoom { get; private set; } = RoomConnectionSettings.Default;
 		public string Status { get; private set; } = "Ready to connect";
-		public float LoadingProgress { get; private set; }
+		public float LoadingProgress => _sceneProgress.Value;
 		public bool IsServer => _networkManager != null && _networkManager.IsServer;
 		public bool IsSceneEventInProgress { get; private set; }
 
@@ -166,7 +160,8 @@ namespace PlanetIO.Infrastructure.Networking
 
 			_disposed = true;
 			InvalidateAttempt();
-			_sceneLoad = null;
+			_sceneProgress.Detach();
+			_sceneProgress.Changed -= OnSceneProgressChanged;
 			_networkManager.ConnectionApprovalCallback = null;
 			Unsubscribe();
 		}
@@ -251,8 +246,8 @@ namespace PlanetIO.Infrastructure.Networking
 		{
 			if (isHost)
 			{
-				_approvedPlayers.Clear();
-				_networkManager.ConnectionApprovalCallback = ApproveRoomConnection;
+				_admission.Reset();
+				_networkManager.ConnectionApprovalCallback = _admission.Approve;
 
 				return;
 			}
@@ -284,31 +279,19 @@ namespace PlanetIO.Infrastructure.Networking
 				return false;
 			}
 
-			InvalidateAttempt();
-			_attemptCancellation = new CancellationTokenSource();
-			attempt = _attemptId;
-			cancellation = _attemptCancellation.Token;
+			attempt = _attempts.Begin(out cancellation);
 			LastFailure = SessionFailure.None;
-			SetProgress(0f);
+			_sceneProgress.Set(0f);
 
 			return true;
 		}
 
 		private void InvalidateAttempt()
 		{
-			_attemptId++;
-
-			if (_attemptCancellation == null)
-			{
-				return;
-			}
-
-			_attemptCancellation.Cancel();
-			_attemptCancellation.Dispose();
-			_attemptCancellation = null;
+			_attempts.Invalidate();
 		}
 
-		private bool IsCurrent(int attempt) => !_disposed && attempt == _attemptId;
+		private bool IsCurrent(int attempt) => !_disposed && _attempts.IsCurrent(attempt);
 
 		private bool CanStartSession()
 		{
@@ -399,7 +382,7 @@ namespace PlanetIO.Infrastructure.Networking
 				ResetConnectionConfiguration();
 				Mode = NetworkSessionMode.None;
 				CurrentRoom = RoomConnectionSettings.Default;
-				SetProgress(0f);
+				_sceneProgress.Set(0f);
 
 				await _sceneFlow.ChangeSceneAsync(SceneIds.Menu);
 			}
@@ -458,7 +441,7 @@ namespace PlanetIO.Infrastructure.Networking
 			CurrentRoom = RoomConnectionSettings.Default;
 			ResetConnectionConfiguration();
 			IsSceneEventInProgress = false;
-			SetProgress(0f);
+			_sceneProgress.Set(0f);
 			Fail(failure, reason);
 		}
 
@@ -470,7 +453,7 @@ namespace PlanetIO.Infrastructure.Networking
 			}
 
 			InvalidateAttempt();
-			int abortAttempt = _attemptId;
+			int abortAttempt = _attempts.CurrentId;
 
 			await _sessionConnector.LeaveAsync();
 			await StopNetworkManagerAsync();
@@ -485,8 +468,7 @@ namespace PlanetIO.Infrastructure.Networking
 
 		private async Awaitable StopNetworkManagerAsync()
 		{
-			AsyncOperation sceneLoad = _sceneLoad;
-			_sceneLoad = null;
+			AsyncOperation sceneLoad = _sceneProgress.Detach();
 			IsSceneEventInProgress = false;
 			UnsubscribeSceneManager();
 
@@ -509,7 +491,7 @@ namespace PlanetIO.Infrastructure.Networking
 		{
 			_networkManager.ConnectionApprovalCallback = null;
 			_networkManager.NetworkConfig.ConnectionData = Array.Empty<byte>();
-			_approvedPlayers.Clear();
+			_admission.Reset();
 		}
 
 		private static async Awaitable WaitWhileAsync(Func<bool> condition, float timeoutSeconds)
@@ -611,7 +593,7 @@ namespace PlanetIO.Infrastructure.Networking
 
 		private void OnClientDisconnected(ulong clientId)
 		{
-			_approvedPlayers.Remove(clientId);
+			_admission.Forget(clientId);
 
 			if (clientId != _networkManager.LocalClientId || IsTearingDown)
 			{
@@ -644,38 +626,10 @@ namespace PlanetIO.Infrastructure.Networking
 				return;
 			}
 
-			if (_attemptCancellation != null)
+			if (_attempts.HasActive)
 			{
-				_ = AbortStartAsync(reason, _attemptId, failure);
+				_ = AbortStartAsync(reason, _attempts.CurrentId, failure);
 			}
-		}
-
-		private void ApproveRoomConnection(
-			NetworkManager.ConnectionApprovalRequest request,
-			NetworkManager.ConnectionApprovalResponse response)
-		{
-			_approvalHandler.ApproveRoomConnection(request, response, CurrentRoom);
-			if (!response.Approved || request.ClientNetworkId == NetworkManager.ServerClientId)
-			{
-				return;
-			}
-
-			ISession session = _sessionConnector.ActiveSession;
-			if (!ConnectionApprovalHandler.TryDeserializePayload(
-					request.Payload, out ConnectionApprovalHandler.RoomConnectionPayload payload) ||
-				string.IsNullOrEmpty(payload.PlayerId) ||
-				payload.PlayerId.Length > 128 ||
-				payload.PlayerId == _sessionConnector.LocalIdentity ||
-				(session != null && !session.Players.Any(player => player.Id == payload.PlayerId)) ||
-				_approvedPlayers.Any(player =>
-					player.Value == payload.PlayerId && _networkManager.ConnectedClients.ContainsKey(player.Key)))
-			{
-				ConnectionApprovalHandler.Reject(response, SessionFailureReasons.InvalidPayload);
-
-				return;
-			}
-
-			_approvedPlayers[request.ClientNetworkId] = payload.PlayerId;
 		}
 
 		private void OnSessionStopped(bool _)
@@ -713,7 +667,7 @@ namespace PlanetIO.Infrastructure.Networking
 					break;
 
 				case SceneEventType.LoadComplete when sceneEvent.SceneName == SceneNames.Game:
-					SetProgress(Mathf.Max(LoadingProgress, ProgressSceneLoaded));
+					_sceneProgress.MarkLoaded();
 					break;
 
 				case SceneEventType.LoadEventCompleted when sceneEvent.SceneName == SceneNames.Game:
@@ -726,10 +680,8 @@ namespace PlanetIO.Infrastructure.Networking
 		private void BeginGameSceneLoad(SceneEvent sceneEvent)
 		{
 			IsSceneEventInProgress = true;
-			_sceneLoad = sceneEvent.AsyncOperation;
-			SetProgress(ProgressSceneLoading);
+			_sceneProgress.Begin(sceneEvent.AsyncOperation);
 			SetState(NetworkSessionState.Loading, $"Loading {sceneEvent.SceneName}");
-			_ = TrackAsyncOperationAsync(_sceneLoad);
 		}
 
 		private void CompleteGuestSynchronization()
@@ -745,38 +697,12 @@ namespace PlanetIO.Infrastructure.Networking
 		private void CompleteSceneEvent()
 		{
 			IsSceneEventInProgress = false;
-			SetProgress(1f);
+			_sceneProgress.Complete();
 		}
 
-		private async Awaitable TrackAsyncOperationAsync(AsyncOperation operation)
+		private void OnSceneProgressChanged(float progress)
 		{
-			if (operation == null)
-			{
-				return;
-			}
-
-			try
-			{
-				while (!operation.isDone && operation == _sceneLoad && !IsTearingDown)
-				{
-					float normalized = Mathf.Clamp01(operation.progress / ProgressTrackMax);
-					SetProgress(Mathf.Lerp(ProgressSceneLoading, ProgressTrackMax, normalized));
-					await Awaitable.NextFrameAsync();
-				}
-			}
-			catch (OperationCanceledException)
-			{
-			}
-			catch (Exception exception)
-			{
-				UnityLogger.LogException(exception);
-			}
-		}
-
-		private void SetProgress(float progress)
-		{
-			LoadingProgress = Mathf.Clamp01(progress);
-			LoadingProgressChanged?.Invoke(LoadingProgress);
+			LoadingProgressChanged?.Invoke(progress);
 		}
 
 		private void Fail(SessionFailure failure, string reason)
