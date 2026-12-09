@@ -78,17 +78,12 @@ namespace PlanetIO
 		private Vector2 _separationForce;
 		private float _stateTimeRemaining;
 		private float _thinkTimeRemaining;
-		private bool _dashEnabled;
-		private float _dashTimeRemaining;
-		private float _nextDashDelay;
 
 		private IFoodService _foodSpawner;
 		private BotDifficultyTuning _difficultyTuning;
 		private PlanetBody _targetPlanet;
-		private Transform _boostDropPoint;
-		private float _boostRemaining;
-		private float _boostCooldown;
-		private float _boostTick;
+		private EnemyBoost _boost;
+		private EnemyDash _dash;
 		public BotDifficulty Difficulty { get; private set; } = BotDifficulty.Medium;
 		public bool IsBoosting => _enemy != null && _enemy.IsBoosting;
 
@@ -124,6 +119,15 @@ namespace PlanetIO
 			_baseNormalSpeed = _normalSpeed;
 
 			_awareness = new EnemyAwareness();
+			_boost = new EnemyBoost(_enemy, _enemyTransform);
+			_dash = new EnemyDash(
+				_dashChance,
+				_dashDuration,
+				_minimumDashInterval,
+				_maximumDashInterval,
+				_smoothTurnSpeed,
+				_dashTurnSpeed
+			);
 		}
 
 		public BotPersonality Personality { get; private set; }
@@ -157,7 +161,7 @@ namespace PlanetIO
 				ApplyPersonality(BotTuning.PersonalityFor(NetworkObjectId));
 				ApplyDifficulty();
 				_thinkTimeRemaining = Random.Range(0f, _thinkInterval);
-				InitializeDashing();
+				_dash.Initialize();
 				EnterRoaming();
 			}
 		}
@@ -218,7 +222,7 @@ namespace PlanetIO
 			}
 
 			UpdateBoost(deltaTime);
-			float turnSpeed = UpdateTurnSpeed(deltaTime);
+			float turnSpeed = _dash.UpdateTurnSpeed(deltaTime);
 			UpdateDirection(deltaTime, turnSpeed);
 			Move();
 			RotateTowardsDirection(deltaTime, turnSpeed);
@@ -254,81 +258,26 @@ namespace PlanetIO
 
 		private void StopBoost()
 		{
-			_boostRemaining = 0f;
-			_boostTick = 0f;
-			_enemy?.SetBoosting(false);
+			_boost?.Stop();
 		}
 
 		private void UpdateBoost(float deltaTime)
 		{
-			_boostCooldown = Mathf.Max(0f, _boostCooldown - deltaTime);
-			bool evading = State == MovementState.Evading;
 			bool hunting = State == MovementState.Hunting &&
 				_targetPlanet != null &&
 				_targetPlanet.IsSpawned &&
 				!_targetPlanet.IsHiddenFromRivals &&
 				_enemy.CanDevour(_targetPlanet);
-			float distance = hunting ? Vector2.Distance(transform.position, _targetPlanet.transform.position) : 0f;
-			bool wanted = BotDifficultyRules.ShouldBoost(
+
+			_boost.Update(
+				deltaTime,
 				Difficulty,
-				evading,
-				hunting,
-				_enemy.Capacity,
-				Mathf.Max(_enemy.InitialCapacity, _enemy.MinCapacity),
-				hunting ? _targetPlanet.Capacity : 0f,
-				distance,
-				Vector2.Dot(Direction, _desiredDirection)
-			);
-			if (_boostRemaining <= 0f && _boostCooldown <= 0f && wanted)
-			{
-				_boostRemaining = _difficultyTuning.BoostSeconds;
-				_boostCooldown = _boostRemaining + _difficultyTuning.BoostCooldown;
-				_boostTick = 0f;
-			}
-
-			if (!wanted || _boostRemaining <= 0f)
-			{
-				StopBoost();
-
-				return;
-			}
-
-			_boostRemaining = Mathf.Max(0f, _boostRemaining - deltaTime);
-			_boostTick -= deltaTime;
-			if (_boostTick <= 0f)
-			{
-				if (!_enemy.TrySpendBoostMass(out float spent))
-				{
-					StopBoost();
-
-					return;
-				}
-
-				_boostTick += BotDifficultyRules.BoostTickSeconds;
-				DropBoostFood(spent);
-			}
-
-			_enemy.SetBoosting(_boostRemaining > 0f);
-		}
-
-		private void DropBoostFood(float spent)
-		{
-			if (_foodSpawner == null)
-			{
-				return;
-			}
-
-			if (_boostDropPoint == null)
-			{
-				_boostDropPoint = new GameObject("BoostDropPoint").transform;
-				_boostDropPoint.SetParent(transform, false);
-			}
-
-			_enemy.DropBoostFood(
+				_difficultyTuning,
+				State == MovementState.Evading,
+				hunting ? _targetPlanet : null,
+				Vector2.Dot(Direction, _desiredDirection),
 				_foodSpawner,
-				_boostDropPoint,
-				Direction,
-				spent * BotDifficultyRules.BoostFoodFraction
+				Direction
 			);
 		}
 
@@ -340,8 +289,7 @@ namespace PlanetIO
 			}
 
 			StopMovement();
-			StopBoost();
-			_boostCooldown = 0f;
+			_boost.Reset();
 			_targetPlanet = null;
 			ResetMoonRaid();
 			ApplyDifficulty();
@@ -349,7 +297,7 @@ namespace PlanetIO
 			Direction = Constants.GetRandomDirection();
 			_desiredDirection = Direction;
 			_thinkTimeRemaining = Random.Range(0f, _thinkInterval);
-			InitializeDashing();
+			_dash.Initialize();
 			EnterRoaming();
 		}
 
@@ -365,49 +313,7 @@ namespace PlanetIO
 			State = MovementState.Evading;
 			_stateTimeRemaining = _evasionDuration;
 
-			if (_dashEnabled)
-			{
-				StartDash();
-			}
-		}
-
-		private void InitializeDashing()
-		{
-			_dashEnabled = Random.value < _dashChance;
-			_dashTimeRemaining = 0f;
-			_nextDashDelay = NextDashDelay();
-		}
-
-		private float NextDashDelay() => Random.Range(
-			_minimumDashInterval,
-			Mathf.Max(_minimumDashInterval, _maximumDashInterval)
-		);
-
-		private void StartDash()
-		{
-			_dashTimeRemaining = _dashDuration;
-			_nextDashDelay = NextDashDelay();
-		}
-
-		private float UpdateTurnSpeed(float deltaTime)
-		{
-			if (_dashEnabled)
-			{
-				if (_dashTimeRemaining > 0f)
-				{
-					_dashTimeRemaining = Mathf.Max(0f, _dashTimeRemaining - deltaTime);
-				}
-				else
-				{
-					_nextDashDelay -= deltaTime;
-					if (_nextDashDelay <= 0f)
-					{
-						StartDash();
-					}
-				}
-			}
-
-			return EnemyDecisionRules.GetTurnSpeed(_smoothTurnSpeed, _dashTurnSpeed, _dashTimeRemaining);
+			_dash.Trigger();
 		}
 
 		private void Think()

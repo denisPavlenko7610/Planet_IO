@@ -151,7 +151,7 @@ namespace PlanetIO
 			return food;
 		}
 
-		private static float DroppedSize(float nutrition) => Mathf.Clamp(0.7f + nutrition * 10f, 0.7f, 1.6f);
+		internal static float DroppedSize(float nutrition) => Mathf.Clamp(0.7f + nutrition * 10f, 0.7f, 1.6f);
 
 		public static int GetLootItemCount(float capacity) => Mathf.Clamp(Mathf.RoundToInt(capacity * 20f), 4, 30);
 
@@ -286,104 +286,6 @@ namespace PlanetIO
 
 				pile.PublishedId = SpawnDropped(pile.Position, pile.Nutrition, loot, DroppedSize(pile.Nutrition)).Id;
 				count++;
-			}
-		}
-
-		private sealed class PendingPile
-		{
-			public Vector2 Position { get; }
-			public float Nutrition { get; set; }
-			public ulong PublishedId { get; set; }
-
-			public PendingPile(Vector2 position)
-			{
-				Position = position;
-			}
-		}
-
-		private sealed class PendingPiles
-		{
-			private readonly Dictionary<int, PendingPile> _bySector = new();
-			private readonly Queue<int> _sectors = new();
-
-			public int Count => _sectors.Count;
-
-			public PendingPile Add(int sector, Vector2 position, float nutrition)
-			{
-				if (!_bySector.TryGetValue(sector, out PendingPile pile))
-				{
-					pile = new PendingPile(position);
-					_bySector.Add(sector, pile);
-					_sectors.Enqueue(sector);
-				}
-
-				pile.Nutrition += nutrition;
-
-				return pile;
-			}
-
-			public bool TryTake(out PendingPile pile)
-			{
-				pile = null;
-
-				return _sectors.TryDequeue(out int sector) && _bySector.Remove(sector, out pile);
-			}
-		}
-
-		private sealed class LootDrop : ILootDrop
-		{
-			private readonly FoodSpawner _spawner;
-			private readonly List<ulong> _ids;
-			private PendingPile _pending;
-			private float _contribution;
-
-			public LootDrop(FoodSpawner spawner, int count)
-			{
-				_spawner = spawner;
-				_ids = new List<ulong>(count);
-			}
-
-			public void Add(FoodRecord food) => _ids.Add(food.Id);
-
-			public void Defer(PendingPile pile, float nutrition)
-			{
-				_pending = pile;
-				_contribution = nutrition;
-			}
-
-			public void Discard()
-			{
-				foreach (ulong id in _ids)
-				{
-					FoodRecord food = _spawner._world.Find(id);
-					if (food != null)
-					{
-						_spawner.Respawn(food);
-					}
-				}
-
-				_ids.Clear();
-				if (_pending == null)
-				{
-					return;
-				}
-
-				_pending.Nutrition = Mathf.Max(0f, _pending.Nutrition - _contribution);
-				FoodRecord published = _spawner._world.Find(_pending.PublishedId);
-				if (published != null)
-				{
-					if (_pending.Nutrition <= 0.000001f)
-					{
-						_spawner.Respawn(published);
-					}
-					else
-					{
-						published.SetNutrition(_pending.Nutrition);
-						published.Capacity = DroppedSize(_pending.Nutrition);
-					}
-				}
-
-				_pending = null;
 			}
 		}
 	}

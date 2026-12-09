@@ -202,34 +202,20 @@ namespace PlanetIO
 				return false;
 			}
 
-			Vector2 center = transform.position;
-			float bodyRadius = BodyRadius;
-			float threatRadius = radius * 1.5f + MoonRules.MoonRadius(bodyRadius) + MoonRules.BotThreatMargin;
-			float bestDistanceSquared = threatRadius * threatRadius;
-			double time = OrbitClock.Now;
-			float phase = MoonPhaseDegrees;
-			int slots = _moons.Slots;
-			bool found = false;
+			MoonRing ring = CurrentMoonRing;
+			float threatRadius = radius * 1.5f + ring.MoonRadius + MoonRules.BotThreatMargin;
 
-			for (int index = 0; index < slots; index++)
-			{
-				if (!_moons.IsAlive(index))
-				{
-					continue;
-				}
-
-				Vector2 position = MoonRules.Position(center, bodyRadius, index, slots, time, phase, MoonOrbitMultiplier, MoonOrbitSpeedMultiplier);
-				float distanceSquared = (position - point).sqrMagnitude;
-				if (distanceSquared <= bestDistanceSquared)
-				{
-					bestDistanceSquared = distanceSquared;
-					moonPosition = position;
-					found = true;
-				}
-			}
-
-			return found;
+			return MoonGeometry.TryFindNearest(ring, point, threatRadius, OrbitClock.Now, out moonPosition);
 		}
+
+		private MoonRing CurrentMoonRing => new(
+			transform.position,
+			BodyRadius,
+			_moons.Slots,
+			_moons.AliveMask,
+			MoonPhaseDegrees,
+			MoonOrbitMultiplier,
+			MoonOrbitSpeedMultiplier);
 
 		private void InitializeMoons()
 		{
@@ -328,21 +314,18 @@ namespace PlanetIO
 
 		private void ResolveMoonContacts()
 		{
-			Vector2 center = transform.position;
-			float bodyRadius = BodyRadius;
-			float moonRadius = MoonRules.MoonRadius(bodyRadius);
+			MoonRing ring = CurrentMoonRing;
+			float moonRadius = ring.MoonRadius;
 			double time = OrbitClock.Now;
-			float phase = MoonPhaseDegrees;
-			int slots = _moons.Slots;
 
-			for (int index = 0; index < slots; index++)
+			for (int index = 0; index < ring.Slots; index++)
 			{
 				if (!_moons.IsAlive(index))
 				{
 					continue;
 				}
 
-				Vector2 position = MoonRules.Position(center, bodyRadius, index, slots, time, phase, MoonOrbitMultiplier, MoonOrbitSpeedMultiplier);
+				Vector2 position = ring.PositionOf(index, time);
 				int count = Physics2D.OverlapCircle(position, moonRadius, _moonFilter, _moonContacts);
 
 				for (int contact = 0; contact < count; contact++)
@@ -452,7 +435,8 @@ namespace PlanetIO
 					continue;
 				}
 
-				if (TryFindMoonClash(other, time, out Vector2 clashPoint, out int ownMoon, out int otherMoon))
+				if (MoonGeometry.TryFindClash(
+					CurrentMoonRing, other.CurrentMoonRing, time, out int ownMoon, out int otherMoon, out Vector2 clashPoint))
 				{
 					StartMoonClash(other, clashPoint, ownMoon, otherMoon);
 
@@ -463,56 +447,6 @@ namespace PlanetIO
 
 		private bool CanClashMoons =>
 			IsServer && IsSpawned && IsCombatActive && !IsHarmImmune && _clashCooldown <= 0f && _moons.AliveMask != 0;
-
-		private bool TryFindMoonClash(PlanetBody other, double time, out Vector2 clashPoint, out int ownMoon, out int otherMoon)
-		{
-			clashPoint = default;
-			ownMoon = otherMoon = -1;
-			Vector2 centerA = transform.position;
-			Vector2 centerB = other.transform.position;
-			float radiusA = BodyRadius;
-			float radiusB = other.BodyRadius;
-			float reach = MoonExtent + other.MoonExtent;
-			if ((centerA - centerB).sqrMagnitude > reach * reach)
-			{
-				return false;
-			}
-
-			float limit = MoonRules.MoonRadius(radiusA) + MoonRules.MoonRadius(radiusB);
-			float limitSquared = limit * limit;
-			float phaseA = MoonPhaseDegrees;
-			float phaseB = other.MoonPhaseDegrees;
-
-			for (int a = 0; a < _moons.Slots; a++)
-			{
-				if (!_moons.IsAlive(a))
-				{
-					continue;
-				}
-
-				Vector2 positionA = MoonRules.Position(centerA, radiusA, a, _moons.Slots, time, phaseA, MoonOrbitMultiplier, MoonOrbitSpeedMultiplier);
-
-				for (int b = 0; b < other._moons.Slots; b++)
-				{
-					if (!other._moons.IsAlive(b))
-					{
-						continue;
-					}
-
-					Vector2 positionB = MoonRules.Position(centerB, radiusB, b, other._moons.Slots, time, phaseB, other.MoonOrbitMultiplier, other.MoonOrbitSpeedMultiplier);
-					if ((positionA - positionB).sqrMagnitude <= limitSquared)
-					{
-						ownMoon = a;
-						otherMoon = b;
-						clashPoint = (positionA + positionB) * 0.5f;
-
-						return true;
-					}
-				}
-			}
-
-			return false;
-		}
 
 		private void StartMoonClash(PlanetBody other, Vector2 clashPoint, int ownMoon, int otherMoon)
 		{

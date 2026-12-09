@@ -6,13 +6,6 @@ namespace PlanetIO
 {
 	public sealed class RunResultService : IRunStats, IStartable, ITickable, IDisposable
 	{
-		private enum ReviveAction
-		{
-			None,
-			Continue,
-			PlayAgain
-		}
-
 		public sealed class Result
 		{
 			public Result(
@@ -43,23 +36,11 @@ namespace PlanetIO
 		private readonly IProgressionService _progression;
 		private readonly IRewardedAdsService _ads;
 		private readonly IAnalyticsService _analytics;
+		private readonly RunStatsTracker _stats;
 		private Player _player;
 		private Result _result;
 		private float _personalRecordPeak;
-		private long _runId;
-		private int _runIndex;
-		private float _duration;
-		private float _peakCapacity;
-		private int _peakTier = TierRules.MinTier;
-		private int _lastTier = TierRules.MinTier;
-		private int _kills;
-		private int _perksPicked;
-		private bool _usedEasyDifficulty;
-		private ushort _lastPerkMask;
-		private bool _continueUsed;
-		private ReviveAction _pendingRevive;
-		private bool _dustPending;
-		private bool _dustClaimed;
+		private readonly RunRevivalGate _gate = new();
 
 		public RunResultService(
 			IPlayerProfileService profile,
@@ -75,6 +56,7 @@ namespace PlanetIO
 			_progression = progression;
 			_ads = ads;
 			_analytics = analytics;
+			_stats = new RunStatsTracker(analytics);
 		}
 
 		public Result CurrentResult => _result;
@@ -83,14 +65,7 @@ namespace PlanetIO
 		public event Action DefeatHidden;
 		public event Action<int> DustDoubled;
 
-		public RunSummary Current => new(
-			_runId,
-			_duration,
-			Constants.CapacityToScore(_peakCapacity),
-			_peakTier,
-			_kills,
-			_perksPicked,
-			_usedEasyDifficulty);
+		public RunSummary Current => _stats.Current;
 
 		public string KillerName { get; private set; }
 
@@ -117,30 +92,19 @@ namespace PlanetIO
 				return;
 			}
 
-			if (_pendingRevive == ReviveAction.PlayAgain)
+			if (_gate.IsPlayAgainPending)
 			{
 				CompletePlayAgain();
 			}
 
-			_duration += Time.deltaTime;
-			_usedEasyDifficulty |= _player.DifficultyLevel == BotDifficulty.Easy;
+			_stats.Advance(Time.deltaTime, _player.DifficultyLevel);
 		}
 
 		public void BeginRun()
 		{
-			_runId = Math.Max(_runId + 1, DateTime.UtcNow.Ticks);
-			_runIndex++;
-			_duration = 0f;
-			_peakCapacity = _player != null ? _player.Capacity : 0f;
-			_peakTier = _player != null ? Mathf.Max(TierRules.MinTier, _player.Tier) : TierRules.MinTier;
-			_lastTier = _peakTier;
-			_kills = 0;
-			_perksPicked = 0;
-			_usedEasyDifficulty = _player != null && _player.DifficultyLevel == BotDifficulty.Easy;
-			_lastPerkMask = 0;
 			KillerName = null;
 			KillerTier = 0;
-			_analytics.Track(AnalyticsEvents.RunStart, ("run_index", _runIndex));
+			_stats.Begin(_player);
 		}
 
 		private void BindPlayer(Player player)
@@ -159,7 +123,7 @@ namespace PlanetIO
 			ClearResult();
 			_player = player;
 			_personalRecordPeak = 0f;
-			_continueUsed = false;
+			_gate.ResetContinue();
 			if (_player == null)
 			{
 				return;
@@ -183,19 +147,18 @@ namespace PlanetIO
 
 		public void PlayAgain()
 		{
-			if (_result == null || _player == null || _pendingRevive != ReviveAction.None)
+			if (_result == null || _player == null || !_gate.TryBeginPlayAgain())
 			{
 				return;
 			}
 
-			_pendingRevive = ReviveAction.PlayAgain;
 			_player.RespawnRpc();
 		}
 
 		private void CompletePlayAgain()
 		{
 			_personalRecordPeak = _player.Capacity;
-			_continueUsed = false;
+			_gate.ResetContinue();
 			BeginRun();
 			ClearResult();
 		}
@@ -204,12 +167,11 @@ namespace PlanetIO
 		{
 			Result result = _result;
 
-			if (result == null || _player == null || _continueUsed || _pendingRevive != ReviveAction.None)
+			if (result == null || _player == null || !_gate.TryBeginContinue())
 			{
 				return;
 			}
 
-			_pendingRevive = ReviveAction.Continue;
 			_ads.Show(granted => OnContinueAdFinished(result, granted));
 		}
 
@@ -221,14 +183,12 @@ namespace PlanetIO
 				return;
 			}
 
+			_gate.FinishContinue(granted);
 			if (!granted)
 			{
-				_pendingRevive = ReviveAction.None;
-
 				return;
 			}
 
-			_continueUsed = true;
 			_player.ContinueRpc();
 		}
 
@@ -236,12 +196,11 @@ namespace PlanetIO
 		{
 			Result result = _result;
 
-			if (result == null || _dustPending || _dustClaimed || _pendingRevive == ReviveAction.PlayAgain || result.Reward.DustGained <= 0)
+			if (result == null || !_gate.TryBeginDoubleDust(result.Reward.DustGained))
 			{
 				return;
 			}
 
-			_dustPending = true;
 			_ads.Show(granted => OnDoubleDustAdFinished(result, granted));
 		}
 
@@ -253,13 +212,12 @@ namespace PlanetIO
 				return;
 			}
 
-			_dustPending = false;
+			_gate.FinishDoubleDust(granted);
 			if (!granted)
 			{
 				return;
 			}
 
-			_dustClaimed = true;
 			_progression.AddDust(result.Reward.DustGained);
 			DustDoubled?.Invoke(result.Reward.DustGained * DustRules.DoubleMultiplier);
 		}
@@ -273,7 +231,7 @@ namespace PlanetIO
 
 			int score = Constants.CapacityToScore(Mathf.Max(_personalRecordPeak, _player.Capacity));
 			_profile.SubmitScore(score);
-			bool canContinue = !_continueUsed && _ads.CanShowAd;
+			bool canContinue = !_gate.ContinueUsed && _ads.CanShowAd;
 			if (canContinue)
 			{
 				_analytics.Track(AnalyticsEvents.AdOffered, ("placement", "continue"));
@@ -295,9 +253,7 @@ namespace PlanetIO
 		{
 			bool hadResult = _result != null;
 			_result = null;
-			_pendingRevive = ReviveAction.None;
-			_dustPending = false;
-			_dustClaimed = false;
+			_gate.ClearPending();
 			if (hadResult)
 			{
 				DefeatHidden?.Invoke();
@@ -311,54 +267,32 @@ namespace PlanetIO
 				_personalRecordPeak = Mathf.Max(_personalRecordPeak, capacity);
 			}
 
-			if (!_player.IsDefeated)
-			{
-				_peakCapacity = Mathf.Max(_peakCapacity, capacity);
-			}
+			_stats.TrackCapacity(capacity, _player.IsDefeated);
 		}
 
 		private void OnKilled(string victimName, int score)
 		{
-			_kills++;
+			_stats.CountKill();
 		}
 
 		private void OnTierChanged(int tier)
 		{
-			if (tier > _lastTier)
-			{
-				_analytics.Track(AnalyticsEvents.TierUp, ("tier", tier), ("time_in_run_s", Mathf.RoundToInt(_duration)));
-			}
-
-			_lastTier = tier;
-			_peakTier = Mathf.Max(_peakTier, tier);
+			_stats.TrackTier(tier);
 		}
 
 		private void OnPerksChanged(ushort mask)
 		{
-			ushort added = (ushort)(mask & ~_lastPerkMask);
-			for (int id = 0; id < PerkRules.Count; id++)
-			{
-				if ((added & (1 << id)) != 0)
-				{
-					_perksPicked++;
-					_analytics.Track(AnalyticsEvents.PerkPicked, ("perk_id", id), ("tier", _lastTier));
-				}
-			}
-
-			_lastPerkMask = mask;
+			_stats.TrackPerks(mask);
 		}
 
 		private void OnPerkOfferShown(PerkId[] perks, float seconds)
 		{
-			_analytics.Track(
-				AnalyticsEvents.PerkOffered,
-				("tier", _lastTier),
-				("perk_ids", string.Join(",", Array.ConvertAll(perks, perk => (int)perk))));
+			_stats.TrackPerkOffer(perks);
 		}
 
 		private void OnRevived()
 		{
-			if (_pendingRevive == ReviveAction.PlayAgain)
+			if (_gate.IsPlayAgainPending)
 			{
 				return;
 			}

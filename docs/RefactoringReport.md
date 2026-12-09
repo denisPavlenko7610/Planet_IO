@@ -8,15 +8,14 @@ pools, input and world systems. No new mechanics, no balance changes.
 | Check                         | Result                                                                                         |
 |-------------------------------|------------------------------------------------------------------------------------------------|
 | Editor compile                | Passed, no errors (script recompile via the Unity CLI)                                         |
-| EditMode                      | 623 of 623 passed (620 existing, 1 new world-day test, 2 new architecture tests)               |
-| PlayMode (full)               | 105 of 105 passed, 180 s                                                                       |
+| EditMode                      | 645 of 645 passed (620 existing, 25 new: world day, architecture, moon geometry, pending piles, session attempts, revival gate) |
+| PlayMode (full)               | 105 of 105 passed, 182 s (re-run after the fifth round)                                        |
 | Android build and device run  | Not done                                                                                       |
 | WebGL build and browser run   | Not done                                                                                       |
 | Real UGS and Relay session    | Not done (loopback NGO and fakes only)                                                         |
 | Growth pace playtest          | Not done; no size, speed, zoom or magnet rules were changed                                    |
 
-The PlayMode suite was run once in full on the final code. After it, only an EditMode architecture test and docs were
-added, and EditMode was re-run in full.
+Both suites were run in full on the final code, after the fifth round of extractions.
 
 ## Bugs fixed
 
@@ -36,7 +35,8 @@ added, and EditMode was re-run in full.
 | 12 | UI | `SettingsView.CreateFill` added a duplicate child on re-init | Reuses the existing fill |
 | 13 | World | Wormhole cooldown table grew without bound | Expired entries pruned |
 | 14 | World | Events and tutorial scanned the whole scene for comets (`FindObjectsByType`) | Injected `ObjectPool<Comet>.Created`; an architecture test forbids new scene-wide lookups |
-| 15 | Build | The baseline did not compile after the UnityTemplates upgrade (`ISettingsStore` removed) | Moved to `IKeyValueStore` and `PlayerPrefsKeyValueStore` with the same key format |
+| 15 | Async | `AdMobRewardedService.ReloadAfterDelayAsync` and `MobileRuntimeService.ReleaseUnusedResourcesAsync` could leave an exception unobserved | Both catch and log |
+| 16 | Build | The baseline did not compile after the UnityTemplates upgrade (`ISettingsStore` removed) | Moved to `IKeyValueStore` and `PlayerPrefsKeyValueStore` with the same key format |
 
 ## Structure changes
 
@@ -56,15 +56,22 @@ The correctness work added code. Production line counts for the main files, befo
 
 | File | Before | After |
 |------|--------|-------|
-| `NetworkSessionService` | 675 | 795 |
+| `NetworkSessionService` (+ `RoomAdmission` 70, `SceneLoadProgress` 80, `SessionAttempts` 48 in Core) | 675 | 721 (+198) |
+| `RunResultService` (+ `RunStatsTracker` 102, `RunRevivalGate` 85 and `RevivalRequest` 9 in Core) | 385 | 319 (+196) |
+| `EnemyMovement` (+ `EnemyBoost` 110, `EnemyDash` 80) | 591 | 496 (+190) |
+| `PlanetBody.Moons` (+ `MoonRing` 61, `MoonGeometry` 80 in Core) | 539 | 473 (+141) |
+| `FoodSpawner` (+ `LootDrop` 65, `PendingPile` 18, `PendingPiles` 34 in Core) | 390 | 292 (+117) |
 | `GameFlowService` | 229 | 240 |
 | `NetworkPlayerSpawner` | 106 | 147 |
 | `InputPlayerSystem` | 68 | 90 |
 | `WorldDirector` (+ visuals) | 399 (+289 in two partials) | 447 (+289 in two classes) |
 
 Across 36 changed C# files the diff is +954 and -499 lines including tests. The goal of smaller classes was not
-reached for `NetworkSessionService`; the plan is in [KnownIssues.md](KnownIssues.md). Production class count grew by
-three small types (`WorldFeatureView`, `BlackHoleVisual` replacing a nested class, `WorldEventPhase`).
+fully reached for `NetworkSessionService`: a second round moved host-side admission into `RoomAdmission`, loading
+progress into `SceneLoadProgress` and run statistics into `RunStatsTracker` without changing behavior, and the plan for
+the rest is in [KnownIssues.md](KnownIssues.md). Production type count grew by sixteen small types (`WorldFeatureView`,
+`BlackHoleVisual` replacing a nested class, `WorldEventPhase`, `RoomAdmission`, `SceneLoadProgress`, `RunStatsTracker`,
+`EnemyBoost`, `EnemyDash`, `MoonRing`, `MoonGeometry`, `LootDrop`, `PendingPile`, `PendingPiles`, `SessionAttempts`, `RunRevivalGate`, `RevivalRequest`).
 
 ## Removed code
 
@@ -76,7 +83,10 @@ comet lookups.
 ## Added tests
 
 `WorldSeedRules_DayNumberCountsUtcDaysSinceUnixEpoch`, `RuntimeSources_LookUpSceneObjectsOnlyToFindTheGameScope`,
-`CoreSources_DoNotDependOnNetworkingInjectionOrScenes`, plus updated `GameFlowServiceTests`, `ConnectionApprovalTests`,
+`CoreSources_DoNotDependOnNetworkingInjectionOrScenes`, six `MoonGeometryTests` (nearest moon in range, broken moons
+ignored, clash midpoint, out-of-reach bodies, empty rings, slot bounds), four `PendingPilesTests` (merge by sector,
+first-seen order, empty take, fresh pile after a take), five `SessionAttemptsTests` (supersede, invalidate, dispose),
+seven `RunRevivalGateTests` (one request at a time, declined and granted continue, double dust once, reset), plus updated `GameFlowServiceTests`, `ConnectionApprovalTests`,
 `FoodNetworkTests` and `GameFlowTests.World` for the new constructors and fields, and `FakeNetworkSession` and
 `FakePlayerRegistry` doubles.
 
@@ -84,7 +94,9 @@ comet lookups.
 
 - No code comments or XML docs were added (project rule); documentation is in `docs/`.
 - Statics were kept where converting them broke more than it fixed ([Architecture.md](Architecture.md)).
-- Player, PlanetBody, EnemyMovement, FoodSpawner and RunResultService were reviewed but not decomposed.
+- `Player` and the strike resolution in `PlanetBody` were reviewed and left as they are (reasons in
+  [KnownIssues.md](KnownIssues.md)). `NetworkSessionService`, `RunResultService`, `EnemyMovement`, `PlanetBody.Moons`
+  and `FoodSpawner` were partly decomposed in the later rounds.
 - Namespaces were not bulk-changed.
 - No commit was made. The git index is corrupt in this working copy; `git read-tree HEAD` repairs it.
 - The existing `docs/GDD.md` was updated first for the design-level change (shared world day, protocol 9).

@@ -1083,6 +1083,15 @@ rewards and death; the persisted haptics toggle controls all these calls.
   ends in `Offline` or `Failed`, never in `ShuttingDown`. See `docs/Networking.md` and `docs/Lifecycle.md`.
 - Keep pools creation-only. The spawner takes an inactive object, sets its state, then activates and spawns it.
   Systems that need the live comets read `ObjectPool<Comet>.Created`.
+- Keep the moon ring geometry (nearest moon in range, moon-against-moon clash search) in Core (`MoonRing`,
+  `MoonGeometry`) with EditMode tests. `PlanetBody.Moons` decides when to look and what a hit does, and keeps the
+  network variables and the impact RPC.
+- Keep session attempt bookkeeping (`SessionAttempts`) and the Continue, Play Again and Double Dust state
+  (`RunRevivalGate`) in Core with EditMode tests. `NetworkSessionService` and `RunResultService` own the wiring.
+- Keep the queue of food piles waiting for a free drop slot (`PendingPiles`) in Core with EditMode tests. `FoodSpawner`
+  publishes them, and `LootDrop` takes back the loot a defeated player dropped when that player continues the run.
+- Keep bot boost and dash timing in plain helpers (`EnemyBoost`, `EnemyDash`) owned by `EnemyMovement`. The serialized
+  tuning fields stay on the component.
 - Split `WorldDirector` (rules, server effects, timing) from `WorldFeatureView` (stars, nebulae, wormholes and the
   black hole visual). The director builds the map once the host publishes the world day and never needs a visual root.
 - Group core rules by feature and use the world bounds type as
@@ -1426,9 +1435,9 @@ boost numbers remain hypotheses for playtests.
 
 ### Stabilization pass verification (December 8, 2026)
 
-After the network lifecycle, match flow, pool, input and world-director changes, the Editor compiled cleanly, all 623
-EditMode tests passed and the full PlayMode suite passed 105 of 105 (180 s). New tests cover the world day number and two
-source-structure rules. Not done: an Android device run, a WebGL build and browser run, a real UGS and Relay session, and
+After the network lifecycle, match flow, pool, input and world-director changes, the Editor compiled cleanly, all 645
+EditMode tests passed and the full PlayMode suite passed 105 of 105 (182 s). New tests cover the world day number, two
+source-structure rules, the moon ring geometry, the pending food piles, session attempts and the run revival gate. Not done: an Android device run, a WebGL build and browser run, a real UGS and Relay session, and
 a growth-pace playtest (no size, speed, zoom or magnet rule changed). The online protocol moved to `planet-io/9`
 because the world day is now host-owned. Details: [RefactoringReport.md](RefactoringReport.md).
 

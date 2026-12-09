@@ -20,7 +20,7 @@ Rules:
 
 1. A new session can start only from `Offline` or `Failed`, while NGO is not listening and no shutdown is running.
    A second request is rejected without touching the live session or its failure status.
-2. Each start creates an **attempt**: an incremented attempt id and a `CancellationTokenSource`. The NGO handler
+2. Each start creates an **attempt**: an incremented attempt id and a `CancellationTokenSource`, both held by `SessionAttempts` (Core). The NGO handler
    receives the token. Any result that arrives for an attempt that is no longer current leaves its own UGS session and
    is dropped.
 3. `State == ShuttingDown` is the only representation of teardown. There are no separate "connecting" or "shutdown
