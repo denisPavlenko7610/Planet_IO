@@ -80,14 +80,9 @@ namespace PlanetIO.Bootstrap
 					resolver.Resolve<SceneCatalog>()),
 				Lifetime.Singleton)
 				.As<ISceneFlow>();
-#if UNITY_WEBGL && !UNITY_EDITOR
-			builder.Register<SaveStore>(_ => new SaveStore(new BrowserSaveStorage(), new UnityJsonSaveSerializer()),
-				Lifetime.Singleton);
-#else
 			builder.Register<SaveStore>(_ => new SaveStore(
 				Path.Combine(Application.persistentDataPath, "Saves")
 				), Lifetime.Singleton);
-#endif
 			builder.Register<PlayerProfileService>(Lifetime.Singleton).AsSelf().As<IPlayerProfileService>();
 			builder.Register<LocalAnalyticsService>(Lifetime.Singleton).AsSelf().As<IAnalyticsService>();
 			builder.Register<ProgressionService>(Lifetime.Singleton).AsSelf().As<IProgressionService>();
@@ -95,10 +90,6 @@ namespace PlanetIO.Bootstrap
 			builder.Register<IKeyValueStore>(_ => new PlayerPrefsKeyValueStore(GameSettingKeys.StorePrefix), Lifetime.Singleton);
 			builder.Register<SettingsService>(Lifetime.Singleton).As<ISettingsService>();
 			builder.RegisterEntryPoint<GameSettingsApplier>();
-#if UNITY_WEBGL && !UNITY_EDITOR
-			builder.Register<ILocalizationService>(_ => new LocalizationService(new WebEnglishLocalizationProvider()),
-				Lifetime.Singleton);
-#else
 			builder.Register<UnityLocalizationProvider>(_ =>
 			{
 				UnityLocalizationProvider provider = new(new LocalizedStringTable(LocalizationKeys.TableName));
@@ -113,17 +104,12 @@ namespace PlanetIO.Bootstrap
 
 				return new LocalizationService(provider);
 			}, Lifetime.Singleton);
-#endif
 			builder.Register<SettingsRoomPreferences>(Lifetime.Singleton).As<IRoomPreferences>();
 			builder.Register<AddressableContentService>(Lifetime.Singleton).As<IContentInitializationService>();
 			builder.RegisterInstance(_sfxCatalog);
 			builder.RegisterInstance(_skinCatalog);
 			builder.Register<SfxPlayer>(Lifetime.Singleton).As<ISfxPlayer>();
-#if UNITY_WEBGL && !UNITY_EDITOR
-			builder.Register<UnavailableAdsService>(Lifetime.Singleton).As<IRewardedAdsService>().As<IAdPrivacyService>();
-#else
 			builder.Register<AdMobRewardedService>(Lifetime.Singleton).AsSelf().As<IRewardedAdsService>().As<IAdPrivacyService>();
-#endif
 			builder.Register<ServiceStateService>(Lifetime.Singleton).As<IServiceStateService>();
 			builder.Register<PlayGamesService>(Lifetime.Singleton).As<IPlayGamesService>();
 			builder.Register<PlayReviewService>(Lifetime.Singleton).As<IReviewService>();
@@ -131,9 +117,7 @@ namespace PlanetIO.Bootstrap
 			builder.Register<CloudSyncService>(Lifetime.Singleton).As<ICloudSyncService>();
 			builder.Register<PostRunService>(Lifetime.Singleton).As<IPostRunService>();
 			builder.Register<RunCompletionService>(Lifetime.Singleton).As<IRunCompletionService>();
-#if !UNITY_WEBGL || UNITY_EDITOR
 			builder.RegisterEntryPoint<AddressableMusicService>();
-#endif
 			builder.RegisterEntryPoint<NetworkSessionService>()
 				.AsSelf()
 				.As<INetworkSessionService>();

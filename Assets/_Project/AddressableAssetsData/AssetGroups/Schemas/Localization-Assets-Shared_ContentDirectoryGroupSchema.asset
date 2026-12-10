@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Localization-Assets-Shared_ContentDirectoryGroupSchema
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.GroupSchemas.ContentDirectoryGroupSchema
   m_Group: {fileID: 11400000, guid: a3560e665cc49dc4b904b21c27bf1518, type: 2}
-  m_SchemaIsEnabled: 1
+  m_SchemaIsEnabled: 0
   m_IncludeInBuild: 1
   m_CatalogName: AddressablesMainContentCatalog
   m_SelectedPathPairIndex: 0

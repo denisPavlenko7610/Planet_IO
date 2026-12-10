@@ -3,9 +3,6 @@ using System;
 using System.Threading;
 using RD.Settings;
 using Unity.Netcode;
-#if UNITY_WEBGL && !UNITY_EDITOR
-using Unity.Netcode.Transports.SinglePlayer;
-#endif
 using Unity.Netcode.Transports.UTP;
 using Unity.Services.Multiplayer;
 using UnityEngine;
@@ -420,19 +417,10 @@ namespace PlanetIO.Infrastructure.Networking
 
 		private void UseLocalTransport()
 		{
-#if UNITY_WEBGL && !UNITY_EDITOR
-			if (!_networkManager.TryGetComponent(out SinglePlayerTransport transport))
-			{
-				transport = _networkManager.gameObject.AddComponent<SinglePlayerTransport>();
-			}
-
-			_networkManager.NetworkConfig.NetworkTransport = transport;
-#else
 			if (_networkManager.NetworkConfig.NetworkTransport is UnityTransport transport)
 			{
 				transport.SetConnectionData(LocalAddress, LocalPort);
 			}
-#endif
 		}
 
 		private void FailStart(string reason, SessionFailure failure = SessionFailure.ConnectionFailed)

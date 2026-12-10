@@ -98,7 +98,18 @@ namespace PlanetIO.Editor
 				options = BuildOptions.CleanBuildCache
 			};
 
-			BuildReport report = BuildPipeline.BuildPlayer(options);
+			bool splitApplicationBinary = PlayerSettings.Android.splitApplicationBinary;
+			BuildReport report;
+			try
+			{
+				PlayerSettings.Android.splitApplicationBinary = true;
+				report = BuildPipeline.BuildPlayer(options);
+			}
+			finally
+			{
+				PlayerSettings.Android.splitApplicationBinary = splitApplicationBinary;
+			}
+
 			if (report.summary.result != BuildResult.Succeeded)
 			{
 				throw new BuildFailedException($"Android build failed: {report.summary.result}");

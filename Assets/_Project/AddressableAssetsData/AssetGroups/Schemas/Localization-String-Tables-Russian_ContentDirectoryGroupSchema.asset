@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Localization-String-Tables-Russian_ContentDirectoryGroupSchema
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.GroupSchemas.ContentDirectoryGroupSchema
   m_Group: {fileID: 11400000, guid: 0b0682b625045d14dbb550eaa50d7d31, type: 2}
-  m_SchemaIsEnabled: 1
+  m_SchemaIsEnabled: 0
   m_IncludeInBuild: 1
   m_CatalogName: AddressablesMainContentCatalog
   m_SelectedPathPairIndex: 0

@@ -48,12 +48,14 @@ namespace PlanetIO.Tests
 			bool buildAppBundle = EditorUserBuildSettings.buildAppBundle;
 			bool exportProject = EditorUserBuildSettings.exportAsGoogleAndroidProject;
 			bool useCustomKeystore = PlayerSettings.Android.useCustomKeystore;
+			bool splitApplicationBinary = PlayerSettings.Android.splitApplicationBinary;
 
 			try
 			{
 				EditorUserBuildSettings.buildAppBundle = true;
 				EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
 				PlayerSettings.Android.useCustomKeystore = false;
+				PlayerSettings.Android.splitApplicationBinary = true;
 
 				BuildReport report = BuildPipeline.BuildPlayer(options);
 
@@ -63,6 +65,7 @@ namespace PlanetIO.Tests
 			finally
 			{
 				PlayerSettings.Android.useCustomKeystore = useCustomKeystore;
+				PlayerSettings.Android.splitApplicationBinary = splitApplicationBinary;
 				EditorUserBuildSettings.exportAsGoogleAndroidProject = exportProject;
 				EditorUserBuildSettings.buildAppBundle = buildAppBundle;
 			}

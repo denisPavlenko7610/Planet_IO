@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: PlanetIO_Audio_FastFollow
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: PlanetIO_Audio_FastFollow
+  m_GUID: 3d5e0c20a36c49feb06cf9a6e6e5ac27
+  m_SerializeEntries:
+  - m_GUID: 0f02cecb4dfe8844699b6bf4f224f1e5
+    m_Address: audio/space-echo
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: 5f972f8516250004cbf5f31ad289cd42
+    m_Address: audio/steller-dreams
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: 8da3dc51b9311b44cb0fd36eaf9850c1
+    m_Address: audio/exploration-theme
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: aa8fccab92908914b96d49b451413825
+    m_Address: audio/outer-space-loop
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 0f474d9b0c96be34a9ab594e70143f92, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 628416bf2d73407e95662186bd31deeb, type: 2}
+    - {fileID: 11400000, guid: a599b2d4be434fc690fba8070fa4af09, type: 2}
+    - {fileID: 11400000, guid: a6f85efa86134ad4a1379cb5bad61bf8, type: 2}
+    m_SchemaDisplayOrder:
+    - PlanetIO_Audio_FastFollow_PlayAssetDeliverySchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1
