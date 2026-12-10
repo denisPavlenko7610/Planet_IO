@@ -9,7 +9,8 @@
 - Ads: AdMob rewarded (continue, double dust) with UMP consent. Test ad units are used in debug builds.
 - Play Games, review and interstitial/remove-ads code is present and stays dormant until the ids are filled in
   `PlatformServiceIds`.
-- The Android build bumps the version code by itself. The signing password is entered by the user in the editor window,
+- Every player build increments the patch component of the app version shown in the main menu. The Android release
+  command separately bumps the Android version code. The signing password is entered by the user in the editor window,
   never by tooling.
 
 ## Verification state

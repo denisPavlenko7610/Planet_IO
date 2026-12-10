@@ -9,3 +9,4 @@ Modules/Framework/Attributes
 Modules/Framework/Localization
 Modules/Framework/Tutorials
 Modules/Presentation/Haptics
+EditorTools
