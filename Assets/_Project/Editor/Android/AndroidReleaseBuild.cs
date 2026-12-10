@@ -75,6 +75,7 @@ namespace PlanetIO.Editor
 			ApplyReleaseSettings();
 			ValidateRelease();
 			int versionCode = AndroidBuildVersion.PrepareForBuild();
+			ApplicationBuildVersion.IncrementPatch(PlayerSettings.bundleVersion);
 
 			string buildDirectory =
 				Path.GetFullPath(Path.Combine(Application.dataPath, "..", BuildDirectory));

@@ -1143,8 +1143,9 @@ rewards and death; the persisted haptics toggle controls all these calls.
   bot's threat priority explicit at the point of selection.
 
 Editor workflow (November 17, 2026): keep only `Build release AAB` and `Set signing password` in the
-`Planet IO > Android` menu. Release settings, icons, validation and version codes are handled automatically
-by the build command; remove the other project menu shortcuts while retaining their callable editor methods.
+`Planet IO > Android` menu. Release settings, icons, validation and Android version codes are handled automatically
+by the build command; before every player build, increment the patch component of the app version shown in the menu.
+Remove the other project menu shortcuts while retaining their callable editor methods.
 After validation succeeds, the AAB command clears `Builds/Android`, including old bundles, symbols and
 backup folders, before writing the new build. Other build directories are preserved.
 

@@ -24,6 +24,10 @@
   reference (then agar.io, Wormate.io, Snake.io). Adapt it to planets, moons and gravity, and record the decision in the
   GDD (section 5).
 - If a decision departs from Slither.io practice, record the reason next to the mechanic in the GDD.
+- [docs/GDD.md](docs/GDD.md) is ~141 KB: search the heading or mechanic name and read only that section, and read the
+  whole file only for a design-wide change. `docs/Architecture.md`, `CodingStandards.md`, `Testing.md` and
+  `KnownIssues.md` are small and can be read in full. Re-read the exact section before editing it and never cite a file
+  you only searched.
 
 ## Guardrails
 
@@ -47,3 +51,7 @@
 - Do not commit unless asked, and do not add co-author trailers.
 - Test commands and fixtures are in [docs/Testing.md](docs/Testing.md). Open risks and remaining work are in
   [docs/KnownIssues.md](docs/KnownIssues.md).
+
+## Asset selection
+
+- First search the project for existing assets and use suitable ones. Only if none fits should you download free assets that match the project's needs and visual direction; verify from the authoritative source that the license permits commercial use, and retain required attribution and license records.
