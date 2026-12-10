@@ -7,11 +7,10 @@ Status as of December 8, 2026, after the stabilization pass ([RefactoringReport.
 | # | Area | Issue | Impact | Suggested next step |
 |---|------|-------|--------|---------------------|
 | 1 | Persistence | A corrupt `player-profile` slot fails startup on purpose (`CorruptedSave_FailsStartupAndKeepsPayload`). The player stays on the boot scene with no menu | Rare, but unrecoverable without clearing app data | Product decision: show a recovery prompt (retry or reset, keeping the broken payload aside) |
-| 2 | Web | `BrowserSaveStorage` has no backup copy, so a corrupt slot cannot fall back | Rare data loss on Web | Add a backup key written before each save |
 | 3 | Network trust | `ContinueRpc` after a rewarded ad is not verified by the server. In multiplayer a modified client can revive once per life without the ad | Low (no currency involved) | Server-side cooldown or token, only if multiplayer revenue matters |
 | 4 | DI | `NetworkObjectDependencyInjector` finds the scope with `FindAnyObjectByType<GameLifetimeScope>()` | Works, runs only at object creation; hides a dependency | Register a scope reference in a small static holder owned by `GameLifetimeScope` |
 | 5 | Statics | `OrbitClock`, `MapFeatureField`, `GameVfx.Player`, `Player.DefeatAnnounced`, `ViewBounds`, `FoodViewScale` are global | Balanced today; a second concurrent match in one process would break | Move behind scoped services when a feature needs two matches |
-| 6 | Platforms | No Android device run and no WebGL build or browser run were done in the pass | Unknown device and browser behavior | Run the checklist in [Platforms.md](Platforms.md) |
+| 6 | Platforms | No Android device run was done in the pass | Unknown device behavior | Run the checklist in [Platforms.md](Platforms.md) |
 | 7 | Process | The task asked for XML docs on public APIs; the project rule is no code comments. Docs live in `docs/` | Style conflict | Keep the project rule |
 
 ## Large classes not split yet

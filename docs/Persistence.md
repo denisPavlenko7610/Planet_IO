@@ -10,9 +10,7 @@
 | Settings and room preferences | `PlayerPrefs` through `IKeyValueStore`, key prefix `PlanetIO.Settings.` | `SettingsService`, `SettingsRoomPreferences` |
 | Tutorial progress             | `PlayerPrefs`, prefix `PlanetIO.Onboarding.`        | `TutorialService`                        |
 
-`SaveStore` comes from the shared `RD.Save` module. On Android and desktop it writes files under
-`persistentDataPath/Saves`. On WebGL `BrowserSaveStorage` stores payloads in `PlayerPrefs` under `PlanetIO.Save.<slot>`
-and calls `PlayerPrefs.Save()` after every write.
+`SaveStore` comes from the shared `RD.Save` module. It writes files under `persistentDataPath/Saves`.
 
 ## Write path
 
@@ -21,8 +19,7 @@ runs, further changes only set the flag again and the loop writes the newest sta
 the in-flight write and rethrows its failure. A failed write keeps the flag set so the next change or flush retries.
 
 Flush points: app stop (startup pipeline), `OnApplicationPause(true)` for profile, progression, service state and the
-cloud queue. Because writes start immediately, the pause hook is a safety net, not the only save path; this matters on
-WebGL where tab visibility events are unreliable.
+cloud queue. Writes start immediately and the pause hook flushes pending changes.
 
 ## Reward accounting
 
@@ -34,8 +31,7 @@ is pending. Rewarded-ad callbacks are ignored when the result they were requeste
 ## Loading and corruption
 
 `SaveStore.LoadAsync` validates the payload. If the primary copy is missing or invalid and the storage supports
-backups, it reads the backup copy. File storage does (Android, desktop); `BrowserSaveStorage` does not, so a corrupt
-slot on Web has no second chance.
+backups, it reads the backup copy. The file store supports these backups.
 
 What each service does when the load still fails:
 
