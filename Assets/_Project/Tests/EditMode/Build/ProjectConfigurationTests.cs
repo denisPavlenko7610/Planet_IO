@@ -6,9 +6,11 @@ using PlanetIO;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.AddressableAssets;
+using UnityEditor.AddressableAssets.Android;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.AddressableAssets.Settings.GroupSchemas;
 using UnityEditor.U2D;
+using UnityEngine.AddressableAssets.Android;
 using UnityEngine;
 using UnityEngine.U2D;
 
@@ -114,11 +116,19 @@ namespace PlanetIO.Tests
 			AddressableAssetGroup group =
 				settings.FindGroup("PlanetIO_Audio");
 			Assert.That(group, Is.Not.Null);
-			ContentDirectoryGroupSchema contentDirectory =
-				group.GetSchema<ContentDirectoryGroupSchema>();
-			Assert.That(contentDirectory, Is.Not.Null);
-			Assert.That(contentDirectory.IsEnabled, Is.True);
+			BundledAssetGroupSchema bundled =
+				group.GetSchema<BundledAssetGroupSchema>();
+			Assert.That(bundled, Is.Not.Null);
+			Assert.That(bundled.IsEnabled, Is.True);
+			PlayAssetDeliverySchema delivery =
+				group.GetSchema<PlayAssetDeliverySchema>();
+			Assert.That(delivery, Is.Not.Null);
+			Assert.That(delivery.AssetPackDeliveryType, Is.EqualTo(DeliveryType.InstallTime));
 			Assert.That(group.entries, Is.Not.Empty);
+			Assert.That(
+				group.entries.Select(entry => entry.address),
+				Is.EquivalentTo(new[] { "audio/menu-theme", "audio/game-theme" })
+			);
 			Assert.That(
 				group.entries.All(entry => entry.labels.Contains("audio") &&
 					entry.labels.Contains("preload")
@@ -128,34 +138,68 @@ namespace PlanetIO.Tests
 		}
 
 		[Test]
-		public void Addressables_AllGroupsBuildAsContentDirectories()
+		public void Addressables_FastFollowGroupContainsOptionalMusicOnly()
 		{
 			AddressableAssetSettings settings =
 				AddressableAssetSettingsDefaultObject.Settings;
 			Assert.That(settings, Is.Not.Null);
+			AddressableAssetGroup group =
+				settings.FindGroup("PlanetIO_Audio_FastFollow");
+			Assert.That(group, Is.Not.Null);
+			PlayAssetDeliverySchema delivery =
+				group.GetSchema<PlayAssetDeliverySchema>();
+			Assert.That(delivery, Is.Not.Null);
+			Assert.That(delivery.AssetPackDeliveryType, Is.EqualTo(DeliveryType.FastFollow));
+			Assert.That(
+				group.entries.Select(entry => entry.address),
+				Is.EquivalentTo(new[]
+				{
+					"audio/steller-dreams",
+					"audio/exploration-theme",
+					"audio/space-echo",
+					"audio/outer-space-loop"
+				})
+			);
+			Assert.That(
+				group.entries.All(entry => entry.labels.Contains("audio") &&
+					!entry.labels.Contains("preload")
+				),
+				Is.True
+			);
+		}
+
+		[Test]
+		public void Addressables_AllNonEmptyGroupsUsePadBundledSchemas()
+		{
+			AddressableAssetSettings settings =
+				AddressableAssetSettingsDefaultObject.Settings;
+			Assert.That(settings, Is.Not.Null);
+			AddressableAssetGroup fastFollowGroup =
+				settings.FindGroup("PlanetIO_Audio_FastFollow");
+			Assert.That(fastFollowGroup, Is.Not.Null);
 
 			foreach (AddressableAssetGroup group in settings.groups)
 			{
+				if (group.entries.Count == 0)
+				{
+					continue;
+				}
+
 				ContentDirectoryGroupSchema contentDirectory =
 					group.GetSchema<ContentDirectoryGroupSchema>();
-				Assert.That(
-					contentDirectory,
-					Is.Not.Null,
-					group.Name
-				);
-				Assert.That(
-					contentDirectory.IsEnabled,
-					Is.True,
-					group.Name
-				);
+				Assert.That(contentDirectory == null || !contentDirectory.IsEnabled, Is.True, group.Name);
 
 				BundledAssetGroupSchema bundled =
 					group.GetSchema<BundledAssetGroupSchema>();
-				Assert.That(
-					bundled == null || !bundled.IsEnabled,
-					Is.True,
-					group.Name
-				);
+				Assert.That(bundled, Is.Not.Null, group.Name);
+				Assert.That(bundled.IsEnabled, Is.True, group.Name);
+
+				PlayAssetDeliverySchema delivery =
+					group.GetSchema<PlayAssetDeliverySchema>();
+				Assert.That(delivery, Is.Not.Null, group.Name);
+				DeliveryType expectedDelivery =
+					group == fastFollowGroup ? DeliveryType.FastFollow : DeliveryType.InstallTime;
+				Assert.That(delivery.AssetPackDeliveryType, Is.EqualTo(expectedDelivery), group.Name);
 			}
 		}
 

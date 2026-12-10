@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PlanetIO_Audio_ContentDirectoryGroupSchema
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.GroupSchemas.ContentDirectoryGroupSchema
   m_Group: {fileID: 11400000, guid: e7b22416fb5fc544a8c3d9ea83e63532, type: 2}
-  m_SchemaIsEnabled: 1
+  m_SchemaIsEnabled: 0
   m_IncludeInBuild: 1
   m_CatalogName: AddressablesMainContentCatalog
   m_SelectedPathPairIndex: 0

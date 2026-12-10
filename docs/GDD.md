@@ -1,7 +1,8 @@
 # Planet IO: GDD and development plan
 
 Updated: December 8, 2026 (stabilization pass: host-owned world day in section 6.8, runtime organization in section
-12, verification in appendix B); November 20, 2026 (rules audit, section 5; the November 18 update covered qualified leaderboard records, cloud
+12, verification in appendix B); November 20, 2026 (rules audit, section 5; the November 18 update covered qualified
+leaderboard records, cloud
 upload queue and cleanup, section 7.2). Earlier
 sections:
 November 13, 2026. Implementation status was checked against the working tree, including uncommitted changes.
@@ -18,7 +19,8 @@ marked next to each mechanic. Balance numbers and schedules are hypotheses for p
 
 ## 1. Summary
 
-The core is "agar.io in space": a planet can capture an opponent after 0.45 s of contact with at least 1.20 times the victim's mass. Moons and
+The core is "agar.io in space": a planet can capture an opponent after 0.45 s of contact with at least 1.20 times the
+victim's mass. Moons and
 gravity add positional play and a way to hurt a bigger planet.
 
 We keep the controls, food, bots, rooms and skins. Three main growth mechanics:
@@ -35,8 +37,8 @@ One-line pitch: *"Slither.io where your tail is moons and your weapon is gravity
 
 | Area            | Now                                                                                                                                                                                                                                                                                                     |
 |-----------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Mass            | `Capacity` 0.08 → 8.0, start 0.08; square-root scale through mass 2, quarter-power scale beyond it (`PlanetSizeRules`)                                                                                                                                                                        |
-| Eating          | 0.45 s of sustained overlap at mass ratio 1.20; direct gain at most 10% of attacker mass; remainder drops as loot                                                                                                                                                  |
+| Mass            | `Capacity` 0.08 → 8.0, start 0.08; square-root scale through mass 2, quarter-power scale beyond it (`PlanetSizeRules`)                                                                                                                                                                                  |
+| Eating          | 0.45 s of sustained overlap at mass ratio 1.20; direct gain at most 10% of attacker mass; remainder drops as loot                                                                                                                                                                                       |
 | Speed           | player 3.6 (boost 7.2), bot 3.0 on purpose (the player can always outrun a bot; section 5, November 20 audit); no mass penalty: a big planet is neither faster nor slower than a small one (as in Slither.io)                                                                                           |
 | Camera          | base size 3.6, zoom = 3.6 × (mass / 0.08)^0.10 with delayed growth response, look-ahead of 16% of the size along the heading, +8% size while boosting                                                                                                                                                   |
 | Boost           | max(0.004, 0.2% of mass) every 0.15 s, drops food worth 80% of the cost beyond the body edge (body radius + 0.3); the owner's magnet ignores its own drop for 1 s                                                                                                                                       |
@@ -46,7 +48,7 @@ One-line pitch: *"Slither.io where your tail is moons and your weapon is gravity
 | Comets          | pool of 30, speed 2.5–3.5, damage 50% of victim mass, then the comet respawns elsewhere; permanent names, a visual tail, a limited food trail (new, needs playtesting)                                                                                                                                  |
 | Network         | NGO + UGS Sessions, rooms by code (default 8, max 16), owner-authoritative movement                                                                                                                                                                                                                     |
 | Meta            | 14 languages, skins (some for ads), rewarded continue (full pre-defeat mass and perks at the defeat location), leaderboard, minimap                                                                                                                                                                     |
-| Tiers and moons | 4 tiers, two base moons at the first tier II milestone; server-side strikes, comet interception, ring clashes; HUD and camera account for moons                                                                                                                                                                                    |
+| Tiers and moons | 4 tiers, two base moons at the first tier II milestone; server-side strikes, comet interception, ring clashes; HUD and camera account for moons                                                                                                                                                         |
 | Gravity         | pull and slingshot in `PlanetGravity`; the owner simulates the player, the server simulates bots                                                                                                                                                                                                        |
 | Perks           | 9 perks, server-side offer of 3 cards with a timer, pick screen in the HUD; compact top-docked choices and colored icon badges under the score                                                                                                                                                          |
 | Leader          | ring, minimap highlight, bounty +25%; minimum mass 0.4, refreshed every 0.5 s                                                                                                                                                                                                                           |
@@ -117,20 +119,20 @@ regardless of speed.
 
 The numbers below are the current code values; section 5 explains how each one was reached.
 
-| Area       | Value                                                                                                                                                                                          |
-|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Mass       | start and minimum 0.08, cap 8.0; square-root scale through mass 2, quarter-power beyond it                                                                                                                              |
-| Tiers      | I 0–0.35, II 0.35–0.8 (2 moons), III 0.8–1.4 (2), IV 1.4–8.0 (2); IV is the last tier                                                                                                          |
-| Eating     | mass ratio 1.20; 0.45 s contact; maximum immediate gain 10% of attacker mass; extra bounty and loot drop in the arena                                                                                                   |
-| Speed      | player 3.6 (boost 7.2); bot 3.0 (boost ×2, personalities 0.95–1.08); independent of mass                                                                                                       |
-| Boost      | max(0.004, 0.2% of mass) every 0.15 s; 80% of it drops as food; needs more than the starting mass plus one tick                                                                                |
+| Area       | Value                                                                                                                                                                                                                                    |
+|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Mass       | start and minimum 0.08, cap 8.0; square-root scale through mass 2, quarter-power beyond it                                                                                                                                               |
+| Tiers      | I 0–0.35, II 0.35–0.8 (2 moons), III 0.8–1.4 (2), IV 1.4–8.0 (2); IV is the last tier                                                                                                                                                    |
+| Eating     | mass ratio 1.20; 0.45 s contact; maximum immediate gain 10% of attacker mass; extra bounty and loot drop in the arena                                                                                                                    |
+| Speed      | player 3.6 (boost 7.2); bot 3.0 (boost ×2, personalities 0.95–1.08); independent of mass                                                                                                                                                 |
+| Boost      | max(0.004, 0.2% of mass) every 0.15 s; 80% of it drops as food; needs more than the starting mass plus one tick                                                                                                                          |
 | Food       | 2000 ambient slots with a scattered minimum per sector; through mass 2, growth = food size × eater multiplier × 3 / (1 + 0.5 × mass); stronger falloff above 2; multiplier 0.015 for the player and Medium/Hard bots, 0.01 for Easy bots |
-| Magnet     | base reach 0.2 at 5 u/s on top of the body radius; player, Medium and Hard bots                                                                                                                |
-| Moons      | 10% of the victim's mass per hit (minimum 0.004), 1 s shared immunity, the owner gains 50% of the damage; 2 durability, regrow 16 s; a comet breaks a moon at once                             |
-| Comets     | pool of 30 at 2.5–3.5 u/s; a hit takes 50% of the victim's mass; the comet respawns after any contact and cannot be destroyed                                                                  |
-| Border     | max(boost cost, 8% of mass) on entering; players only, bots steer away                                                                                                                         |
-| Gravity    | pulls bodies up to 0.6 × its mass inside 3 × radius, up to 1.05 u/s                                                                                                                            |
-| Protection | 2 s after spawn, 5 s after a continue; players only                                                                                                                                            |
+| Magnet     | base reach 0.2 at 5 u/s on top of the body radius; player, Medium and Hard bots                                                                                                                                                          |
+| Moons      | 10% of the victim's mass per hit (minimum 0.004), 1 s shared immunity, the owner gains 50% of the damage; 2 durability, regrow 16 s; a comet breaks a moon at once                                                                       |
+| Comets     | pool of 30 at 2.5–3.5 u/s; a hit takes 50% of the victim's mass; the comet respawns after any contact and cannot be destroyed                                                                                                            |
+| Border     | max(boost cost, 8% of mass) on entering; players only, bots steer away                                                                                                                                                                   |
+| Gravity    | pulls bodies up to 0.6 × its mass inside 3 × radius, up to 1.05 u/s                                                                                                                                                                      |
+| Protection | 2 s after spawn, 5 s after a continue; players only                                                                                                                                                                                      |
 
 ## 3. Vision and pillars
 
@@ -688,7 +690,8 @@ Finger control, perpetual motion, food and fields, field migration, golden food,
 
 Rules:
 
-- A tier-up comes with a flash, haptics and a perk pick screen. The first tier II milestone unlocks two moons. Offers show three cards (10 seconds to choose,
+- A tier-up comes with a flash, haptics and a perk pick screen. The first tier II milestone unlocks two moons. Offers
+  show three cards (10 seconds to choose,
   otherwise the first card is applied).
 - Dropping below a tier threshold removes the tier, but **perks stay** until the end of the life (otherwise the penalty
   is doubled).
@@ -723,7 +726,8 @@ Satellites orbit the planet and let it hurt a bigger opponent without a size adv
 
 Implemented in code:
 
-- Tier II moon unlock (`TierRules`, two moons for the rest of the life), moon state (`MoonLoadout`), geometry and damage (`MoonRules`).
+- Tier II moon unlock (`TierRules`, two moons for the rest of the life), moon state (`MoonLoadout`), geometry and damage
+  (`MoonRules`).
 - Server logic for strikes, comet interception and ring clashes in `PlanetBody.Moons.cs` (strikes every 0.04 s, rings
   every 0.12 s).
 - Moon display `MoonRingView`, threat ring `ThreatRingView`, knockback `PlanetKnockback`, tier-up flash.
@@ -739,7 +743,8 @@ Implemented in code:
 Remaining: the first-tier-II hint is a FTUE step, so the translations into 14 languages need checking; bot AI for moons
 is deferred.
 
-A moon hit on the captor interrupts an active core capture. The target has a short recovery window to dodge. Destroying enemy moons with boost is not planned: moons already break on ring clashes.
+A moon hit on the captor interrupts an active core capture. The target has a short recovery window to dodge. Destroying
+enemy moons with boost is not planned: moons already break on ring clashes.
 
 Implementation: moons are not `NetworkObject`s. Position is computed from server time, the planet position, the moon
 index and the slot count; a `NetworkVariable<byte>` mask holds the living moons. A destroyed moon leaves a gap in the
@@ -779,16 +784,17 @@ avoiding wells and using the slingshot are deferred.
 | Nebula veil    | disappear from enemy minimaps for 10 s after a boost                      | 40 s cooldown                     |
 | Comet rider    | comets heal 20% of the damage (once per 5 s) instead of hurting           | food −10%                         |
 | Predator       | a kill gives +20% absorbed mass                                           | food gives −10%                   |
-| Escape Burn    | boost speed +12%, boost turn response 25% shorter               | boost costs 35% more        |
-| Wide Orbit     | moon orbit radius +25%                                          | orbit speed ?25%            |
-| Surveyor       | marks a dense nearby food sector on the minimap                  | magnet extension ?25%       |
+| Escape Burn    | boost speed +12%, boost turn response 25% shorter                         | boost costs 35% more              |
+| Wide Orbit     | moon orbit radius +25%                                                    | orbit speed ?25%                  |
+| Surveyor       | marks a dense nearby food sector on the minimap                           | magnet extension ?25%             |
 
 The food penalty applies to wild food. Dropped mass retains its full nutrition. Comet Rider prevents
 comet impact damage during its five-second healing cooldown as well.
 
 The pool is a starter set; expand it after playtests. Each perk must have a downside and one strong counter.
 
-Status: twelve perks are available. The server stores an offer of three cards, validates the pick index and applies the first
+Status: twelve perks are available. The server stores an offer of three cards, validates the pick index and applies the
+first
 card
 after 10 s (+0.75 s for network delay). The pick screen is `perk-panel` in `Hud.uxml`, shown by `PerkPresenter`
 through `IPerkView` (`SessionHudView`); texts live in `UIStrings.csv` in 14 languages (names and descriptions should be
@@ -819,15 +825,15 @@ Balance and implementation differences:
 
 ### 6.6. Combat: rule summary
 
-| Contact                     | Result                                                                                                                                  |
-|-----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| Contact                     | Result                                                                                                           |
+|-----------------------------|------------------------------------------------------------------------------------------------------------------|
 | Core ≥ 1.20 × target core   | 0.45 s sustained overlap; immediate growth at most 10% of attacker mass, remaining mass and overflow become loot |
-| Core × enemy moon           | damage, knockback, the moon loses durability                                                                                            |
-| Moon × moon                 | bounce                                                                                                                                  |
-| Planet × comet              | 50% mass damage, then the comet respawns; a moon intercepts it instead                                                                  |
-| Planet × border             | movement blocked at the edge, mass lost on entering the zone, red vignette; no push-back needed                                         |
-| Planet × black hole (event) | −25% mass, then food is spat out                                                                                                        |
-| Tier III+ death             | deferred: "supernova", a 6 u shockwave pushes away, loot flies out in a ring over 1 s                                                   |
+| Core × enemy moon           | damage, knockback, the moon loses durability                                                                     |
+| Moon × moon                 | bounce                                                                                                           |
+| Planet × comet              | 50% mass damage, then the comet respawns; a moon intercepts it instead                                           |
+| Planet × border             | movement blocked at the edge, mass lost on entering the zone, red vignette; no push-back needed                  |
+| Planet × black hole (event) | −25% mass, then food is spat out                                                                                 |
+| Tier III+ death             | deferred: "supernova", a 6 u shockwave pushes away, loot flies out in a ring over 1 s                            |
 
 The calculations are split among the pure `CombatRules`, `GrowthRules`, `MoonRules`, `GravityRules`, `TierRules` and
 `PerkRules`; they have EditMode tests. Contacts and network state changes stay in gameplay classes. The black hole is
@@ -850,7 +856,8 @@ leader. The existing arrow shows the player's own movement direction.
 Phase 4 status: events, the map and the daily modifier are implemented in code. The event schedule is not sent
 over
 the network: every participant computes it from the day number (UTC) and server time (`CosmicEventRules`), only the
-server applies effects, everyone draws the visuals (`WorldDirector` owns the rules, `WorldFeatureView` the visuals). One event every 90–150 s, a banner 6 s before
+server applies effects, everyone draws the visuals (`WorldDirector` owns the rules, `WorldFeatureView` the visuals). One
+event every 90–150 s, a banner 6 s before
 the
 start, and a minimap marker for the whole event. Types come in triples (each once in random order), so there are never
 two identical events in a row.
@@ -963,11 +970,6 @@ Console.
 
 ## 8. Modes
 
-The CrazyGames WebGL build starts the bot arena through NGO's Single Player Transport, which runs in
-the browser without network sockets. Private rooms are available in the Android build. The WebGL
-build embeds the English UI string table as a player resource and retains sound effects. It ships
-without music or third-party ads for Basic Launch.
-
 | Mode                       | Status      |
 |----------------------------|-------------|
 | Classic arena (endless)    | exists      |
@@ -1026,14 +1028,18 @@ December 1, 2026: add the CC0 tracks "Space Echo" and "Outer Space Loop" to the 
 Use streaming imports in the local `PlanetIO_Audio` Addressables group, with the existing music volume and fades.
 The game playlist advances at the end of each track. See [audio credits](../Assets/_Project/Audio/AUDIO_CREDITS.md).
 
-Optional content delivery proposal: keep core gameplay, UI, localization and at least one track per screen
-in the local build. Once extra audio and cosmetics justify a separate download, use a remote AssetBundle group
-with a dedicated label such as `optional-music` and a platform-specific HTTPS build profile. The current startup
-warmup downloads the `preload` label, so keep optional bundles outside it. Offer download size and progress
-from Settings, use the cached pack when present and keep the local playlist playable offline. Publish bundles
-before the catalog and its hash and retain the content-state file for each release. Verify fresh install,
-offline launch, interrupted download and a catalog update before rolling it out.
-[Unity Addressables remote distribution](https://docs.unity.cn/Packages/com.unity.addressables%403.1/manual/remote-content-enable.html)
+Android Play Asset Delivery (December 10, 2026): use the official Addressables for Android package and publish one
+Android App Bundle. Deliver Boot, MainMenu and Game with the app at install time. The host loads Game through
+NGO's `NetworkSceneManager`, which requires the scene to remain in Build Settings. Keep all
+localization tables and the menu/game fallback tracks in Install Time content. Put only the four extra music tracks
+in one Fast Follow group; they are optional rotation tracks, so neither startup nor gameplay waits for them. The
+existing `preload` label must not include Fast Follow content. Use no On Demand pack until genuinely optional maps,
+modes or cosmetics exist. Enable Split Application Binary for AAB builds as required by Unity's PAD integration;
+build local APKs without it so Addressables content stays in StreamingAssets and no OBB is produced. The current
+project has no Addressable gameplay scenes, models or textures, so the first size reduction is limited to optional
+music. Moving Game content into PAD requires a separately designed and tested NGO-compatible scene transition; do
+not also include those assets in Addressables while they remain direct scene dependencies.
+[Addressables for Android](https://docs.unity3d.com/Packages/com.unity.addressables.android@1.1/manual/index.html)
 
 Audio mix and variety (November 17, 2026): keep music at a maximum source gain of 0.45 and
 apply a 0.2 global SFX gain before cue volumes (currently at most 0.7). Measured source
@@ -1437,7 +1443,7 @@ boost numbers remain hypotheses for playtests.
 
 After the network lifecycle, match flow, pool, input and world-director changes, the Editor compiled cleanly, all 645
 EditMode tests passed and the full PlayMode suite passed 105 of 105 (182 s). New tests cover the world day number, two
-source-structure rules, the moon ring geometry, the pending food piles, session attempts and the run revival gate. Not done: an Android device run, a WebGL build and browser run, a real UGS and Relay session, and
+source-structure rules, the moon ring geometry, the pending food piles, session attempts and the run revival gate. Not
+done: an Android device run, a WebGL build and browser run, a real UGS and Relay session, and
 a growth-pace playtest (no size, speed, zoom or magnet rule changed). The online protocol moved to `planet-io/9`
 because the world day is now host-owned. Details: [RefactoringReport.md](RefactoringReport.md).
-

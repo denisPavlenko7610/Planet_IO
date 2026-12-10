@@ -22,13 +22,16 @@ MonoBehaviour:
     - Locale-pl
     - Preload
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   m_ReadOnly: 1
   m_Settings: {fileID: 11400000, guid: 0f474d9b0c96be34a9ab594e70143f92, type: 2}
   m_SchemaSet:
     m_Schemas:
     - {fileID: 11400000, guid: eaea231e020b5ce40ace454e4d0a5bb7, type: 2}
-    - {fileID: 11400000, guid: 5b8a05f8a1c8e624686a42fe9b7e6cb8, type: 2}
     - {fileID: 11400000, guid: 477a0a0e10fa4b87b78ab770bb73d259, type: 2}
-    m_SchemaDisplayOrder: []
+    - {fileID: 11400000, guid: 5b8a05f8a1c8e624686a42fe9b7e6cb8, type: 2}
+    - {fileID: 11400000, guid: b8da7057f7d1f6a4cb35f6c3d2f87504, type: 2}
+    m_SchemaDisplayOrder:
+    - Localization-String-Tables-Polish_PlayAssetDeliverySchema
   m_IncludeInBuild: 1
   m_IncludeInBuildMigrated: 1

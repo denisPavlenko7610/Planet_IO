@@ -15,13 +15,6 @@ MonoBehaviour:
   m_GroupName: PlanetIO_Audio
   m_GUID: dee7ba6311f9e3e43984c2b8b76d93c6
   m_SerializeEntries:
-  - m_GUID: 0f02cecb4dfe8844699b6bf4f224f1e5
-    m_Address: audio/space-echo
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - audio
-    - preload
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 101e0b9c39659304a80998b25eaf6383
     m_Address: audio/menu-theme
     m_ReadOnly: 0
@@ -29,27 +22,7 @@ MonoBehaviour:
     - audio
     - preload
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 5f972f8516250004cbf5f31ad289cd42
-    m_Address: audio/steller-dreams
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - audio
-    - preload
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 8da3dc51b9311b44cb0fd36eaf9850c1
-    m_Address: audio/exploration-theme
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - audio
-    - preload
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: aa8fccab92908914b96d49b451413825
-    m_Address: audio/outer-space-loop
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - audio
-    - preload
-    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: d018a2b56c71fc443add02ef4e5251d2
     m_Address: audio/game-theme
     m_ReadOnly: 0
@@ -57,6 +30,7 @@ MonoBehaviour:
     - audio
     - preload
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 0f474d9b0c96be34a9ab594e70143f92, type: 2}
   m_SchemaSet:
@@ -64,6 +38,8 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3e90601f65b747944a982358647fb575, type: 2}
     - {fileID: 11400000, guid: c9c75020734f4df08de50ae2ea9447f1, type: 2}
     - {fileID: 11400000, guid: cc22b17ba6528f54cab56e2ebe752faf, type: 2}
-    m_SchemaDisplayOrder: []
+    - {fileID: 11400000, guid: 0ac37e717d4b17c4f80d10582a287d69, type: 2}
+    m_SchemaDisplayOrder:
+    - PlanetIO_Audio_PlayAssetDeliverySchema
   m_IncludeInBuild: 1
   m_IncludeInBuildMigrated: 1

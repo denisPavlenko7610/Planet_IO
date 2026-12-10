@@ -28,9 +28,6 @@ namespace PlanetIO.UI.Menu
 
 			_customizeOverlay.SetDisplayed(false);
 			_onlineOverlay.SetDisplayed(false);
-#if UNITY_WEBGL && !UNITY_EDITOR
-			_onlineButton.SetDisplayed(false);
-#endif
 
 			_profileButton.clicked += OnProfileClicked;
 			_onlineButton.clicked += OnOnlineClicked;

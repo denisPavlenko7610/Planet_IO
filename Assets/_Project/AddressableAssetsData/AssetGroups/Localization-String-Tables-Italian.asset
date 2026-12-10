@@ -22,13 +22,16 @@ MonoBehaviour:
     - Locale-it
     - Preload
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   m_ReadOnly: 1
   m_Settings: {fileID: 11400000, guid: 0f474d9b0c96be34a9ab594e70143f92, type: 2}
   m_SchemaSet:
     m_Schemas:
     - {fileID: 11400000, guid: 52439e70af3bcd64ca43fc653a263370, type: 2}
-    - {fileID: 11400000, guid: 2b1fde9e85be2a441b0e5a8df5f990ea, type: 2}
     - {fileID: 11400000, guid: aa6aa6029bcd40a1bc8aba503f820861, type: 2}
-    m_SchemaDisplayOrder: []
+    - {fileID: 11400000, guid: 2b1fde9e85be2a441b0e5a8df5f990ea, type: 2}
+    - {fileID: 11400000, guid: 0686657cb044c39498d1f96cbb634167, type: 2}
+    m_SchemaDisplayOrder:
+    - Localization-String-Tables-Italian_PlayAssetDeliverySchema
   m_IncludeInBuild: 1
   m_IncludeInBuildMigrated: 1

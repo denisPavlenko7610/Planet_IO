@@ -43,9 +43,7 @@ namespace PlanetIO.Infrastructure.Loading
 						Addressables.Release(handle);
 					}
 				}
-#if !UNITY_WEBGL || UNITY_EDITOR
 				_ = WarmUpAsync();
-#endif
 			}
 		}
 

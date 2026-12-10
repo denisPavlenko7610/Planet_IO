@@ -13,6 +13,8 @@
         "PlanetIO.UI",
         "Unity.Localization",
         "Unity.Localization.Editor",
+        "Unity.Addressables.Android",
+        "Unity.Addressables.Android.Editor",
         "RD.Localization",
         "RD.Foundation",
         "RD.Settings",
