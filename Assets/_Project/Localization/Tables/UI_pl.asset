@@ -404,6 +404,10 @@ MonoBehaviour:
     m_Localized: "Przeci\u0105gnij palcem, aby sterowa\u0107 planet\u0105"
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076719874049
+    m_Localized: 'Steruj klawiszami WASD lub strza?kami. Przytrzymaj spacj?, aby przyspieszy?.'
+    m_Metadata:
+      m_Items: []
   - m_Id: 17778034151510027
     m_Localized: "Czerwony pier\u015Bcie\u0144: wi\u0119ksza planeta. Uciekaj!"
     m_Metadata:

@@ -404,6 +404,10 @@ MonoBehaviour:
     m_Localized: "Gezegenini y\xF6nlendirmek i\xE7in parma\u011F\u0131n\u0131 s\xFCr\xFCkle"
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076719874049
+    m_Localized: 'WASD veya ok tu?lar?yla y?n ver. H?zlanmak i?in bo?luk tu?unu bas?l? tut.'
+    m_Metadata:
+      m_Items: []
   - m_Id: 17778034151510027
     m_Localized: "K\u0131rm\u0131z\u0131 halka: daha b\xFCy\xFCk gezegen. Ka\xE7!"
     m_Metadata:

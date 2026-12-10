@@ -404,6 +404,10 @@ MonoBehaviour:
     m_Localized: Ziehe mit dem Finger, um deinen Planeten zu steuern
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076719874049
+    m_Localized: 'Steuere mit WASD oder den Pfeiltasten. Halte die Leertaste zum Beschleunigen.'
+    m_Metadata:
+      m_Items: []
   - m_Id: 17778034151510027
     m_Localized: "Roter Ring: gr\xF6\xDFerer Planet. Lauf weg!"
     m_Metadata:

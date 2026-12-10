@@ -105,6 +105,18 @@ namespace PlanetIO.UI.Settings
 			_privacyPolicyButton = root.Q<Button>("privacy-policy");
 			_closeButton = root.Q<Button>("settings-close");
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+			root.Q<Label>("music-label").parent.style.display = DisplayStyle.None;
+			root.Q<Label>("haptics-label").parent.style.display = DisplayStyle.None;
+			root.Q<Label>("language-label").parent.style.display = DisplayStyle.None;
+#endif
+
+			if (WebControls.ShowKeyboardControls)
+			{
+				root.Q<Label>("controls-swapped-label").parent.style.display = DisplayStyle.None;
+				root.Q<Label>("fixed-joystick-label").parent.style.display = DisplayStyle.None;
+			}
+
 			_musicFill = CreateFill(_musicSlider);
 			_sfxFill = CreateFill(_sfxSlider);
 			AddToggleKnob(_hapticsToggle);

@@ -51,6 +51,10 @@ namespace PlanetIO.Bootstrap
 				return;
 			}
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+			WebGLInput.captureAllKeyboardInput = false;
+#endif
+
 			_activeScope = this;
 			_networkManager ??= GetComponent<NetworkManager>();
 			DontDestroyOnLoad(gameObject);

@@ -260,6 +260,33 @@
     transition-duration: 0.08s;
 }
 
+#keyboard-controls-hint {
+    display: none;
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 18px;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgba(0, 0, 0, 0.85);
+    white-space: normal;
+    font-size: 23px;
+    color: white;
+}
+
+.desktop-web-controls #stick-zone,
+.desktop-web-controls #boost-button {
+    display: none;
+}
+
+.desktop-web-controls #keyboard-controls-hint {
+    display: flex;
+}
+
+.desktop-web-controls.tutorial-visible #keyboard-controls-hint {
+    display: none;
+}
+
 #stick-zone {
     position: absolute;
     left: 0;

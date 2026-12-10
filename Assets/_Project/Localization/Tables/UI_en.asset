@@ -404,6 +404,10 @@ MonoBehaviour:
     m_Localized: Drag your finger to steer your planet
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076719874049
+    m_Localized: 'Steer with WASD or arrow keys. Hold Space to boost.'
+    m_Metadata:
+      m_Items: []
   - m_Id: 17778034151510027
     m_Localized: 'Red ring: bigger planet. Run away!'
     m_Metadata:

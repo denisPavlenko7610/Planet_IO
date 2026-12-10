@@ -71,6 +71,7 @@
                     <ui:VisualElement name="planet-perks" picking-mode="Ignore" />
                 </ui:ScrollView>
             </ui:VisualElement>
+            <ui:Label name="keyboard-controls-hint" picking-mode="Ignore" />
             <ui:Label name="hint-text" picking-mode="Ignore" />
             <ui:Label name="score-popup" picking-mode="Ignore" />
             <ui:Label name="damage-popup" picking-mode="Ignore" />

@@ -970,6 +970,19 @@ Console.
 
 ## 8. Modes
 
+The CrazyGames WebGL build starts the bot arena through NGO's Single Player Transport, which runs in
+the browser without network sockets. Private rooms are available in the Android build. The WebGL
+build embeds the English UI string table as a player resource and retains sound effects. It ships
+without music or third-party ads for Basic Launch. Desktop browsers use WASD or the arrow keys to
+steer and hold Space to boost. The tutorial and HUD show the keyboard controls, and the joystick,
+touch boost button and touch layout settings are hidden on desktop WebGL. Mobile browsers and Android
+use the existing touch controls. The page keeps keyboard input when the game canvas is out of focus.
+
+December 10, 2026 browser verification on the December 6 WebGL build: Edge at a 960 x 600 canvas on
+an RTX 5070 Ti loaded the arena, reached the defeat screen, restarted through Play Again, and restored
+the best score after a page reload. The Brotli build is 26.72 MB. Over 12 seconds of active play,
+Unity reported a mean of 61 FPS and 258.64 MiB of used Wasm heap with 301.69 MiB allocated.
+
 | Mode                       | Status      |
 |----------------------------|-------------|
 | Classic arena (endless)    | exists      |

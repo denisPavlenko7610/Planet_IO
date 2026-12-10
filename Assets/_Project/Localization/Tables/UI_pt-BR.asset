@@ -404,6 +404,10 @@ MonoBehaviour:
     m_Localized: Arraste o dedo para mover seu planeta
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076719874049
+    m_Localized: 'Use WASD ou as setas para mover. Segure Espa?o para acelerar.'
+    m_Metadata:
+      m_Items: []
   - m_Id: 17778034151510027
     m_Localized: 'Anel vermelho: planeta maior. Fuja!'
     m_Metadata:
