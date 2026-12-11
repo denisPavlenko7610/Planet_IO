@@ -1031,9 +1031,10 @@ The game playlist advances at the end of each track. See [audio credits](../Asse
 Android Play Asset Delivery (December 10, 2026): use the official Addressables for Android package and publish one
 Android App Bundle. Deliver Boot, MainMenu and Game with the app at install time. The host loads Game through
 NGO's `NetworkSceneManager`, which requires the scene to remain in Build Settings. Keep all
-localization tables and the menu/game fallback tracks in Install Time content. Put only the four extra music tracks
-in one Fast Follow group; they are optional rotation tracks, so neither startup nor gameplay waits for them. The
-existing `preload` label must not include Fast Follow content. Use no On Demand pack until genuinely optional maps,
+localization tables and the menu/game fallback tracks in Install Time content. Initialize Android localization
+asynchronously before building the application scope, because the Play Asset Delivery provider requires asynchronous
+loads. The four extra music tracks share one Fast Follow group. Startup and gameplay proceed while those tracks
+download. The existing `preload` label must not include Fast Follow content. Use no On Demand pack until genuinely optional maps,
 modes or cosmetics exist. Enable Split Application Binary for AAB builds as required by Unity's PAD integration;
 build local APKs without it so Addressables content stays in StreamingAssets and no OBB is produced. The current
 project has no Addressable gameplay scenes, models or textures, so the first size reduction is limited to optional
