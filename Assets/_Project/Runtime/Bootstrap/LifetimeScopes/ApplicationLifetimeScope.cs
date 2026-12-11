@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using RD.Foundation;
 using System.IO;
 using RD.Save;
@@ -32,6 +33,10 @@ namespace PlanetIO.Bootstrap
 	{
 		private static ApplicationLifetimeScope _activeScope;
 
+#if UNITY_ANDROID && !UNITY_EDITOR
+		private UnityLocalizationProvider _androidLocalization;
+#endif
+
 		[SerializeField, Assign] private NetworkManager _networkManager;
 		[SerializeField, Assign] private SceneCatalog _sceneCatalog;
 		[SerializeField] private SfxCatalog _sfxCatalog;
@@ -49,8 +54,41 @@ namespace PlanetIO.Bootstrap
 			_activeScope = this;
 			_networkManager ??= GetComponent<NetworkManager>();
 			DontDestroyOnLoad(gameObject);
+#if UNITY_ANDROID && !UNITY_EDITOR
+			_ = InitializeAndroidScopeAsync();
+#else
 			base.Awake();
+#endif
 		}
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+		private async Awaitable InitializeAndroidScopeAsync()
+		{
+			CancellationToken scopeToken = destroyCancellationToken;
+			using CancellationTokenSource timeout =
+				CancellationTokenSource.CreateLinkedTokenSource(scopeToken);
+			timeout.CancelAfter(TimeSpan.FromSeconds(60));
+
+			try
+			{
+				_androidLocalization = CreateLocalizationProvider();
+				await _androidLocalization.InitializeAsync(timeout.Token);
+				scopeToken.ThrowIfCancellationRequested();
+				base.Awake();
+			}
+			catch (OperationCanceledException) when (scopeToken.IsCancellationRequested)
+			{
+			}
+			catch (OperationCanceledException) when (timeout.IsCancellationRequested)
+			{
+				UnityLogger.LogException(new TimeoutException("Android localization did not initialize within 60 seconds."));
+			}
+			catch (Exception exception)
+			{
+				UnityLogger.LogException(exception);
+			}
+		}
+#endif
 
 		protected override void Configure(IContainerBuilder builder)
 		{
@@ -90,17 +128,17 @@ namespace PlanetIO.Bootstrap
 			builder.Register<IKeyValueStore>(_ => new PlayerPrefsKeyValueStore(GameSettingKeys.StorePrefix), Lifetime.Singleton);
 			builder.Register<SettingsService>(Lifetime.Singleton).As<ISettingsService>();
 			builder.RegisterEntryPoint<GameSettingsApplier>();
-			builder.Register<UnityLocalizationProvider>(_ =>
-			{
-				UnityLocalizationProvider provider = new(new LocalizedStringTable(LocalizationKeys.TableName));
-				provider.LocaleChanged += change => SystemFontFallback.EnsureFor(change.CurrentLocale);
-
-				return provider;
-			}, Lifetime.Singleton);
+#if UNITY_ANDROID && !UNITY_EDITOR
+			builder.RegisterInstance(_androidLocalization);
+#else
+			builder.Register<UnityLocalizationProvider>(_ => CreateLocalizationProvider(), Lifetime.Singleton);
+#endif
 			builder.Register<ILocalizationService>(resolver =>
 			{
 				UnityLocalizationProvider provider = resolver.Resolve<UnityLocalizationProvider>();
+#if !UNITY_ANDROID || UNITY_EDITOR
 				provider.Initialize();
+#endif
 
 				return new LocalizationService(provider);
 			}, Lifetime.Singleton);
@@ -126,6 +164,14 @@ namespace PlanetIO.Bootstrap
 			builder.RegisterEntryPoint<ApplicationBootstrap>();
 		}
 
+		private static UnityLocalizationProvider CreateLocalizationProvider()
+		{
+			UnityLocalizationProvider provider = new(new LocalizedStringTable(LocalizationKeys.TableName));
+			provider.LocaleChanged += change => SystemFontFallback.EnsureFor(change.CurrentLocale);
+
+			return provider;
+		}
+
 		private async void OnApplicationPause(bool paused)
 		{
 			if (!paused || Container == null) return;
@@ -147,6 +193,9 @@ namespace PlanetIO.Bootstrap
 			}
 
 			base.OnDestroy();
+#if UNITY_ANDROID && !UNITY_EDITOR
+			_androidLocalization?.Dispose();
+#endif
 		}
 	}
 }
