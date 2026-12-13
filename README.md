@@ -4,7 +4,6 @@ IO game inspired by Slither.io, but with a different growth and survival loop.
 
 Players grow by collecting food and absorbing smaller planets. Movement speed stays independent of size; boost, moons and gravity add tactical choices.
 
-![image](https://user-images.githubusercontent.com/13468920/204050922-29bc7332-afac-4204-9f4d-99551a3ba36b.png)
 [![YouTube](https://img.youtube.com/vi/tnb7x_KoMl0/maxresdefault.jpg)](https://youtu.be/tnb7x_KoMl0)
 
 ## Technologies
