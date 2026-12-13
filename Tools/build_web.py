@@ -53,6 +53,22 @@ internal static class BuildWebPlayer
 		}
 
 		AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.Settings;
+		AddressableAssetGroup audioGroup = settings.groups.FirstOrDefault(group => group != null && group.Name == "PlanetIO_Audio");
+		AddressableAssetGroup fastFollowGroup = settings.groups.FirstOrDefault(group => group != null && group.Name == "PlanetIO_Audio_FastFollow");
+		if (audioGroup == null || fastFollowGroup == null)
+		{
+			throw new InvalidOperationException("The platform music groups are missing.");
+		}
+
+		AddressableAssetEntry cipher = fastFollowGroup.entries.FirstOrDefault(entry => entry.address == "audio/cipher");
+		if (cipher == null)
+		{
+			throw new InvalidOperationException("The Cipher track is missing from the Fast Follow group.");
+		}
+
+		settings.CreateOrMoveEntry(cipher.guid, audioGroup);
+		fastFollowGroup.IncludeInBuild = false;
+		EditorUtility.SetDirty(fastFollowGroup);
 
 		foreach (AddressableAssetGroup group in settings.groups.Where(group => group != null))
 		{
