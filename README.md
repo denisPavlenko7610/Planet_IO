@@ -4,8 +4,9 @@ IO game inspired by Slither.io, but with a different growth and survival loop.
 
 Players grow by collecting food and absorbing smaller planets. Movement speed stays independent of size; boost, moons and gravity add tactical choices.
 
-[![YouTube](https://markdown-videos-api.jorgenkh.no/youtube/tnb7x_KoMl0)](https://youtu.be/tnb7x_KoMl0)
+[![YouTube](https://img.youtube.com/vi/tnb7x_KoMl0/maxresdefault.jpg)](https://youtu.be/tnb7x_KoMl0)
 
+[![YouTube](https://img.shields.io/badge/YouTube-Watch%20Video-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/tnb7x_KoMl0)
 ## Technologies
 
 - Unity 7 (7000.0.0a23): core engine, scenes, physics, rendering, and gameplay loop.

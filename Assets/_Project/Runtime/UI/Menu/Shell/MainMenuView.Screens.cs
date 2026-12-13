@@ -30,7 +30,11 @@ namespace PlanetIO.UI.Menu
 			_onlineOverlay.SetDisplayed(false);
 
 			_profileButton.clicked += OnProfileClicked;
-			_onlineButton.clicked += OnOnlineClicked;
+			if (!WebControls.IsWebPlayer)
+			{
+				_onlineButton.clicked += OnOnlineClicked;
+			}
+
 			_customizeClose.clicked += OnCustomizeCloseClicked;
 			_onlineClose.clicked += OnOnlineCloseClicked;
 			_customizeBackdrop.RegisterCallback<ClickEvent>(OnCustomizeBackdropClicked);

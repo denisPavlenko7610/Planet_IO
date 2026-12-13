@@ -43,6 +43,13 @@ MonoBehaviour:
     - audio
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid:
+  - m_GUID: fc7d815793da4f64780a7923b671199b
+    m_Address: audio/cipher
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 0f474d9b0c96be34a9ab594e70143f92, type: 2}
   m_SchemaSet:

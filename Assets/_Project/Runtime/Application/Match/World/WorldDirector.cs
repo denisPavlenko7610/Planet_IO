@@ -78,7 +78,6 @@ namespace PlanetIO
 			_disposed = true;
 			_mapBuilt = false;
 			MapFeatureField.Reset();
-			_food.SetBlackHole(Vector2.zero, 0f);
 			_view?.Dispose();
 			_view = null;
 		}
@@ -234,13 +233,12 @@ namespace PlanetIO
 						CosmicEventRules.BlackHoleRadius,
 						CosmicEventRules.BlackHoleZoneRadius,
 						CosmicEventRules.BlackHoleStrength));
-				_food.SetBlackHole(position, CosmicEventRules.BlackHoleRadius);
+				_food.AbsorbFoodInsideBlackHole(position, CosmicEventRules.BlackHoleRadius);
 
 				return;
 			}
 
 			MapFeatureField.ClearAnchor(MapFeatureField.BlackHoleSlot);
-			_food.SetBlackHole(Vector2.zero, 0f);
 		}
 
 		private void UpdateVisuals(double now)

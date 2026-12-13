@@ -193,7 +193,7 @@ described in section 5 removed these stalls: four probe runs showed none and rea
 ### Arena readability and counterplay proposal (December 1, 2026)
 
 Implementation pass 1 covers persistent food, sector coverage and the black-hole event. Food that is already
-visible stays until collected, with uncollected player death loot still reversible on continue. The server
+visible stays until collected or absorbed by the black-hole event, with uncollected player death loot still reversible on continue. The server
 maintains 2,000 ambient slots, up to 90 separate persistent comet pellets, and separate budgets of 2,048
 records each for boost drops and loot. At saturation, new dropped nutrition waits in one queue entry per
 source and sector, then appears as a single pile when a slot opens. Continue can subtract its own portion
@@ -202,10 +202,11 @@ pellet per sector and replacement priority for empty sectors before rich-field q
 still forage in rich fields. Travel-time targets, bot distribution, food silhouettes and the balance/HUD
 changes remain proposed below.
 
-During a black-hole event the server pushes pellets clear of the moving damage core and keeps new spawns
-and magnet movement outside it. The client also keeps interpolated food art clear of the horizon. The
-visual uses a dark disc, a stable amber horizon, rotating accretion arcs, inward dust and a faint violet
-gravity outline. At the end, the event drops its existing reward around the former core in four piles.
+During a black-hole event, food inside the moving core is absorbed instead of being deflected. Ambient food
+is replaced elsewhere as after a normal pickup; dropped and comet-trail food is removed. New food and magnet
+movement are not excluded from the core, and clients render food at its authoritative position. The visual
+uses a dark disc, a stable amber horizon, rotating accretion arcs, inward dust and a faint violet gravity
+outline. At the end, the event drops its existing reward around the former core in four piles.
 
 Verification: 616 EditMode and 101 PlayMode checks passed. The black-hole effect was inspected through
 the in-game camera at the starting zoom. Encounter times across a live match remain to be measured.
@@ -283,9 +284,9 @@ The following proposal includes the decisions implemented above and the remainin
 3. **Make the black hole readable.** The moving event already has a damage core and a wider pull zone. Render a
    dark center, rotating amber and violet accretion arcs and a few inward dust streams. Keep a stable, bright
    boundary for the damage core and a thin, dim outline for the pull zone. Fade the dust at the horizon and
-   reduce motion in the existing accessibility settings if available. For the server, exclude the moving core
-   plus pellet radius from every spawn and pickup path. Push existing pellets ahead of the moving core with a
-   short visible deflection and retain their nutrition. Keep the gravity zone usable for slingshots. Move the
+   reduce motion in the existing accessibility settings if available. Food intersecting the moving core is
+   absorbed; do not deflect it or exclude it from spawn and magnet paths. Keep the gravity zone usable for
+   slingshots. Move the
    end-of-event loot into an announced ring outside the former core, with room to approach from several directions.
    This hazard is a Planet IO addition, with a safe outer route and a clear risk boundary.
 4. **Make mass visible.** Ordinary food already gives nutrition proportional to its size. Gold uses an additional
@@ -365,7 +366,7 @@ Its size stays constant during boost.
 Food replication implementation (November 17-18, 2026): replace per-pellet network objects with a server-owned
 FoodWorld table and spatial grid. Keep 2000 ambient slots and separate records for drops and comet trails. Every record
 has a generation-qualified handle. Claims, respawns,
-new drops, magnet motion and black-hole deflection mutate the table.
+new drops, magnet motion and black-hole absorption mutate the table.
 Clients receive a versioned binary snapshot followed by bounded reliable delta batches at 10 Hz; only
 changed records are sent. A scene replication service requests a new baseline on late join or after a replication gap,
 rejects stale epochs/revisions and repairs gaps. Full-world replication is deliberate at this scale;
@@ -866,7 +867,7 @@ two identical events in a row.
 |---------------|-------------------------------------------------|-------------------------------------------------------------------|
 | Meteor shower | 12 comets cross a strip of the map (25 s)       | 5 loot piles along the strip afterward                            |
 | Supernova     | a star pulsates for 30 s, then explodes         | 4 big loot piles in a ring                                        |
-| Black hole    | moves for 40 s, pulls planets and deflects food | −25% mass once per event, four loot piles outside the former core |
+| Black hole    | moves for 40 s, pulls planets and absorbs food entering its core | −25% mass once per event, four loot piles outside the former core |
 | Solar flare   | dropped from the plan: three types are enough   | —                                                                 |
 
 The daily modifier (`DailyModifierRules`) is chosen by day: weak gravity ×0.5, strong ×1.5, gold rush (event loot ×2)
@@ -1024,8 +1025,12 @@ Only player-requested rewarded ads are supported. Ad consent (UMP) is already im
 
 ## 11. Art and audio
 
+December 13, 2026: add “Cipher” by Kevin MacLeod to the arena rotation after the gameplay theme. Publish its CC BY 4.0
+attribution and license URL in Settings under Music Credits. WebGL plays the gameplay theme and Cipher in the arena and
+keeps the menu silent; native builds retain the full music rotation. Cipher uses the Fast Follow audio group.
+
 December 1, 2026: add the CC0 tracks "Space Echo" and "Outer Space Loop" to the in-match rotation.
-Use streaming imports in the local `PlanetIO_Audio` Addressables group, with the existing music volume and fades.
+Use streaming imports in the local `PlanetIO_Audio_FastFollow` Addressables group, with the existing music volume and fades.
 The game playlist advances at the end of each track. See [audio credits](../Assets/_Project/Audio/AUDIO_CREDITS.md).
 
 Android Play Asset Delivery (December 10, 2026): use the official Addressables for Android package and publish one
@@ -1033,7 +1038,7 @@ Android App Bundle. Deliver Boot, MainMenu and Game with the app at install time
 NGO's `NetworkSceneManager`, which requires the scene to remain in Build Settings. Keep all
 localization tables and the menu/game fallback tracks in Install Time content. Initialize Android localization
 asynchronously before building the application scope, because the Play Asset Delivery provider requires asynchronous
-loads. The four extra music tracks share one Fast Follow group. Startup and gameplay proceed while those tracks
+loads. The five extra music tracks share one Fast Follow group. Startup and gameplay proceed while those tracks
 download. The existing `preload` label must not include Fast Follow content. Use no On Demand pack until genuinely optional maps,
 modes or cosmetics exist. Enable Split Application Binary for AAB builds as required by Unity's PAD integration;
 build local APKs without it so Addressables content stays in StreamingAssets and no OBB is produced. The current

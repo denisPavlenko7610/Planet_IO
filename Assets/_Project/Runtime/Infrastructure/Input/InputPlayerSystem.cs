@@ -11,6 +11,13 @@ namespace PlanetIO
 
 		private PlayerControls _controls;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+		private const float PointerDeadZoneFraction = 0.035f;
+		private Camera _arenaCamera;
+		private bool _desktopWeb;
+		private bool _steeringWithMouse;
+#endif
+
 		public override void OnNetworkSpawn()
 		{
 			base.OnNetworkSpawn();
@@ -55,6 +62,11 @@ namespace PlanetIO
 			_controls.Enable();
 			_controls.Move.Movement.performed += UpdateInput;
 			_controls.Move.Movement.canceled += CanceledInput;
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+			_desktopWeb = !Application.isMobilePlatform;
+			_steeringWithMouse = false;
+#endif
 		}
 
 		private void UpdateInput(InputAction.CallbackContext context)
@@ -65,8 +77,55 @@ namespace PlanetIO
 			}
 
 			Vector2 direction = _controls.Move.Movement.ReadValue<Vector2>();
+#if UNITY_WEBGL && !UNITY_EDITOR
+			_steeringWithMouse = false;
+#endif
 			_playerMovement.SetDirection(direction);
 		}
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+		private void Update()
+		{
+			Mouse mouse = Mouse.current;
+			if (!_desktopWeb || _controls == null || mouse == null || !Application.isFocused)
+			{
+				return;
+			}
+
+			Vector2 pointer = mouse.position.ReadValue();
+			if (pointer.x < 0f || pointer.y < 0f || pointer.x >= Screen.width || pointer.y >= Screen.height)
+			{
+				return;
+			}
+
+			Vector2 manualDirection = _controls.Move.Movement.ReadValue<Vector2>();
+			if (manualDirection.sqrMagnitude > Constants.MinimumDirectionSquaredMagnitude)
+			{
+				return;
+			}
+
+			_steeringWithMouse |= mouse.delta.ReadValue().sqrMagnitude > 0f;
+			if (!_steeringWithMouse)
+			{
+				return;
+			}
+
+			if (_arenaCamera == null)
+			{
+				_arenaCamera = Camera.main;
+			}
+
+			if (_arenaCamera == null)
+			{
+				return;
+			}
+
+			Vector2 planet = _arenaCamera.WorldToScreenPoint(_playerMovement.transform.position);
+			Vector2 offset = pointer - planet;
+			float deadZone = Screen.height * PointerDeadZoneFraction;
+			_playerMovement.SetDirection(offset.sqrMagnitude > deadZone * deadZone ? offset : _playerMovement.Direction);
+		}
+#endif
 
 		private void CanceledInput(InputAction.CallbackContext context)
 		{
