@@ -1051,13 +1051,13 @@ Only player-requested rewarded ads are supported. Ad consent (UMP) is already im
 
 ## 11. Art and audio
 
-December 13, 2026: add “Cipher” by Kevin MacLeod to the arena rotation, immediately after the
-gameplay theme. Publish the CC BY 4.0 attribution and license URL in Settings under Music Credits.
-WebGL plays these two tracks in the arena and keeps the menu silent. Keep the full existing music
-rotation on native platforms and use compressed audio for the WebGL tracks.
+December 13, 2026: add “Cipher” by Kevin MacLeod to the arena rotation after the gameplay theme. Publish its CC BY 4.0
+attribution and license URL in Settings under Music Credits. WebGL plays the gameplay theme and Cipher in the arena and
+keeps the menu silent; native builds retain the full music rotation. Cipher uses the Fast Follow audio group. Use
+compressed audio for the two WebGL tracks.
 
 December 1, 2026: add the CC0 tracks "Space Echo" and "Outer Space Loop" to the in-match rotation.
-Use streaming imports in the local `PlanetIO_Audio` Addressables group, with the existing music volume and fades.
+Use streaming imports in the local `PlanetIO_Audio_FastFollow` Addressables group, with the existing music volume and fades.
 The game playlist advances at the end of each track. See [audio credits](../Assets/_Project/Audio/AUDIO_CREDITS.md).
 
 Android Play Asset Delivery (December 10, 2026): use the official Addressables for Android package and publish one
@@ -1065,7 +1065,7 @@ Android App Bundle. Deliver Boot, MainMenu and Game with the app at install time
 NGO's `NetworkSceneManager`, which requires the scene to remain in Build Settings. Keep all
 localization tables and the menu/game fallback tracks in Install Time content. Initialize Android localization
 asynchronously before building the application scope, because the Play Asset Delivery provider requires asynchronous
-loads. The four extra music tracks share one Fast Follow group. Startup and gameplay proceed while those tracks
+loads. The five extra music tracks share one Fast Follow group. Startup and gameplay proceed while those tracks
 download. The existing `preload` label must not include Fast Follow content. Use no On Demand pack until genuinely optional maps,
 modes or cosmetics exist. Enable Split Application Binary for AAB builds as required by Unity's PAD integration;
 build local APKs without it so Addressables content stays in StreamingAssets and no OBB is produced. The current
