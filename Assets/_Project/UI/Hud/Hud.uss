@@ -260,6 +260,70 @@
     transition-duration: 0.08s;
 }
 
+#desktop-controls {
+    display: none;
+    position: absolute;
+    align-self: center;
+    bottom: 24px;
+    max-width: 86%;
+    padding: 12px 28px 16px;
+    border-width: 1px;
+    border-top-width: 3px;
+    border-color: rgba(156, 170, 231, 0.48);
+    border-top-color: rgb(179, 155, 255);
+    border-radius: 16px;
+    background-color: rgba(18, 22, 46, 0.94);
+}
+
+#desktop-controls-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#desktop-controls-dismiss {
+    min-height: 40px;
+    min-width: 80px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 8px;
+    background-color: rgba(156, 170, 231, 0.22);
+    color: white;
+    font-size: 19px;
+}
+
+#desktop-controls-dismiss:hover,
+#desktop-controls-dismiss:focus {
+    background-color: rgba(156, 170, 231, 0.42);
+}
+
+#desktop-controls-title {
+    font-size: 17px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(202, 183, 255);
+}
+
+#desktop-controls-hint {
+    -unity-text-align: middle-center;
+    white-space: normal;
+    font-size: 24px;
+    color: white;
+}
+
+.desktop-web-controls #stick-zone,
+.desktop-web-controls #boost-button {
+    display: none;
+}
+
+.desktop-controls-visible #desktop-controls {
+    display: flex;
+}
+
+.tutorial-visible #desktop-controls {
+    display: none;
+}
+
 #stick-zone {
     position: absolute;
     left: 0;

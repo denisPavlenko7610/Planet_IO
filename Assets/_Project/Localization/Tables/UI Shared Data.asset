@@ -387,6 +387,10 @@ MonoBehaviour:
     m_Key: ftue.move
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076719874049
+    m_Key: ftue.keyboard_controls
+    m_Metadata:
+      m_Items: []
   - m_Id: 17778034151510027
     m_Key: ftue.avoid
     m_Metadata:

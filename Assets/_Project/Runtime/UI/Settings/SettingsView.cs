@@ -105,6 +105,18 @@ namespace PlanetIO.UI.Settings
 			_privacyPolicyButton = root.Q<Button>("privacy-policy");
 			_closeButton = root.Q<Button>("settings-close");
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+			root.Q<Label>("haptics-label").parent.style.display = DisplayStyle.None;
+			root.Q<Label>("language-label").parent.style.display = DisplayStyle.None;
+#endif
+
+			if (WebControls.ShowKeyboardControls)
+			{
+				root.Q<Label>("controls-swapped-label").parent.style.display = DisplayStyle.None;
+				root.Q<Label>("fixed-joystick-label").parent.style.display = DisplayStyle.None;
+				root.Q<Foldout>("desktop-controls-foldout").style.display = DisplayStyle.Flex;
+			}
+
 			_musicFill = CreateFill(_musicSlider);
 			_sfxFill = CreateFill(_sfxSlider);
 			AddToggleKnob(_hapticsToggle);
@@ -143,6 +155,12 @@ namespace PlanetIO.UI.Settings
 			_labels.Bind(_adPrivacyButton, LocalizationKeys.SettingsAdPrivacy);
 			_labels.Bind(_privacyPolicyButton, LocalizationKeys.SettingsPrivacyPolicy);
 			_labels.Bind(_closeButton, LocalizationKeys.SettingsClose);
+
+			if (WebControls.ShowKeyboardControls)
+			{
+				_labels.Bind(root.Q<Label>("settings-desktop-controls-hint"), LocalizationKeys.FtueKeyboardControls);
+			}
+
 			EnableServices(root);
 		}
 

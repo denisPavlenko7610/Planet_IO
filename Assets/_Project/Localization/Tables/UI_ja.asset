@@ -402,6 +402,10 @@ MonoBehaviour:
     m_Localized: "\u6307\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u60D1\u661F\u3092\u52D5\u304B\u305D\u3046"
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076719874049
+    m_Localized: 'WASD ????????????????????????'
+    m_Metadata:
+      m_Items: []
   - m_Id: 17778034151510027
     m_Localized: "\u8D64\u3044\u8F2A\u306F\u5927\u304D\u306A\u60D1\u661F\u3002\u9003\u3052\u3088\u3046"
     m_Metadata:

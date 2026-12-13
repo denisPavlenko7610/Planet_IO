@@ -31,3 +31,11 @@ Players grow by collecting food and absorbing smaller planets. Movement speed st
 ## Shared modules
 
 Requires the `UnityTemplates` module from `Shared Modules`.
+
+## WebGL build
+
+With Python 3.12 or later, Unity CLI and the project's Web Build Support module installed, run
+`py -3 Tools/build_web.py` from the project root. It builds from a temporary copy of the project
+and the current UnityTemplates checkout. The build and its Unity log are written to `Builds/WebGL`.
+Serve the output over HTTP with `Content-Encoding: br` for Brotli files and
+`Content-Type: application/wasm` for the Wasm file.

@@ -571,6 +571,12 @@ there until release; it never follows the finger. The knob tracks the finger and
 direction is the vector from the base center to the finger, so dragging past the ring keeps steering without moving the
 base. This is the Slither.io behavior; the earlier drag-the-base-along variant was removed at the user's request.
 
+Desktop WebGL steering follows the cursor, as in Slither.io. A small dead zone around the planet
+holds the current heading to avoid erratic turns near the planet. WASD and the arrow keys also
+work. Keyboard input takes over until the mouse moves again. All steering uses the same smooth
+turning and continued forward movement. Boost stays on Space so clicking the arena UI cannot
+trigger it.
+
 | Slither.io                    | Planet IO now                                            | Planet IO target                                 |
 |-------------------------------|----------------------------------------------------------|--------------------------------------------------|
 | Tail body                     | Orbiting moons                                           | Tune positional combat                           |
@@ -971,6 +977,26 @@ Console.
 
 ## 8. Modes
 
+The CrazyGames WebGL build starts the bot arena through NGO's Single Player Transport, which runs in
+the browser without network sockets. Private rooms are available in the Android build. The WebGL
+build embeds the English UI string table as a player resource and retains sound effects. It ships
+without music or third-party ads for Basic Launch. The WebGL menu offers Play and Settings and hides
+Online. Desktop browsers steer with the mouse, WASD or the arrow keys and hold Space to boost.
+A dismissible controls card appears for up to eight seconds of active play. The Controls section in
+Settings can be expanded and collapsed from both the menu and the arena.
+The joystick, touch boost button and touch layout settings are hidden on desktop WebGL.
+Mobile browsers and Android use the existing touch controls. The page keeps keyboard input when
+the game canvas is out of focus.
+The canvas fills the CrazyGames iframe. CrazyGames provides the fullscreen control.
+WebGL starts on the Ultra quality level so the arena renders at the canvas resolution.
+The Gameplay sprite atlas uses uncompressed RGBA32 on WebGL to preserve the planet gradients
+and silhouettes. The sprite atlases keep their Android overrides.
+
+December 10, 2026 browser verification on the December 6 WebGL build: Edge at a 960 x 600 canvas on
+an RTX 5070 Ti loaded the arena, reached the defeat screen, restarted through Play Again, and restored
+the best score after a page reload. The Brotli build is 26.72 MB. Over 12 seconds of active play,
+Unity reported a mean of 61 FPS and 258.64 MiB of used Wasm heap with 301.69 MiB allocated.
+
 | Mode                       | Status      |
 |----------------------------|-------------|
 | Classic arena (endless)    | exists      |
@@ -1027,7 +1053,8 @@ Only player-requested rewarded ads are supported. Ad consent (UMP) is already im
 
 December 13, 2026: add “Cipher” by Kevin MacLeod to the arena rotation after the gameplay theme. Publish its CC BY 4.0
 attribution and license URL in Settings under Music Credits. WebGL plays the gameplay theme and Cipher in the arena and
-keeps the menu silent; native builds retain the full music rotation. Cipher uses the Fast Follow audio group.
+keeps the menu silent; native builds retain the full music rotation. Cipher uses the Fast Follow audio group. Use
+compressed audio for the two WebGL tracks.
 
 December 1, 2026: add the CC0 tracks "Space Echo" and "Outer Space Loop" to the in-match rotation.
 Use streaming imports in the local `PlanetIO_Audio_FastFollow` Addressables group, with the existing music volume and fades.

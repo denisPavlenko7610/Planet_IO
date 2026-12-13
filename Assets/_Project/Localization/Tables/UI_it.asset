@@ -404,6 +404,10 @@ MonoBehaviour:
     m_Localized: Trascina il dito per guidare il pianeta
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076719874049
+    m_Localized: 'Usa WASD o le frecce per muoverti. Tieni premuto Spazio per accelerare.'
+    m_Metadata:
+      m_Items: []
   - m_Id: 17778034151510027
     m_Localized: "Anello rosso: pianeta pi\xF9 grande. Scappa!"
     m_Metadata:

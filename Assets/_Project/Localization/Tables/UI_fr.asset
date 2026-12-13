@@ -404,6 +404,10 @@ MonoBehaviour:
     m_Localized: "Fais glisser ton doigt pour diriger ta plan\xE8te"
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076719874049
+    m_Localized: 'Dirige-toi avec WASD ou les fl?ches. Maintiens Espace pour acc?l?rer.'
+    m_Metadata:
+      m_Items: []
   - m_Id: 17778034151510027
     m_Localized: "Anneau rouge : plan\xE8te plus grosse. Fuis !"
     m_Metadata:

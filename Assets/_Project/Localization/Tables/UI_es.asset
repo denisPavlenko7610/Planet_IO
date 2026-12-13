@@ -402,6 +402,10 @@ MonoBehaviour:
     m_Localized: Arrastra el dedo para mover tu planeta
     m_Metadata:
       m_Items: []
+  - m_Id: 23960076719874049
+    m_Localized: 'Usa WASD o las flechas para moverte. Mant?n Espacio para acelerar.'
+    m_Metadata:
+      m_Items: []
   - m_Id: 17778034151510027
     m_Localized: "Aro rojo: planeta m\xE1s grande. \xA1Huye!"
     m_Metadata:

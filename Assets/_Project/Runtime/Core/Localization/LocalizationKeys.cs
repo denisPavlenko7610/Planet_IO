@@ -93,6 +93,7 @@ namespace PlanetIO
 		public const string MissionRuns = "mission.runs";
 		public const string MenuSkinLockedPrice = "menu.skin_locked_price";
 		public const string FtueMove = "ftue.move";
+		public const string FtueKeyboardControls = "ftue.keyboard_controls";
 		public const string FtueAvoid = "ftue.avoid";
 		public const string FtueHunt = "ftue.hunt";
 		public const string FtueTier = "ftue.tier";
@@ -246,7 +247,7 @@ namespace PlanetIO
 			ResultDetails, ResultKilledBy, ResultRank, ResultReward, ResultRankUp, ResultDoubleDust, ProgressRankDust,
 			MissionsButton, MissionsTitle, MissionsStreak, MissionsStreakBonus, MissionsClaim, MissionsReroll, MissionsDone,
 			MissionKills, MissionPeakTier, MissionSurvive, MissionPeakScore, MissionPerks, MissionRuns,
-			MenuSkinLockedPrice, FtueMove, FtueAvoid, FtueHunt, FtueTier,
+			MenuSkinLockedPrice, FtueMove, FtueKeyboardControls, FtueAvoid, FtueHunt, FtueTier,
 			MenuSkinSelect, MenuSkinEquipped, MenuSkinBuy, MenuSkinWatch,
 			MissionsReset, MissionProgressReward, PerkAutoPick, DamageComet,
 			DamageMoon, DamageBorder, DamageIonTrail, DamageBlackHole,
