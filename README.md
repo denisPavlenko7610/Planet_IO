@@ -29,11 +29,12 @@ Players grow by collecting food and absorbing smaller planets. Movement speed st
 
 ## Shared modules
 
-Planet_IO links selected runtime/editor folders from the sibling UnityTemplates checkout through Windows junctions. The units are listed in `UnityTemplates.txt`; run `../UnityTemplates/Tools/Link-UnityTemplates.ps1` before opening a fresh
-checkout. Junctions use the sibling working tree, including local edits. To reproduce a build, record the exact Git
-revisions of both projects and use clean checkouts.
+Requires the `UnityTemplates` module from `Shared Modules`.
 
-Unity 7 a23 uses the built-in script compiler for this project. Its experimental MSBuild pipeline writes
-generated projects into the junction targets, where an open UnityTemplates project can also regenerate them.
-The **Disable MSBuild Compilation** option is stored in `ProjectSettings/EditorSettings.asset`.
-Keep Addressables at 4.2.0 while the linked `RD.Addressables` assembly excludes 5.0.0 and later.
+## WebGL build
+
+With Python 3.12 or later, Unity CLI and the project's Web Build Support module installed, run
+`py -3 Tools/build_web.py` from the project root. It builds from a temporary copy of the project
+and the current UnityTemplates checkout. The build and its Unity log are written to `Builds/WebGL`.
+Serve the output over HTTP with `Content-Encoding: br` for Brotli files and
+`Content-Type: application/wasm` for the Wasm file.
