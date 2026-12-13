@@ -16,6 +16,7 @@ using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.Build.Reporting;
 using UnityEditor.Localization;
+using UnityEngine;
 using UnityEngine.Localization;
 
 internal static class BuildWebPlayer
@@ -56,7 +57,11 @@ internal static class BuildWebPlayer
 		foreach (AddressableAssetGroup group in settings.groups.Where(group => group != null))
 		{
 			string name = group.Name;
-			if (name == "PlanetIO_Audio" || name.StartsWith("Localization-String-Tables-", StringComparison.Ordinal))
+			if (name == "PlanetIO_Audio")
+			{
+				ConfigureWebMusic(settings, group);
+			}
+			else if (name.StartsWith("Localization-String-Tables-", StringComparison.Ordinal))
 			{
 				group.IncludeInBuild = false;
 				EditorUtility.SetDirty(group);
@@ -64,6 +69,25 @@ internal static class BuildWebPlayer
 		}
 
 		AssetDatabase.SaveAssets();
+	}
+
+	private static void ConfigureWebMusic(AddressableAssetSettings settings, AddressableAssetGroup group)
+	{
+		foreach (AddressableAssetEntry entry in group.entries.ToArray())
+		{
+			if (entry.address != "audio/game-theme" && entry.address != "audio/cipher")
+			{
+				settings.RemoveAssetEntry(entry.guid);
+				continue;
+			}
+
+			AudioImporter importer = (AudioImporter)AssetImporter.GetAtPath(entry.AssetPath);
+			AudioImporterSampleSettings samples = importer.defaultSampleSettings;
+			samples.loadType = AudioClipLoadType.CompressedInMemory;
+			samples.quality = 0.45f;
+			importer.defaultSampleSettings = samples;
+			importer.SaveAndReimport();
+		}
 	}
 }
 """
@@ -174,6 +198,7 @@ def main() -> None:
                         "--log-file", str(output.with_suffix(".log")), "--no-tail", "--",
                         "-nographics", "-buildTarget", "WebGL", "-executeMethod", "BuildWebPlayer.Build",
                         "-buildOutput", str(output)], check=True)
+        prepare_crazygames_page(output)
 
 
 if __name__ == "__main__":

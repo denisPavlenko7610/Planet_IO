@@ -260,17 +260,54 @@
     transition-duration: 0.08s;
 }
 
-#keyboard-controls-hint {
+#desktop-controls {
     display: none;
     position: absolute;
-    left: 24px;
-    right: 24px;
-    bottom: 18px;
+    align-self: center;
+    bottom: 24px;
+    max-width: 86%;
+    padding: 12px 28px 16px;
+    border-width: 1px;
+    border-top-width: 3px;
+    border-color: rgba(156, 170, 231, 0.48);
+    border-top-color: rgb(179, 155, 255);
+    border-radius: 16px;
+    background-color: rgba(18, 22, 46, 0.94);
+}
+
+#desktop-controls-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#desktop-controls-dismiss {
+    min-height: 40px;
+    min-width: 80px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 8px;
+    background-color: rgba(156, 170, 231, 0.22);
+    color: white;
+    font-size: 19px;
+}
+
+#desktop-controls-dismiss:hover,
+#desktop-controls-dismiss:focus {
+    background-color: rgba(156, 170, 231, 0.42);
+}
+
+#desktop-controls-title {
+    font-size: 17px;
+    -unity-font-style: bold;
     -unity-text-align: middle-center;
-    -unity-text-outline-width: 2px;
-    -unity-text-outline-color: rgba(0, 0, 0, 0.85);
+    color: rgb(202, 183, 255);
+}
+
+#desktop-controls-hint {
+    -unity-text-align: middle-center;
     white-space: normal;
-    font-size: 23px;
+    font-size: 24px;
     color: white;
 }
 
@@ -279,11 +316,11 @@
     display: none;
 }
 
-.desktop-web-controls #keyboard-controls-hint {
+.desktop-controls-visible #desktop-controls {
     display: flex;
 }
 
-.desktop-web-controls.tutorial-visible #keyboard-controls-hint {
+.tutorial-visible #desktop-controls {
     display: none;
 }
 

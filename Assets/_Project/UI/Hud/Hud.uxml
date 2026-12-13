@@ -71,7 +71,13 @@
                     <ui:VisualElement name="planet-perks" picking-mode="Ignore" />
                 </ui:ScrollView>
             </ui:VisualElement>
-            <ui:Label name="keyboard-controls-hint" picking-mode="Ignore" />
+            <ui:VisualElement name="desktop-controls" picking-mode="Ignore">
+                <ui:VisualElement name="desktop-controls-header" picking-mode="Ignore">
+                    <ui:Label name="desktop-controls-title" text="Controls" picking-mode="Ignore" />
+                    <ui:Button name="desktop-controls-dismiss" text="Hide" />
+                </ui:VisualElement>
+                <ui:Label name="desktop-controls-hint" picking-mode="Ignore" />
+            </ui:VisualElement>
             <ui:Label name="hint-text" picking-mode="Ignore" />
             <ui:Label name="score-popup" picking-mode="Ignore" />
             <ui:Label name="damage-popup" picking-mode="Ignore" />

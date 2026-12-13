@@ -169,3 +169,4 @@ QualitySettings:
   m_PerPlatformDefaultQuality:
     Android: 1
     Nintendo Switch 2: 2
+    WebGL: 2

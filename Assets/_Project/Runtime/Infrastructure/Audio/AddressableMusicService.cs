@@ -14,13 +14,23 @@ namespace PlanetIO.Infrastructure.Audio
 	{
 		private const string MenuMusicAddress = "audio/menu-theme";
 		private const string GameMusicAddress = "audio/game-theme";
+		private const string CipherMusicAddress = "audio/cipher";
 		private const float MaximumMusicVolume = 0.45f;
 		private const float FadeDurationSeconds = 0.25f;
 		private const float RetryDelaySeconds = 5f;
-		private static readonly string[] MenuMusicAddresses =
-			{ MenuMusicAddress, "audio/steller-dreams" };
 		private static readonly string[] GameMusicAddresses =
-			{ GameMusicAddress, "audio/exploration-theme", "audio/space-echo", "audio/outer-space-loop" };
+		{
+			GameMusicAddress, CipherMusicAddress,
+			#if !UNITY_WEBGL || UNITY_EDITOR
+			"audio/exploration-theme", "audio/space-echo", "audio/outer-space-loop"
+			#endif
+		};
+		private static readonly string[] MenuMusicAddresses =
+			#if UNITY_WEBGL && !UNITY_EDITOR
+			Array.Empty<string>();
+			#else
+			{ MenuMusicAddress, "audio/steller-dreams" };
+		#endif
 
 		private readonly IContentInitializationService _contentInitializationService;
 		private readonly ISettingsService _settings;
@@ -121,7 +131,14 @@ namespace PlanetIO.Infrastructure.Audio
 			}
 
 			_musicSceneName = scene.name;
-			_ = PlayPlaylistAsync(addresses, ++_playGeneration);
+			int generation = ++_playGeneration;
+			if (addresses.Length == 0)
+			{
+				ReleaseClip();
+				return;
+			}
+
+			_ = PlayPlaylistAsync(addresses, generation);
 		}
 
 		private async Awaitable PlayPlaylistAsync(string[] addresses, int generation)

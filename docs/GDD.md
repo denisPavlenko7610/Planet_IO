@@ -193,7 +193,7 @@ described in section 5 removed these stalls: four probe runs showed none and rea
 ### Arena readability and counterplay proposal (December 1, 2026)
 
 Implementation pass 1 covers persistent food, sector coverage and the black-hole event. Food that is already
-visible stays until collected, with uncollected player death loot still reversible on continue. The server
+visible stays until collected or absorbed by the black-hole event, with uncollected player death loot still reversible on continue. The server
 maintains 2,000 ambient slots, up to 90 separate persistent comet pellets, and separate budgets of 2,048
 records each for boost drops and loot. At saturation, new dropped nutrition waits in one queue entry per
 source and sector, then appears as a single pile when a slot opens. Continue can subtract its own portion
@@ -202,10 +202,11 @@ pellet per sector and replacement priority for empty sectors before rich-field q
 still forage in rich fields. Travel-time targets, bot distribution, food silhouettes and the balance/HUD
 changes remain proposed below.
 
-During a black-hole event the server pushes pellets clear of the moving damage core and keeps new spawns
-and magnet movement outside it. The client also keeps interpolated food art clear of the horizon. The
-visual uses a dark disc, a stable amber horizon, rotating accretion arcs, inward dust and a faint violet
-gravity outline. At the end, the event drops its existing reward around the former core in four piles.
+During a black-hole event, food inside the moving core is absorbed instead of being deflected. Ambient food
+is replaced elsewhere as after a normal pickup; dropped and comet-trail food is removed. New food and magnet
+movement are not excluded from the core, and clients render food at its authoritative position. The visual
+uses a dark disc, a stable amber horizon, rotating accretion arcs, inward dust and a faint violet gravity
+outline. At the end, the event drops its existing reward around the former core in four piles.
 
 Verification: 616 EditMode and 101 PlayMode checks passed. The black-hole effect was inspected through
 the in-game camera at the starting zoom. Encounter times across a live match remain to be measured.
@@ -283,9 +284,9 @@ The following proposal includes the decisions implemented above and the remainin
 3. **Make the black hole readable.** The moving event already has a damage core and a wider pull zone. Render a
    dark center, rotating amber and violet accretion arcs and a few inward dust streams. Keep a stable, bright
    boundary for the damage core and a thin, dim outline for the pull zone. Fade the dust at the horizon and
-   reduce motion in the existing accessibility settings if available. For the server, exclude the moving core
-   plus pellet radius from every spawn and pickup path. Push existing pellets ahead of the moving core with a
-   short visible deflection and retain their nutrition. Keep the gravity zone usable for slingshots. Move the
+   reduce motion in the existing accessibility settings if available. Food intersecting the moving core is
+   absorbed; do not deflect it or exclude it from spawn and magnet paths. Keep the gravity zone usable for
+   slingshots. Move the
    end-of-event loot into an announced ring outside the former core, with room to approach from several directions.
    This hazard is a Planet IO addition, with a safe outer route and a clear risk boundary.
 4. **Make mass visible.** Ordinary food already gives nutrition proportional to its size. Gold uses an additional
@@ -365,7 +366,7 @@ Its size stays constant during boost.
 Food replication implementation (November 17-18, 2026): replace per-pellet network objects with a server-owned
 FoodWorld table and spatial grid. Keep 2000 ambient slots and separate records for drops and comet trails. Every record
 has a generation-qualified handle. Claims, respawns,
-new drops, magnet motion and black-hole deflection mutate the table.
+new drops, magnet motion and black-hole absorption mutate the table.
 Clients receive a versioned binary snapshot followed by bounded reliable delta batches at 10 Hz; only
 changed records are sent. A scene replication service requests a new baseline on late join or after a replication gap,
 rejects stale epochs/revisions and repairs gaps. Full-world replication is deliberate at this scale;
@@ -569,6 +570,12 @@ Floating joystick (November 18, 2026): the base appears under the first touch (k
 there until release; it never follows the finger. The knob tracks the finger and is clamped to the travel radius; the
 direction is the vector from the base center to the finger, so dragging past the ring keeps steering without moving the
 base. This is the Slither.io behavior; the earlier drag-the-base-along variant was removed at the user's request.
+
+Desktop WebGL steering follows the cursor, as in Slither.io. A small dead zone around the planet
+holds the current heading to avoid erratic turns near the planet. WASD and the arrow keys also
+work. Keyboard input takes over until the mouse moves again. All steering uses the same smooth
+turning and continued forward movement. Boost stays on Space so clicking the arena UI cannot
+trigger it.
 
 | Slither.io                    | Planet IO now                                            | Planet IO target                                 |
 |-------------------------------|----------------------------------------------------------|--------------------------------------------------|
@@ -866,7 +873,7 @@ two identical events in a row.
 |---------------|-------------------------------------------------|-------------------------------------------------------------------|
 | Meteor shower | 12 comets cross a strip of the map (25 s)       | 5 loot piles along the strip afterward                            |
 | Supernova     | a star pulsates for 30 s, then explodes         | 4 big loot piles in a ring                                        |
-| Black hole    | moves for 40 s, pulls planets and deflects food | −25% mass once per event, four loot piles outside the former core |
+| Black hole    | moves for 40 s, pulls planets and absorbs food entering its core | −25% mass once per event, four loot piles outside the former core |
 | Solar flare   | dropped from the plan: three types are enough   | —                                                                 |
 
 The daily modifier (`DailyModifierRules`) is chosen by day: weak gravity ×0.5, strong ×1.5, gold rush (event loot ×2)
@@ -973,10 +980,17 @@ Console.
 The CrazyGames WebGL build starts the bot arena through NGO's Single Player Transport, which runs in
 the browser without network sockets. Private rooms are available in the Android build. The WebGL
 build embeds the English UI string table as a player resource and retains sound effects. It ships
-without music or third-party ads for Basic Launch. Desktop browsers use WASD or the arrow keys to
-steer and hold Space to boost. The tutorial and HUD show the keyboard controls, and the joystick,
-touch boost button and touch layout settings are hidden on desktop WebGL. Mobile browsers and Android
-use the existing touch controls. The page keeps keyboard input when the game canvas is out of focus.
+without music or third-party ads for Basic Launch. The WebGL menu offers Play and Settings and hides
+Online. Desktop browsers steer with the mouse, WASD or the arrow keys and hold Space to boost.
+A dismissible controls card appears for up to eight seconds of active play. The Controls section in
+Settings can be expanded and collapsed from both the menu and the arena.
+The joystick, touch boost button and touch layout settings are hidden on desktop WebGL.
+Mobile browsers and Android use the existing touch controls. The page keeps keyboard input when
+the game canvas is out of focus.
+The canvas fills the CrazyGames iframe. CrazyGames provides the fullscreen control.
+WebGL starts on the Ultra quality level so the arena renders at the canvas resolution.
+The Gameplay sprite atlas uses uncompressed RGBA32 on WebGL to preserve the planet gradients
+and silhouettes. The sprite atlases keep their Android overrides.
 
 December 10, 2026 browser verification on the December 6 WebGL build: Edge at a 960 x 600 canvas on
 an RTX 5070 Ti loaded the arena, reached the defeat screen, restarted through Play Again, and restored
@@ -1036,6 +1050,11 @@ Only player-requested rewarded ads are supported. Ad consent (UMP) is already im
   phase.
 
 ## 11. Art and audio
+
+December 13, 2026: add “Cipher” by Kevin MacLeod to the arena rotation, immediately after the
+gameplay theme. Publish the CC BY 4.0 attribution and license URL in Settings under Music Credits.
+WebGL plays these two tracks in the arena and keeps the menu silent. Keep the full existing music
+rotation on native platforms and use compressed audio for the WebGL tracks.
 
 December 1, 2026: add the CC0 tracks "Space Echo" and "Outer Space Loop" to the in-match rotation.
 Use streaming imports in the local `PlanetIO_Audio` Addressables group, with the existing music volume and fades.

@@ -44,6 +44,46 @@
     min-height: 0;
 }
 
+#desktop-controls-foldout {
+    display: none;
+    flex-shrink: 0;
+    margin-bottom: 8px;
+    padding: 10px 24px;
+    border-radius: 24px;
+    background-color: rgba(156, 170, 231, 0.14);
+}
+
+#desktop-controls-foldout > .unity-foldout__toggle {
+    min-height: 48px;
+    font-size: 32px;
+    color: rgb(235, 228, 255);
+}
+
+#settings-desktop-controls-hint {
+    margin: 0 0 10px 0;
+    color: white;
+    font-size: 26px;
+    white-space: normal;
+}
+
+.music-credits {
+    flex-shrink: 0;
+    margin-bottom: 8px;
+    padding: 10px 24px;
+}
+
+.music-credits > .unity-foldout__toggle {
+    min-height: 48px;
+    font-size: 32px;
+    color: rgb(235, 228, 255);
+}
+
+.music-credit-text {
+    color: white;
+    font-size: 26px;
+    white-space: normal;
+}
+
 .settings-row {
     flex-direction: row;
     flex-wrap: wrap;

@@ -2,16 +2,18 @@ namespace PlanetIO
 {
 	internal static class WebControls
 	{
-		public static bool ShowKeyboardControls
+		public static bool IsWebPlayer
 		{
 			get
 			{
 #if UNITY_WEBGL && !UNITY_EDITOR
-				return !UnityEngine.Application.isMobilePlatform;
+				return true;
 #else
 				return false;
 #endif
 			}
 		}
+
+		public static bool ShowKeyboardControls => IsWebPlayer && !UnityEngine.Application.isMobilePlatform;
 	}
 }

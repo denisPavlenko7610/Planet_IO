@@ -63,7 +63,9 @@ namespace PlanetIO.UI.Menu
 			_createRoomButton = root.Q<Button>("create-room");
 			_quickPlayButton = root.Q<Button>("quick-play");
 			_joinRoomButton = root.Q<Button>("join-room");
-			_settingsButton = root.Q<Button>("settings-button");
+			Button settingsIcon = root.Q<Button>("settings-button");
+			bool webPlayer = WebControls.IsWebPlayer;
+			settingsIcon.SetDisplayed(!webPlayer);
 			_roomCodeInput = root.Q<TextField>("room-code-input");
 			_statusText = root.Q<Label>("status-text");
 			_bestScoreText = root.Q<Label>("best-score");
@@ -76,6 +78,7 @@ namespace PlanetIO.UI.Menu
 			EnableProgressView(root);
 			EnablePlayGamesView(root);
 			EnableScreens(root);
+			_settingsButton = webPlayer ? _onlineButton : settingsIcon;
 
 			_roomCodeInput.maxLength = RoomRules.MaximumRoomCodeLength;
 			_roomCodeInput.RegisterValueChangedCallback(OnRoomCodeEdited);
@@ -91,13 +94,22 @@ namespace PlanetIO.UI.Menu
 			_labels = new LocalizedLabels(_localization);
 			_labels.BindLanguageClass(root);
 			_labels.Bind(_loadingOverlay.Q<Label>("loading-title"), LocalizationKeys.StatusLoading);
-			_labels.Bind(_playWithBotsButton, LocalizationKeys.MenuPlayWithBots);
+			if (webPlayer)
+			{
+				_playWithBotsButton.text = "Play";
+				_labels.Bind(_settingsButton, LocalizationKeys.SettingsTitle);
+			}
+			else
+			{
+				_labels.Bind(_playWithBotsButton, LocalizationKeys.MenuPlayWithBots);
+				_labels.Bind(_onlineButton, LocalizationKeys.MenuOnline);
+			}
+
 			_labels.Bind(_createRoomButton, LocalizationKeys.MenuCreateRoom);
 			_labels.Bind(_quickPlayButton, LocalizationKeys.MenuQuickPlay);
 			_labels.Bind(_joinRoomButton, LocalizationKeys.MenuJoinRoom);
 			_labels.Bind(root.Q<Button>("random-nickname"), LocalizationKeys.MenuRandomNickname);
 			_labels.Bind(root.Q<Label>("planet-label"), LocalizationKeys.MenuPlanet);
-			_labels.Bind(_onlineButton, LocalizationKeys.MenuOnline);
 			_labels.Bind(_customizeClose, LocalizationKeys.SettingsClose);
 			_labels.Bind(_onlineClose, LocalizationKeys.SettingsClose);
 			_labels.BindPlaceholder(_roomCodeInput, LocalizationKeys.MenuRoomCodePlaceholder);

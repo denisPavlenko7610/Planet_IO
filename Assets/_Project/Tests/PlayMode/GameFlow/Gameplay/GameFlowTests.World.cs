@@ -184,7 +184,7 @@ namespace PlanetIO.Tests
 		}
 
 		[UnityTest, Timeout(60000)]
-		public IEnumerator World_BlackHoleKeepsExistingFoodSpawnsAndMagnetOutsideTheCore()
+		public IEnumerator World_BlackHoleAbsorbsFoodWithoutDeflectingIt()
 		{
 			yield return StartMoonGame(dailyWorld: true);
 			WorldDirector director = ResolveDirector();
@@ -194,27 +194,31 @@ namespace PlanetIO.Tests
 			Vector2 center = blackHole.PositionAt(blackHole.StartTime);
 			FoodRecord ambient = AllFood().First(food => !food.IsDropped && !food.IsCometTrail);
 			ambient.Position = center;
-			ulong id = ambient.Id;
-			float nutrition = ambient.GetGrowth(0.015f);
+			ulong ambientId = ambient.Id;
 
 			InvokeDirector(director, "UpdateAnchor", blackHole.StartTime);
-			Assert.That(spawner.World.Find(id), Is.SameAs(ambient));
-			Assert.That(ambient.GetGrowth(0.015f), Is.EqualTo(nutrition));
+			Assert.That(spawner.World.Find(ambientId), Is.Null, "Food entering the core is absorbed.");
+			Assert.That(AllFood().Count(food => !food.IsDropped && !food.IsCometTrail), Is.EqualTo(2000));
 
-			ambient.Position = center;
+			HashSet<ulong> existingIds = AllFood().Select(food => food.Id).ToHashSet();
 			Assert.That(spawner.TryLeaveCometFood(center), Is.True);
+			FoodRecord trail = AllFood().Single(food => food.IsCometTrail && !existingIds.Contains(food.Id));
+			Assert.That(trail.Position, Is.EqualTo(center), "New trail food is not pushed away from the core.");
+			ulong trailId = trail.Id;
+
+			existingIds = AllFood().Select(food => food.Id).ToHashSet();
+			spawner.SpawnLoot(center, 0.2f);
+			ulong[] lootIds = AllFood().Where(food => food.IsDropped && !existingIds.Contains(food.Id))
+				.Select(food => food.Id).ToArray();
+			Assert.That(lootIds, Is.Not.Empty);
+
+			InvokeDirector(director, "UpdateAnchor", blackHole.StartTime);
+			Assert.That(spawner.World.Find(trailId), Is.Null, "Food inside the core disappears.");
+			Assert.That(lootIds.All(id => spawner.World.Find(id) == null), Is.True, "Dropped food inside the core disappears.");
+
 			InvokeDirector(director, "UpdateVisuals", blackHole.StartTime + 0.5);
 			Assert.That(GameObject.Find("Event horizon"), Is.Not.Null);
 			Assert.That(GameObject.Find("Inner accretion stream"), Is.Not.Null);
-
-			double later = blackHole.StartTime + 1d;
-			InvokeDirector(director, "UpdateAnchor", later);
-			center = blackHole.PositionAt(later);
-			foreach (FoodRecord food in AllFood())
-			{
-				float reach = CosmicEventRules.BlackHoleRadius + food.Radius;
-				Assert.That((food.Position - center).sqrMagnitude, Is.GreaterThanOrEqualTo(reach * reach));
-			}
 		}
 
 		[UnityTest, Timeout(60000)]

@@ -1,7 +1,12 @@
 # Audio credits
 
-All audio below is released under CC0 1.0 (public domain); attribution is not required.
+“Cipher” by Kevin MacLeod (incompetech.com) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The game uses the full recording, compressed by Unity for distribution. Attribution appears in Settings under Music
+Credits.
+[Author’s track page](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100844)
+and [archived MP3](https://commons.wikimedia.org/wiki/File:Cipher_(ISRC_USUAN1100844).mp3).
 
+The tracks and effects in the table are released under CC0 1.0 (public domain).
 | File                  | Source                                                                                      |
 |-----------------------|---------------------------------------------------------------------------------------------|
 | MenuTheme.ogg         | "Cosmic Navigation" (loop version) - https://opengameart.org/content/cosmic-navigation      |
