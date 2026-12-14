@@ -7,8 +7,8 @@ upload queue and cleanup, section 7.2). Earlier
 sections:
 November 13, 2026. Implementation status was checked against the working tree, including uncommitted changes.
 Code
-being present does not mean a mechanic is verified; earlier test results are in the
-[verification history](#appendix-b-verification-history-and-release-checks). Rows about size, speed, camera, food,
+being present does not mean a mechanic is verified; release checks are in
+[appendix B](#appendix-b-release-checks). Rows about size, speed, camera, food,
 magnet and boost were updated on
 November 16, 2026. The reference for game-feel decisions is Slither.io; the rule is recorded in
 [AGENTS.md](../AGENTS.md). The scope of the update was reviewed on November 16, 2026: what we take, defer and drop is in
@@ -105,16 +105,6 @@ drop what duplicates something that already works. The feel reference is Slither
 
 Everything else in this GDD stays unchanged. The roadmap is in section 14.
 
-**Status on November 16 (evening).** Implemented in code, not yet checked on a device: smart respawn, perk badges, rank
-reward, a thick danger ring (shape coding instead of a color-blind setting), the small movement arrow, the main menu
-split
-into windows, three new sounds (Kenney, CC0: moon hit, tier-up, event warning), and the comet-name setting removed
-(names
-are always shown). Not done: Android measurements and host/client checks. Tests: EditMode passed 413 of 413 before the
-comet changes. After these changes, 60 selected EditMode tests and 7 selected PlayMode tests passed (see section 6).
-The last full PlayMode run passed 53 of 55, and `World_WormholeTeleportsOncePerCooldown` fails
-regardless of speed.
-
 ### 2.2. Current parameters (quick reference)
 
 The numbers below are the current code values; section 5 explains how each one was reached.
@@ -174,20 +164,6 @@ Target pace to verify (hypothesis, revised on November 20, 2026 for the x3 food 
 earlier 1 / 3–4 / 6–8 / 8–10 minute targets predate the food changes). Tier-ups every 1–3 minutes should give a regular
 perk pick.
 
-November 16 camera/perk verification: 53 selected EditMode and 5 selected PlayMode checks passed.
-A controlled nearest-food probe reached masses 0.35 / 0.8 / 1.4 in 21.6 / 106.4 / 242.8 simulated seconds,
-then plateaued at 1.457; the pilot did not establish continuous feeding to 2.0. This does not validate the
-human-play pace targets. Details and
-limitations: [growth verification notes](#appendix-b-verification-history-and-release-checks).
-The later food/comet revision passed 89 selected EditMode and 6 PlayMode checks: its cap-2 probe reached
-2.0 at 282.9 s. With cap 8, 35 additional EditMode checks passed and a repeat probe reached 0.35 / 0.8
-at 12.3 / 44.6 s before plateauing below the cap at 1.0601; late-game feeding remains unverified.
-Both probes use randomized fields and cannot establish human-play milestone averages. A later instrumented run
-explained the plateaus: the pilot stalls on a food that lies inside its body but was never eaten (no trigger enter
-event), not on a global food or speed problem; see Appendix B for the probe method and limitations. The server-side body
-sweep
-described in section 5 removed these stalls: four probe runs showed none and reached masses of 3.75 to 4.20 at 600 s.
-
 ## 5. Comparison with Slither.io
 
 ### Arena readability and counterplay proposal (December 1, 2026)
@@ -208,9 +184,6 @@ movement are not excluded from the core, and clients render food at its authorit
 uses a dark disc, a stable amber horizon, rotating accretion arcs, inward dust and a faint violet gravity
 outline. At the end, the event drops its existing reward around the former core in four piles.
 
-Verification: 616 EditMode and 101 PlayMode checks passed. The black-hole effect was inspected through
-the in-game camera at the starting zoom. Encounter times across a live match remain to be measured.
-
 Implementation pass 2 tests slower late growth and timed capture. Above mass 2, the body uses a
 quarter-power curve and the magnet adds no further reach from body size. Wild food (including gold)
 uses stronger falloff above 2. Dropped mass from outside the player's own boost trail also loses
@@ -223,16 +196,6 @@ its captor interrupts the attempt and gives the target 0.25 s before another cap
 The server applies the same timing to humans and bots. The live cap stays at 8 during this pass
 while the candidate is tested. The extra replicated capture state increments the room protocol to
 `planet-io/7`.
-
-The December 1 ten-minute automated nearest-food runs ended at mass 3.79 with cap 8 in the controlled
-arena and 3.53 with cap 16 and bots, comets and events enabled. First reach of mass 2 was 216 s and 134 s,
-respectively. Neither run reached 4, 8 or 16. The arena conditions differ, so this is a pacing check and
-cannot isolate the effect of the cap. Both runs used a scripted pilot without boost or perks. Keep the live
-cap at 8. Revisit the cap after observing human runs that regularly reach 8.
-
-Verification: 618 EditMode and 103 PlayMode checks passed, in addition to the two explicit growth trials.
-At the candidate cap, the game camera kept the full moon orbit in view at 16:9 and 9:16. The escape test
-confirmed that a player can boost out of an ongoing capture by a bot with triple the player's mass.
 
 Implementation pass 3 gives each life two moons at the first tier II milestone. Later tiers and
 temporary mass loss do not change the base count. Heavy Moons adds one slot. Broken moons show a hollow
@@ -249,17 +212,6 @@ The Planet button and leaderboard share a drawer, with the leaderboard initially
 tab shows mass and cap, effective movement and boost speeds, total magnet reach, ready moons, owned perks
 with their tradeoffs and the next unearned offer or queued choices. It updates only while open.
 The moon milestone and offer progress add replicated state, so the room protocol moves to planet-io/8.
-
-Initial verification passed 620 EditMode and 105 PlayMode checks on Unity 7 a22. On December 4, Unity 7 a23
-loaded and compiled from the Hub with the built-in script compiler and Addressables 4.2.0. The Planet drawer
-PlayMode check passed, including tab switching, live stat values, owned perks and the Surveyor marker.
-The final scrollbar style was inspected in the game view.
-
-The controlled a23 pilot selected Wide Orbit and Surveyor at tier II, 25.6 simulated seconds into the run.
-It reached 0.8 at 100.1 s, 1.4 at 166.1 s and 2.0 at 245.5 s. After 600 simulated seconds it reached
-mass 3.7372 and had not reached 4 or the cap of 8. This was a nearest-food pilot without boost or active
-opponents or hazard collisions. An earlier live trial ended before tier II, so the controlled run measures
-feeding pace with the perks and leaves their effect in competitive matches unverified.
 
 The following proposal includes the decisions implemented above and the remaining playtest targets.
 
@@ -424,14 +376,6 @@ conversion as the HUD, rise, pop and fade on unscaled time, and coalesce rapid h
 The existing UI animation loop supplies easing; no tween package is currently installed. Damage also keeps
 the existing hit sound and haptics. Spawn/continue resets and boost expenditure must not trigger hit feedback.
 Clear transient feedback when changing player, reviving, disabling the HUD or opening results.
-Verification includes real comet/moon/border hits, healing and boost exclusions, late-game camera framing,
-growth pace, rule tests and PlayMode combat. Human/mobile feel and the tier-II vs tier-III 1-in-5 goal still
-require hands-on playtesting.
-
-Verification: 534 project EditMode checks passed. Selected PlayMode checks passed for damage feedback,
-moon clashes/strikes/protection/continue, bot raid retreat, difficulty damage, camera growth and actual movement.
-The 600-second feeding probe ended at mass 5.423. This verifies implementation, not human competitive
-balance.
 
 Appearance and localization revision (November 17, 2026): remove manual planet color selection from the
 Profile window, profile persistence and cloud sync. Player skins render with a neutral white base tint,
@@ -451,12 +395,6 @@ Settings labels wrap and rows grow; controls must leave space for longer transla
 and mission windows scroll when their content exceeds the available height. The results panel wraps its
 columns and scrolls on narrow screens.
 
-Verification: 1,134 localized button cases fit at a readable 20 px font in Editor layout checks across
-14 locales and 1280x1080, 1280x720 and 720x1080 viewports. Screenshots confirmed the Russian settings
-and French narrow results layouts. Localization, menu structure, profile persistence/recovery, cloud
-save and remaining owner-RPC checks passed. The PlayMode spawn-protection scenario passed with a
-neutral white body tint. Android hardware and independent network peers were not checked for this revision.
-
 Bot difficulty (November 16, 2026): Settings offers Easy, Medium and Hard, persisted with Medium as the default.
 In SinglePlayer, changes take effect on the next AI decision. In multiplayer, the host's
 selection at room creation becomes a shared room property; joining clients cannot override it. Online settings
@@ -475,6 +413,12 @@ Boosting is bounded by duration/cooldown and reserve mass; hunting boosts stop i
 The visual boost tint is replicated. Respawn clears boost and tactical state. Re-measure section 4 growth pace
 after this speed/food economy change; automated checks alone do not validate human-play milestone targets.
 
+Bot size thresholds (December 14, 2026): each personality has one hunt ratio per difficulty and one threat ratio
+(`BotTuning`), replacing a chain of five multipliers whose result was mostly clamped to the eat ratio. The values keep
+the previous results: hunt Cautious 1.67/1.51/1.41, Balanced 1.24/1.20/1.20, Hunter 1.30/1.20/1.20 (Easy/Medium/Hard),
+never below the 1.20 eat ratio; threat Cautious 1.00, Balanced 1.05, Hunter 1.20. Speed, eat ratio, mass cap and comet
+damage and speed are read from the Core rules only; prefabs no longer carry copies, and movement has no mass term.
+
 Difficulty damage revision (November 16, 2026): Easy/Medium/Hard multiply solo-player incoming damage from
 comets, moons, borders and map hazards by 0.75/1/1.25. Boost cost, eating eligibility, mass-to-speed rules,
 spawn protection and healing remain unchanged. Bots take 1.25/1/0.85 incoming damage and deal 0.8/1/1.2 moon
@@ -489,16 +433,6 @@ progress is retained. Room codes, Quick Play, late join and the local solo host 
 A guest leaving does not end the match. At the current player population, maintaining world snapshots and
 restoring a peer-hosted arena adds more complexity than the continuity it provides. The arena has 20 bots
 to give solo players and small rooms more encounters while keeping the existing food budget.
-
-Verification after the difficulty damage/room revision: 464 EditMode checks and 8 selected PlayMode scenarios
-passed. The scenarios cover real boost velocity and cost, difficulty persistence, comet/moon/border damage,
-death loot from both a player and an eaten bot, moon immunity, continue loot cleanup and black-hole behavior.
-The preceding full PlayMode run passed 61, failed the already reproduced wormhole cooldown assertion and
-skipped 2 (the explicit feeding probe and a skin purchase on an already-unlocked profile). The explicit feeding
-probe was run separately: masses 0.35/0.8/1.4/2 at 12.0/49.3/130.8/224.9 simulated seconds; mass 2.9087 at
-600 s, with a late plateau and no reach to 4 or 8. This is not a hands-on pace or active-bot balance validation.
-Room difficulty metadata and PvP damage isolation passed rule tests; independent network peers and Android
-hardware were not tested.
 
 Food inside the body (November 16, 2026): food is eaten on the trigger enter event, so a food that ends up inside a
 planet's body without a new enter event (a respawn or a magnet pull landing inside the body) used to stay uneaten while
@@ -675,12 +609,6 @@ decisions taken, are recorded here before the code is changed.
   tail at different zooms; host/client and a repeat measurement of the growth pace from section 4. The numbers are
   starting parameters for playtests, not confirmed balance.
 
-Implementation status: permanent labels reduced by 25%, speed 2.5–3.5, safe respawning, blue visual tails and a
-capped trail are implemented. The December 1 pass replaced relocation with persistent trail pellets. The earlier
-implementation passed 60 selected EditMode tests and 7 PlayMode tests passed,
-covering rules, settings UI, movement, respawning, food conservation, damage, moon interception and the meteor shower.
-A separate network client, Android performance and the growth-pace measurement from section 4 remain unverified.
-
 ### 6.1. Unchanged
 
 Finger control, perpetual motion, food and fields, field migration, golden food, bots with personalities, rooms by code,
@@ -778,7 +706,7 @@ a fraction of speed is not introduced. Food magnet: body radius + `_foodAttracti
 (body radius / 0.28)^0.7 (`FoodMagnetRules`); the gravity zone radius is not used. Bots feel the pull; tactics for
 avoiding wells and using the slingshot are deferred.
 
-### 6.5. Perks (starting pool: 9)
+### 6.5. Perks (pool: 12)
 
 | Perk           | Effect                                                                    | Cost                              |
 |----------------|---------------------------------------------------------------------------|-----------------------------------|
@@ -792,8 +720,8 @@ avoiding wells and using the slingshot are deferred.
 | Comet rider    | comets heal 20% of the damage (once per 5 s) instead of hurting           | food −10%                         |
 | Predator       | a kill gives +20% absorbed mass                                           | food gives −10%                   |
 | Escape Burn    | boost speed +12%, boost turn response 25% shorter                         | boost costs 35% more              |
-| Wide Orbit     | moon orbit radius +25%                                                    | orbit speed ?25%                  |
-| Surveyor       | marks a dense nearby food sector on the minimap                           | magnet extension ?25%             |
+| Wide Orbit     | moon orbit radius +25%                                                    | orbit speed −25%                  |
+| Surveyor       | marks a dense nearby food sector on the minimap                           | magnet extension −25%             |
 
 The food penalty applies to wild food. Dropped mass retains its full nutrition. Comet Rider prevents
 comet impact damage during its five-second healing cooldown as well.
@@ -946,8 +874,8 @@ checkout (see the README).
 
 ### 7.2. Platform services (after release)
 
-Platform services sit behind contracts in `Runtime/Core/Contracts/Services`; the rules are pure classes in
-`Runtime/Core/Services` with EditMode tests. Google Play Games is unavailable in the Editor; device sign-in
+Platform services sit behind contracts in `Runtime/Core/Contracts/Platform`; the rules are pure classes in
+`Runtime/Core/Platform` with EditMode tests. Google Play Games is unavailable in the Editor; device sign-in
 requires IDs from Play Console. Android release validation automatically lists missing
 Play Games IDs as a warning during the AAB build. Two icon buttons (leaderboards,
 achievements) sit in the top corners of the main menu and show only while signed in; sign-in lives in Settings.
@@ -1102,7 +1030,7 @@ rewards and death; the persisted haptics toggle controls all these calls.
 ### Project folders
 
 - Keep first-party assets under `Assets/_Project`. Store world graphics in `Art/World`,
-  interface graphics in `Art/UI`, atlases in `Art/Atlases`, and effect materials in `Art/VFX`.
+  interface graphics in `Art/UI`, atlases in `Art/Atlases`, and effect materials in `Art/Vfx`.
 - Group UXML and USS by screen under `UI`, with common styles and panel settings in `UI/Shared`.
   Put actor prefabs in `Prefabs/Actors`, group configuration by purpose under `Settings`, and
   organize audio into `Audio/Music`, `Audio/SFX`, and `Audio/Cues`.
@@ -1237,75 +1165,31 @@ backup folders, before writing the new build. Other build directories are preser
    Google Play Console, funnels from the `LocalAnalyticsService` debug log.
 10. **Tests:** EditMode for rules, PlayMode for moon hits, tier-up and perk picks with synchronization checks.
 
-## 13. Plan: remove, add, rework
-
-### Remove
-
-| What                                                                              | Why                                                                         |
-|-----------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
-| Duplicated combat logic in `Player` and `Enemy`                                   | Every new mechanic is written twice and balance drifts apart                |
-| The `ShowCometNames` setting and its toggle                                       | Comet names are always shown, in a smaller font                             |
-| Random respawn anywhere on the map (`WorldBounds.RandomPosition` in `TeleportTo`) | The player appears in the desert; replace with smart respawn (see "Rework") |
-| Dead README links to `Docs/Food-GDD.md` and `Docs/Template-Sources.md`            | The documents were removed in a6a0037; links fixed in phase 0               |
-| "Score = mass × 100" as the only metric                                           | Replaced by XP and rank; the number stays only as peak mass in the results  |
-
-Status on November 16: duplicated combat logic, dead links and the single "score" metric are gone; random respawn was
-replaced in phase 6; comet names stay and are always shown, only the visibility setting is removed.
-
-### Add
-
-| What                                                               | Phase                             |
-|--------------------------------------------------------------------|-----------------------------------|
-| Tiers, moons, combat rules `CombatRules`                           | 1                                 |
-| Threat ring (size readability)                                     | 1                                 |
-| Camera and HUD for tiers                                           | 1                                 |
-| Gravity and slingshot                                              | 2                                 |
-| Perks and the pick screen                                          | 2                                 |
-| Leader beacon, bounty                                              | 2                                 |
-| Results screen, rank, stardust                                     | 3                                 |
-| Cosmetics: moons, trail, explosion                                 | after release                     |
-| Daily missions and streak                                          | 3                                 |
-| 60 s FTUE                                                          | 3                                 |
-| Google Play Games: sign-in, cloud save, leaderboards, achievements | after release, done in code (7.2) |
-| In-App Review                                                      | after release, done in code (7.2) |
-| Cosmic events                                                      | 4                                 |
-| Daily modifier                                                     | 4                                 |
-| Neutral stars, wormholes, nebulae                                  | 4                                 |
-| Analytics                                                          | 0 (event schema), 3 (funnels)     |
+## 13. Remaining rework
 
 ### Rework
 
 | What                           | How                                                                                                             |
 |--------------------------------|-----------------------------------------------------------------------------------------------------------------|
-| `Player.cs` (643 lines)        | Done (`partial`), see 12.3                                                                                      |
-| `Enemy`                        | Done: a bot is a planet plus an AI controller with a shared combat component, see 12.4                          |
-| Border                         | Done: red vignette, blocking at the edge, 8% loss; the push-back is cancelled                                   |
 | Comets                         | Telegraphed in advance, intercepted by moons, part of events                                                    |
 | Boost                          | Cost max(0.004, 0.2% of mass) per tick, add a cosmetic trail; the Ion trail perk makes it a weapon              |
-| Respawn                        | Done: near food and away from bodies bigger than you (`RespawnRules`)                                           |
 | Food over the network          | Phase 5: baseline 2000 items, then server records, spatial queries and binary delta replication                 |
-| Death screen                   | Exists: killer and their tier, rank progress, "Play again" more prominent than "Continue"; perk reroll deferred |
 | Movement (owner-authoritative) | Server validation after release, together with global leaderboards                                              |
-| Camera                         | Done: smooth power-law zoom by mass (as in Slither.io) with look-ahead; tiers only set a minimum view for moons |
 
 ## 14. Roadmap
 
-Estimates are for one developer, in weeks of active work. Phases 0–4 are implemented in code; the remaining phases
-lead
-to
-the update release and are ordered by the rules in section 2.1.
+Phases 0-4 (foundation, moons, gravity, perks, meta, events) are implemented in code. Estimates are for one developer, in
+weeks of active work, ordered by the rules in section 2.1.
 
-| Phase                                                | Duration | Content                                                                                                                                                                                                     | Exit criteria                                                                                                                                                            |
-|------------------------------------------------------|----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 0–4. Foundation, moons, gravity, perks, meta, events | done     | Sections 6–8; rank, stardust, missions, streak, FTUE, events, map features                                                                                                                                  | Code implemented; on-device verification not finished (the 13 Nov report has scenarios marked Not Run)                                                                   |
-| 5. Stabilization                                     | 1        | Full PlayMode without failures, moon-reset regressions, host/client on two devices, FPS and traffic measurement on a weak Android with 2000 food                                                            | All tests green; ≥ 55 FPS on a weak Android; validate data-only food replication (12.7)                                                                                  |
-| 6. First minute and feel                             | 1–2      | Done in code: smart respawn, perk badges, rank reward, threat ring shape, small movement arrow, menu split into windows, three sounds. Left: on-device tuning of camera, speed, food, magnet and boost cost | A series of playtests (≥ 5 people): growth pace from section 4 within ±25%; ≥ 80% finish the FTUE; on tier II testers kill a tier III planet in at least 1 of 5 attempts |
-| 7. Update release                                    | 1        | AAB build, device smoke test, closed testing, store listing and screenshots                                                                                                                                 | crash-free ≥ 99.5% in closed testing; D1 ≥ 35% from Play Console after release                                                                                           |
-| 8. After release                                     | by data  | Done in code: Play Games (sign-in, cloud save, leaderboards, achievements), In-App Review. Left: anti-cheat backend, cosmetics and a shop, rerolls for rewarded, deeper bot AI                              | By retention and rewarded monetization metrics                                                                                                                           |
+| Phase                    | Duration | Content                                                                                                                  | Exit criteria                                                                                                                                                            |
+|--------------------------|----------|--------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 5. Stabilization         | 1        | Host/client on two devices, FPS and traffic measurement on a weak Android with 2000 food                                | All tests green; >= 55 FPS on a weak Android; validate data-only food replication (12.7)                                                                                 |
+| 6. First minute and feel | 1-2      | On-device tuning of camera, speed, food, magnet and boost cost                                                           | A series of playtests (>= 5 people): growth pace from section 4 within +-25%; >= 80% finish the FTUE; on tier II testers kill a tier III planet in at least 1 of 5 attempts |
+| 7. Update release        | 1        | AAB build, device smoke test, closed testing, store listing and screenshots                                              | crash-free >= 99.5% in closed testing; D1 >= 35% from Play Console after release                                                                                         |
+| 8. After release         | by data  | Anti-cheat backend, cosmetics and a shop, rerolls for rewarded, deeper bot AI (Play Games and In-App Review are done)    | By retention and rewarded monetization metrics                                                                                                                           |
 
-If time is short, cut in this order: first the sounds, then the rank reward, then the perk badges. Do not cut
-stabilization, smart respawn and on-device tuning: without them the update ships with unverified feel and a risk to the
-first minute.
+If time is short, cut the sounds first, then the rank reward, then the perk badges. Do not cut stabilization, smart
+respawn and on-device tuning.
 
 ## 15. Metrics and risks
 
@@ -1368,21 +1252,9 @@ Funnels for checking hypotheses: FTUE (lessons acknowledged by encounter), first
 "play again",
 tier II → tier III, ad offer → acceptance.
 
-## Appendix B. Verification history and release checks
+## Appendix B. Release checks
 
-Historical results describe their recorded source revision, not the current build. Raw logs and captures remain
-local artifacts under `Logs/` and `Temp/`. Detailed one-off investigation reports have been consolidated here.
-
-### Baseline verification (November 13, 2026)
-
-Windows, Unity 7000.0.0a16, Test Framework 1.9.0: the first full EditMode run passed 264 of 266;
-existing PlayMode scenarios passed 14 of 14; new moon scenarios passed 5 of 7. The moon failures were
-`Moons_DefeatClearsSatellites` and `Moons_ContinueDoesNotRetainBrokenMoonFromPreviousLife`: death left
-satellite state alive and continue retained a broken moon. Later implementation and verification updates
-are recorded in sections 2 and 5; the baseline is not evidence of a current failure.
-The baseline also found the demo AdMob App ID and a test/settings target-API mismatch (37 versus 36).
-It did not establish an external API requirement. Remote replication, late join, reconnect, Android
-performance, traffic and production rewarded delivery were not checked in that run.
+Release checks and the growth probe method. Per-run test reports are not kept here.
 
 ### Controlled growth verification (November 16, 2026)
 
@@ -1395,28 +1267,8 @@ Plateau diagnostics found eligible, unclaimed trigger food already overlapping t
 trigger-enter event. The server-side `PlanetBody.SweepFoodInsideBody` fix uses the normal claim/growth
 path every 0.1 s; 4 EditMode and 3 PlayMode sweep checks passed. Four subsequent probe runs had no stalls:
 mass 0.35 at 12-21 s, 0.8 at 35-55 s, 1.4 at 84-142 s, 2.0 at 146-234 s, and final mass 3.75-4.20.
-These are historical tuning results; section 5 records later revisions and probes. Human growth targets
+These are historical tuning results; later probes are not recorded. Human growth targets
 in section 4 still require a hands-on run. Probe output: `Temp/GrowthPace.txt`; visual capture: `Temp/PerkGrowth.png`.
-
-### Feel and HUD verification (November 18, 2026)
-
-After the section 5 feel revision and the minimap initialization fix, all 609 EditMode tests passed.
-The new regression exercises an unmeasured (NaN) layout and verifies that subsequent marker movement
-is finite and correct; screenshot review exposed the cached-NaN corner freeze. The full PlayMode run passed 81
-checks, skipped the explicit growth probe and the skin-purchase check (this local profile already
-owns every skin), and found only an overly strict pixel-rounding assertion in the new HUD check.
-After allowing for panel pixel rounding, both new feel/UI checks passed, including live menu,
-settings and HUD layouts at logical sizes 1280x2276, 1920x1080 and 2400x1080, with both control hands.
-Actual velocity remains independent of mass, the camera/perk framing check passed, and body growth
-was verified to advance gradually and settle while mass updates immediately. Menu, settings and
-HUD captures are under `Temp/FeelAudit/`.
-
-The separately selected 600-second controlled feeding probe passed: masses 0.35 / 0.8 / 1.4 /
-2.0 / 4.0 were reached at 14.6 / 40.4 / 84.2 / 147.6 / 384.8 simulated seconds. End: t=600.0s mass=4.7938; defeated=
-False
-The pilot uses randomized food, no boosts, no perks, and no opponents or events; these results are
-not human-play averages and do not validate section 4's human pace targets. Raw output:
-`Logs/GrowthPace.txt`. Phone touch comfort, safe-area behavior and hands-on steering remain device checks.
 
 ### Hosted room acceptance
 
@@ -1447,37 +1299,3 @@ Development builds use Google's test unit; `PLANETIO_TEST_ADS` also enables test
 Production UMP returned "no form(s) configured for the input app ID". Publishing the appropriate AdMob
 privacy message and verifying production consent/ad delivery remain release checks. Successful test ads
 do not establish production readiness. Reference: [Google UMP setup](https://developers.google.com/admob/unity/privacy).
-
-### Correctness review verification (November 18, 2026)
-
-An independent Windows Editor snapshot passed 608/608 EditMode tests (including Android player-script
-compilation) and 83/83 GameFlow PlayMode tests, with no failures or skips. Reports: `Logs/Review.Latest.EditMode.xml`
-and `Logs/Review.Completed.PlayMode.xml`. The verification copy uses a separate profile and local port 27931;
-the main project keeps its existing profile and port. Main-workspace sources were edited concurrently, so
-these results apply to the tested snapshot and do not validate subsequent parallel edits.
-
-Regressions cover qualified leaderboard totals and cloud restore, uploads requested during an active save,
-pause/failure handling, and food eaten before deferred Ablative Crust healing. Tier-offer fixture setup and
-cold-menu waits were stabilized. UI aspect checks use physical-pixel rounding bounds rather than a fixed
-ratio tolerance; the temporary minimap flex-shrink experiment was reverted. Device and real Play Games
-acceptance checks remain separate.
-
-### Rules audit verification (November 20, 2026)
-
-After the section 5 rules audit, all 625 EditMode tests passed, including the new `RulesAuditTests` (planet contact,
-boost cost, bot food parity and magnet, Comet Rider). The full PlayMode run passed 86 of 88 with one skipped (the
-explicit growth probe) and one failure in the new bot-magnet scenario, which was a test flaw (the bot was still growing,
-so the food ended inside its body); after the fix the scenario passed on its own. New PlayMode scenarios cover eating an
-overlapping planet once the ratio reaches 1.08, the Ablative Crust loot (0.7 of the mass), the Comet Rider cooldown and
-the bot magnet on Easy against Medium and Hard. Not done: the growth probe after the magnet refactor (the editor closed
-before it could run), a growth probe with comets and bots on, and any device or network-peer check. The loot, magnet and
-boost numbers remain hypotheses for playtests.
-
-### Stabilization pass verification (December 8, 2026)
-
-After the network lifecycle, match flow, pool, input and world-director changes, the Editor compiled cleanly, all 645
-EditMode tests passed and the full PlayMode suite passed 105 of 105 (182 s). New tests cover the world day number, two
-source-structure rules, the moon ring geometry, the pending food piles, session attempts and the run revival gate. Not
-done: an Android device run, a WebGL build and browser run, a real UGS and Relay session, and
-a growth-pace playtest (no size, speed, zoom or magnet rule changed). The online protocol moved to `planet-io/9`
-because the world day is now host-owned. Details: [RefactoringReport.md](RefactoringReport.md).

@@ -1,21 +1,18 @@
 # Known issues and remaining work
 
-Status as of December 8, 2026, after the stabilization pass ([RefactoringReport.md](RefactoringReport.md)).
-
 ## Open risks
 
 | # | Area | Issue | Impact | Suggested next step |
 |---|------|-------|--------|---------------------|
 | 1 | Persistence | A corrupt `player-profile` slot fails startup on purpose (`CorruptedSave_FailsStartupAndKeepsPayload`). The player stays on the boot scene with no menu | Rare, but unrecoverable without clearing app data | Product decision: show a recovery prompt (retry or reset, keeping the broken payload aside) |
-| 3 | Network trust | `ContinueRpc` after a rewarded ad is not verified by the server. In multiplayer a modified client can revive once per life without the ad | Low (no currency involved) | Server-side cooldown or token, only if multiplayer revenue matters |
-| 4 | DI | `NetworkObjectDependencyInjector` finds the scope with `FindAnyObjectByType<GameLifetimeScope>()` | Works, runs only at object creation; hides a dependency | Register a scope reference in a small static holder owned by `GameLifetimeScope` |
-| 5 | Statics | `OrbitClock`, `MapFeatureField`, `GameVfx.Player`, `Player.DefeatAnnounced`, `ViewBounds`, `FoodViewScale` are global | Balanced today; a second concurrent match in one process would break | Move behind scoped services when a feature needs two matches |
-| 6 | Platforms | No Android device run was done in the pass | Unknown device behavior | Run the checklist in [Platforms.md](Platforms.md) |
-| 7 | Process | The task asked for XML docs on public APIs; the project rule is no code comments. Docs live in `docs/` | Style conflict | Keep the project rule |
+| 2 | Network trust | `ContinueRpc` after a rewarded ad is not verified by the server. In multiplayer a modified client can revive once per life without the ad | Low (no currency involved) | Server-side cooldown or token, only if multiplayer revenue matters |
+| 3 | Statics | `OrbitClock`, `MapFeatureField`, `GameVfx.Player`, `Player.DefeatAnnounced`, `ViewBounds`, `FoodViewScale` are global | Balanced today; a second concurrent match in one process would break | Move behind scoped services when a feature needs two matches |
+| 4 | Platforms | No Android device run has been done | Unknown device behavior | Run the checklist in [Platforms.md](Platforms.md) |
+| 5 | Build | Three `ProjectConfigurationTests` fail on the committed Addressables setup after the Web merge: no `PlanetIO_Audio` group with a Play Asset Delivery schema, and `audio/cipher` sits in the fast-follow music group | The Android asset-pack layout the tests describe is not what ships | Decide whether the tests or the groups are right, then align the other |
 
 ## Large classes not split yet
 
-The pass fixed behavior first. These remain larger than the goal and have a concrete plan:
+These remain larger than the goal and have a concrete plan:
 
 | Class | Lines | Plan |
 |-------|-------|------|
@@ -29,10 +26,3 @@ The pass fixed behavior first. These remain larger than the goal and have a conc
 
 Namespaces were not bulk-renamed: the churn is large and the risk to serialized type names is real. Folder names
 already follow the layers.
-
-## Things that looked wrong and were checked
-
-- Transport restoration after a session, `PendingSave` write ordering and `MinimapView` re-initialization are correct.
-- Food ids cannot hit a reused slot (generation in the id), and corrupt or out-of-order packets are rejected.
-- Rewards cannot be credited twice for one run (`LedgerRunId`).
-- The static VFX and defeat-event holders are subscribed and cleared in pairs.
