@@ -957,6 +957,10 @@ Only player-requested rewarded ads are supported. Ad consent (UMP) is already im
   a
   device, check both landscape rotations, gesture and three-button navigation, and returning from ads and the consent
   form. This is a platform adaptation of the interface; the .io mechanics do not change.
+  Play Console reports "deprecated APIs for edge-to-edge" because Unity's own `DisplayCutoutSupport` class (Unity 7
+  beta included) sets `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES` when rendering outside the safe area. Our code and
+  the Ads, UMP and Play Games SDKs do not use the deprecated calls. With target API 35+ Android treats the window as
+  edge-to-edge anyway, so the warning is accepted until a Unity release removes the call; no custom activity is added.
 - Controls: a floating joystick by default, or a fixed one in the bottom corner of the chosen side (a toggle in
   settings, see section 5), and a boost button for the second finger. In-interface hints describe touches, not keys.
 - **Threat ring**: the planet outline is red if it is bigger than you, green if smaller, neutral if equal. The meaning
@@ -1158,6 +1162,15 @@ backup folders, before writing the new build. Other build directories are preser
    Gameplay and Controls atlases, repeating grid and world rings for scaled views. Keep Controls atlas textures
    lossless on Android to preserve thin alpha edges. Use antialiased circular artwork for the two
    touch controls, keeping their dimensions and active colors.
+   Render resolution cap (December 14, 2026): on Android the 3D scene renders at most 1080 px on the short screen side
+   on the standard tier and 720 px on the Low tier (`RenderResolutionRules`, applied to the active URP asset's render
+   scale at startup, never above the asset's own scale and never below 0.5). UI Toolkit still draws at native
+   resolution, so text stays sharp. Reason: 1440p and taller phones otherwise pay full fill rate for HDR and bloom,
+   which costs heat and memory without a visible gain on a phone screen. HDR and bloom stay on the standard tier
+   until a device profile shows they are the bottleneck. Gameplay rules do not change.
+   Play Console density splits (December 14, 2026): the release bundle enables `bundle.density.enableSplit` through
+   the `AndroidBundleSplits` Gradle post-processor, because Unity's launcher template keeps it off. It only affects
+   Android `res/` resources (icons, SDK drawables); Unity textures are not density resources.
 8. **Anti-cheat before leaderboards.** Server-side validation of speed, bounds and teleports of the owner-authoritative
    transform. Deferred together with global leaderboards (phase 8).
 9. **Analytics:** `run_start`, `run_end{cause, tier, mass_peak, duration, killer_tier}`, `perk_offered/picked`,

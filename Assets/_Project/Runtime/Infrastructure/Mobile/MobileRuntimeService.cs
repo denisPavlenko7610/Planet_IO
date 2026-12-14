@@ -2,6 +2,8 @@ using RD.Foundation;
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using VContainer.Unity;
 using RD.Localization;
@@ -32,6 +34,10 @@ namespace PlanetIO.Infrastructure.Mobile
 			{
 				DeviceTier tier = DeviceTierRules.Resolve(SystemInfo.systemMemorySize, SystemInfo.processorCount);
 				QualitySettings.SetQualityLevel(DeviceTierRules.QualityLevel(tier, QualitySettings.names.Length), true);
+				if (!Application.isEditor)
+				{
+					ApplyRenderScale(tier);
+				}
 			}
 
 			QualitySettings.vSyncCount = 0;
@@ -108,6 +114,17 @@ namespace PlanetIO.Infrastructure.Mobile
 #else
 			UnityLogger.Log(message);
 #endif
+		}
+
+		private static void ApplyRenderScale(DeviceTier tier)
+		{
+			if (GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset pipeline)
+			{
+				return;
+			}
+
+			int maxShortSide = RenderResolutionRules.MaxShortSide(tier);
+			pipeline.renderScale = RenderResolutionRules.Scale(Screen.width, Screen.height, pipeline.renderScale, maxShortSide);
 		}
 
 		private void OnSceneLoaded(Scene scene, LoadSceneMode _)

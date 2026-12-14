@@ -136,5 +136,32 @@ namespace PlanetIO.Tests
 			Assert.That(DeviceTierRules.QualityLevel(DeviceTier.Standard, 3), Is.EqualTo(DeviceTierRules.StandardQualityLevel));
 			Assert.That(DeviceTierRules.QualityLevel(DeviceTier.Standard, 1), Is.Zero);
 		}
+
+		[TestCase(2400, 1080, 1f, 1080, 1f)]
+		[TestCase(1920, 1080, 0.85f, 1080, 0.85f)]
+		[TestCase(3200, 1440, 1f, 1080, 0.75f)]
+		[TestCase(1440, 3200, 1f, 1080, 0.75f)]
+		[TestCase(2400, 1080, 0.85f, 720, 0.6667f)]
+		[TestCase(1280, 720, 0.85f, 720, 0.85f)]
+		[TestCase(8000, 4000, 1f, 1080, RenderResolutionRules.MinScale)]
+		public void RenderResolutionRules_CapsTheShortSideWithoutUpscaling(
+			int width, int height, float assetScale, int maxShortSide, float expected)
+		{
+			Assert.That(RenderResolutionRules.Scale(width, height, assetScale, maxShortSide), Is.EqualTo(expected).Within(0.001f));
+		}
+
+		[Test]
+		public void RenderResolutionRules_KeepsTheAssetScaleWhenTheScreenIsUnknown()
+		{
+			Assert.That(RenderResolutionRules.Scale(0, 0, 0.85f, 1080), Is.EqualTo(0.85f));
+			Assert.That(RenderResolutionRules.Scale(2400, 1080, 0f, 0), Is.EqualTo(RenderResolutionRules.MaxScale));
+			Assert.That(RenderResolutionRules.Scale(2400, 1080, 3f, 0), Is.EqualTo(RenderResolutionRules.MaxScale));
+		}
+
+		[Test]
+		public void RenderResolutionRules_GivesWeakDevicesALowerCap()
+		{
+			Assert.That(RenderResolutionRules.MaxShortSide(DeviceTier.Low), Is.LessThan(RenderResolutionRules.MaxShortSide(DeviceTier.Standard)));
+		}
 	}
 }

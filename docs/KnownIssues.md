@@ -9,6 +9,8 @@
 | 3 | Statics | `OrbitClock`, `MapFeatureField`, `GameVfx.Player`, `Player.DefeatAnnounced`, `ViewBounds`, `FoodViewScale` are global | Balanced today; a second concurrent match in one process would break | Move behind scoped services when a feature needs two matches |
 | 4 | Platforms | No Android device run has been done | Unknown device behavior | Run the checklist in [Platforms.md](Platforms.md) |
 | 5 | Build | Three `ProjectConfigurationTests` fail on the committed Addressables setup after the Web merge: no `PlanetIO_Audio` group with a Play Asset Delivery schema, and `audio/cipher` sits in the fast-follow music group | The Android asset-pack layout the tests describe is not what ships | Decide whether the tests or the groups are right, then align the other |
+| 6 | Android vitals | Play Console flags "deprecated APIs for edge-to-edge" and "edge-to-edge may not display for all users". The only deprecated call is in Unity's `DisplayCutoutSupport` (`SHORT_EDGES` cutout mode), which our code cannot remove | Recommendation only, not a release blocker | Check HUD and menus on an Android 15+ device with a camera cutout in both landscape rotations; recheck the warning after each Unity upgrade |
+| 7 | Performance | The render resolution cap and the standard tier's HDR and bloom are not measured on a device | Heat and frame time on 1440p phones are unknown | Profile on a 1440p phone (frame time, temperature, PSS) with and without HDR; tune `RenderResolutionRules` caps |
 
 ## Large classes not split yet
 
