@@ -32,7 +32,7 @@ namespace PlanetIO
 
 		private readonly IPlayerProfileService _profile;
 		private readonly IRunCompletionService _completion;
-		private readonly ILocalPlayerProvider _localPlayers;
+		private readonly LocalPlayerProvider _localPlayers;
 		private readonly IProgressionService _progression;
 		private readonly IRewardedAdsService _ads;
 		private readonly IAnalyticsService _analytics;
@@ -45,7 +45,7 @@ namespace PlanetIO
 		public RunResultService(
 			IPlayerProfileService profile,
 			IRunCompletionService completion,
-			ILocalPlayerProvider localPlayers,
+			LocalPlayerProvider localPlayers,
 			IProgressionService progression,
 			IRewardedAdsService ads,
 			IAnalyticsService analytics)
@@ -229,7 +229,7 @@ namespace PlanetIO
 				return;
 			}
 
-			int score = Constants.CapacityToScore(Mathf.Max(_personalRecordPeak, _player.Capacity));
+			int score = ScoreRules.CapacityToScore(Mathf.Max(_personalRecordPeak, _player.Capacity));
 			_profile.SubmitScore(score);
 			bool canContinue = !_gate.ContinueUsed && _ads.CanShowAd;
 			if (canContinue)

@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53ba0c52d9bb47f88fb55e83173be872, type: 3}
+  m_Name: ActorPrefabs
+  m_EditorClassIdentifier: PlanetIO.Application::PlanetIO.ActorPrefabCatalog
+  _player: {fileID: 6319454034253849638, guid: 1ef35447ae40c8a4ca884f0d21ef5d63, type: 3}
+  _enemies:
+  - {fileID: 2383583056927174932, guid: e2565227c00b8104e82c48b017fb0851, type: 3}
+  _comets:
+  - {fileID: 3248940148568355936, guid: 21601ec4267284f4aa33ab202d741414, type: 3}

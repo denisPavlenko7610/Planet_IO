@@ -168,7 +168,8 @@ namespace PlanetIO.Tests
 			yield return WaitUntil(() => offered != null, 3f);
 			Assert.That(offered, Is.Not.Null);
 			Assert.That(duration, Is.EqualTo(10f));
-			SetMoonField(player, "_offerRemaining", 0.01f);
+			typeof(Player).GetMethod("UpdatePerkOffers", BindingFlags.Instance | BindingFlags.NonPublic)
+				.Invoke(player, new object[] { duration + 0.75f });
 			yield return WaitUntil(() => closed, 3f);
 
 			Assert.That(closed, Is.True);
@@ -193,7 +194,7 @@ namespace PlanetIO.Tests
 			yield return new WaitForSeconds(0.5f);
 
 			Assert.That(offers, Is.EqualTo(1));
-			Assert.That(ReadPrivateField<int>(player, "_pendingOffers"), Is.Zero);
+			Assert.That(player.PendingPerkChoices, Is.Zero);
 		}
 
 		[UnityTest, SharedWorld, Timeout(45000)]
@@ -201,11 +202,41 @@ namespace PlanetIO.Tests
 		{
 			yield return StartSharedMoonGame();
 			Player player = PreparePerkPlayer();
+			int offers = 0;
+			player.PerkOfferShown += (_, _) => offers++;
 
 			player.Capacity = 1.5f;
 
-			Assert.That(ReadPrivateField<int>(player, "_pendingOffers"), Is.EqualTo(3));
-			yield return null;
+			Assert.That(player.PendingPerkChoices, Is.EqualTo(3));
+			Assert.That(player.NextPerkTier, Is.EqualTo(TierRules.MaxTier + 1));
+
+			for (int expectedOffers = 1; expectedOffers <= 3; expectedOffers++)
+			{
+				int remaining = 4 - expectedOffers;
+				yield return WaitUntil(() => offers >= expectedOffers, 3f);
+				Assert.That(offers, Is.EqualTo(expectedOffers));
+				Assert.That(player.PendingPerkChoices, Is.EqualTo(remaining));
+
+				player.ChoosePerkRpc(PerkRules.OfferSize);
+				Assert.That(player.PendingPerkChoices, Is.EqualTo(remaining));
+
+				player.ChoosePerk(0);
+				yield return WaitUntil(() => player.PendingPerkChoices == remaining - 1, 3f);
+				Assert.That(player.PendingPerkChoices, Is.EqualTo(remaining - 1));
+			}
+
+			Assert.That(PerkRules.OwnedCount(player.PerkMask), Is.EqualTo(3));
+		}
+
+		private static void ClearPerkOffers(Player player)
+		{
+			if (player.PendingPerkChoices == 0)
+			{
+				return;
+			}
+
+			typeof(Player).GetMethod("ClearOffers", BindingFlags.Instance | BindingFlags.NonPublic)
+				.Invoke(player, null);
 		}
 
 		private static Player PreparePerkPlayer()
@@ -222,11 +253,21 @@ namespace PlanetIO.Tests
 		public IEnumerator Perks_RespawnClearsPerksButContinueKeepsThem()
 		{
 			yield return StartSharedMoonGame();
-			Player player = PrepareMoonPlayer();
+			Player player = PreparePerkPlayer();
+			bool offerShown = false;
+			bool offerClosed = false;
+			player.PerkOfferShown += (_, _) => offerShown = true;
+			player.PerkOfferClosed += () => offerClosed = true;
 			GrantPerk(player, PerkId.SolarSail);
 			player.Capacity = 1f;
+			yield return WaitUntil(() => offerShown, 3f);
+			Assert.That(offerShown, Is.True);
+			Assert.That(player.PendingPerkChoices, Is.EqualTo(2));
 
 			player.Defeat();
+			yield return WaitUntil(() => offerClosed && player.PendingPerkChoices == 0, 3f);
+			Assert.That(offerClosed, Is.True);
+			Assert.That(player.PendingPerkChoices, Is.Zero);
 			player.ContinueRpc();
 
 			Assert.That(player.HasPerk(PerkId.SolarSail), Is.True, "Continue keeps perks.");
@@ -235,6 +276,8 @@ namespace PlanetIO.Tests
 			player.RespawnRpc();
 
 			Assert.That(player.PerkMask, Is.Zero, "A new life starts without perks.");
+			Assert.That(player.PendingPerkChoices, Is.Zero);
+			Assert.That(player.NextPerkTier, Is.EqualTo(TierRules.MinTier + 1));
 			Assert.That(player.MoonMask, Is.Zero);
 			yield return null;
 		}

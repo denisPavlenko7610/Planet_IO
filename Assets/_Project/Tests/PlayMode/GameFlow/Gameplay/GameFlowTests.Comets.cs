@@ -27,10 +27,10 @@ namespace PlanetIO.Tests
 				{
 					comet.Capacity = cometMass;
 					player.Capacity = planetMass;
-					int scoreBefore = Constants.CapacityToScore(player.Capacity);
+					int scoreBefore = ScoreRules.CapacityToScore(player.Capacity);
 					TouchWith(player, cometCollider);
 					Assert.That(player.Capacity, Is.EqualTo(planetMass * 0.5f).Within(1e-5f));
-					Assert.That(Constants.CapacityToScore(player.Capacity), Is.EqualTo(scoreBefore / 2));
+					Assert.That(ScoreRules.CapacityToScore(player.Capacity), Is.EqualTo(scoreBefore / 2));
 					Assert.That(player.IsDefeated, Is.False);
 
 					comet.Capacity = cometMass;

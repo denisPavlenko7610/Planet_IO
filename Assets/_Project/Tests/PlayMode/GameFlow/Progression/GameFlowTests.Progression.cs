@@ -203,7 +203,7 @@ namespace PlanetIO.Tests
 			using RunResultService results = new(
 				Resolve<IPlayerProfileService>(),
 				new FixedRunReward(),
-				ResolveGame<ILocalPlayerProvider>(),
+				ResolveGame<LocalPlayerProvider>(),
 				progression,
 				ads,
 				Resolve<IAnalyticsService>()

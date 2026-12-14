@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d290c054153648c5beaab79954153047, type: 3}
+  m_Name: VfxPrefabs
+  m_EditorClassIdentifier: PlanetIO.Application::PlanetIO.VfxPrefabCatalog
+  _eat: {fileID: 1842729023244831982, guid: 59344d4440b8fc841a7bc5857ef61c97, type: 3}
+  _death: {fileID: 6388118515963197949, guid: 571df9df91b653c489c984c1a896a004, type: 3}
+  _impact: {fileID: 6234207535975326944, guid: 13acacb884f23d148bfb54f3849903e5, type: 3}

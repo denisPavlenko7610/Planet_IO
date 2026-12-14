@@ -99,7 +99,7 @@ namespace PlanetIO
 			}
 
 			Vector2 manualDirection = _controls.Move.Movement.ReadValue<Vector2>();
-			if (manualDirection.sqrMagnitude > Constants.MinimumDirectionSquaredMagnitude)
+			if (manualDirection.sqrMagnitude > DirectionMath.MinimumDirectionSquaredMagnitude)
 			{
 				return;
 			}

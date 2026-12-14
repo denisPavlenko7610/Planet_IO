@@ -106,7 +106,13 @@ namespace PlanetIO.Tests
 			BotTuning cautious = BotTuning.For(BotPersonality.Cautious);
 
 			Assert.That(hunter.Awareness, Is.GreaterThan(cautious.Awareness));
-			Assert.That(hunter.HuntRatio, Is.LessThan(cautious.HuntRatio));
+			foreach (BotDifficulty difficulty in new[] { BotDifficulty.Easy, BotDifficulty.Medium, BotDifficulty.Hard })
+			{
+				Assert.That(hunter.HuntRatio(difficulty), Is.LessThan(cautious.HuntRatio(difficulty)));
+				Assert.That(hunter.HuntRatio(difficulty), Is.GreaterThanOrEqualTo(CombatRules.DefaultEatSizeRatio));
+			}
+
+
 			Assert.That(hunter.ThreatRatio, Is.GreaterThan(cautious.ThreatRatio));
 		}
 

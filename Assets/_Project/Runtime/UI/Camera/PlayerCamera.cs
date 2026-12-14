@@ -25,7 +25,7 @@ namespace PlanetIO.UI.Camera
 		[SerializeField, Min(0.01f)] private float _shakeDuration = 0.35f;
 
 		private Player _player;
-		private ILocalPlayerProvider _localPlayerProvider;
+		private LocalPlayerProvider _localPlayerProvider;
 		private Vector3 _positionVelocity;
 		private Vector2 _lookAhead;
 		private Vector2 _lookAheadVelocity;
@@ -50,7 +50,7 @@ namespace PlanetIO.UI.Camera
 		}
 
 		[Inject]
-		public void Construct(ILocalPlayerProvider localPlayerProvider)
+		public void Construct(LocalPlayerProvider localPlayerProvider)
 		{
 			_localPlayerProvider = localPlayerProvider ??
 				throw new ArgumentNullException(nameof(localPlayerProvider));

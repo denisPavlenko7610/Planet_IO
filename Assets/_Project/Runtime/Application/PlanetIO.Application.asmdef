@@ -8,6 +8,7 @@
         "Unity.Netcode.Runtime",
         "Unity.Collections",
         "RD.Foundation",
+        "RD.Settings",
         "GUID:6efe087bdf83fde4394da70201de35cc"
     ],
     "includePlatforms": [],

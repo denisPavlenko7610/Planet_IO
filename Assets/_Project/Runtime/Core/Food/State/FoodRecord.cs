@@ -50,7 +50,11 @@ namespace PlanetIO
 		public bool TryClaim()
 		{
 			World.RequireAuthority();
-			if (!Active || Claimed) return false;
+			if (!Active || Claimed)
+			{
+				return false;
+			}
+
 			Claimed = true;
 
 			return true;

@@ -37,7 +37,7 @@ namespace PlanetIO.Bootstrap
 				return;
 			}
 
-			GameLifetimeScope scope = UnityEngine.Object.FindAnyObjectByType<GameLifetimeScope>();
+			GameLifetimeScope scope = GameLifetimeScope.Active;
 			_container = scope != null ? scope.Container : null;
 			if (_container == null)
 			{

@@ -38,7 +38,11 @@ namespace PlanetIO
 
 		public async Awaitable InitializeAsync(CancellationToken cancellationToken = default)
 		{
-			if (_initialized) return;
+			if (_initialized)
+			{
+				return;
+			}
+
 			ProfileData data;
 			try
 			{
@@ -50,7 +54,11 @@ namespace PlanetIO
 				await _saves.SaveAsync(ProfileSlot, data, cancellationToken);
 			}
 
-			foreach (string id in data.UnlockedSkins) _unlockedSkins.Add(id);
+			foreach (string id in data.UnlockedSkins)
+			{
+				_unlockedSkins.Add(id);
+			}
+
 			int savedSkin = _skinCatalog.IndexOf(data.SelectedSkin);
 			SelectedSkin = savedSkin >= 0 && IsSkinUnlocked(savedSkin) ? savedSkin : FirstFreeSkin();
 			Nickname = NicknameRules.Normalize(data.Nickname);

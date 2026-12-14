@@ -26,11 +26,13 @@ Players grow by collecting food and absorbing smaller planets. Movement speed st
   [platforms](docs/Platforms.md): how a session, a match, saves and each platform behave.
 - [Gameplay systems](docs/GameplaySystems.md), [coding standards](docs/CodingStandards.md) and
   [testing](docs/Testing.md).
-- [Known issues](docs/KnownIssues.md) and the [stabilization report](docs/RefactoringReport.md).
+- [Known issues](docs/KnownIssues.md) and the [refactoring report](docs/RefactoringReport.md).
 
 ## Shared modules
 
-Requires the `UnityTemplates` module from `Shared Modules`.
+Shared modules come from the sibling `UnityTemplates` repository. Clone it next to this one and run
+`../UnityTemplates/Tools/Link-UnityTemplates.ps1`: it links the `Runtime` and `Editor` folders of the modules listed in
+[UnityTemplates.txt](UnityTemplates.txt) into `Assets/UnityTemplates` as directory junctions.
 
 ## WebGL build
 

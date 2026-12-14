@@ -12,8 +12,6 @@ namespace PlanetIO
 	{
 		[SerializeField] private Rigidbody2D _rigidbody2D;
 		[SerializeField] private Transform _cometTransform;
-		[SerializeField, Min(0f)] private float _minimumSpeed = CometRules.MinimumSpeed;
-		[SerializeField, Min(0f)] private float _maximumSpeed = CometRules.MaximumSpeed;
 
 		private IGameStateService _gameStateService;
 		private Collider2D _collider;
@@ -108,7 +106,7 @@ namespace PlanetIO
 				}
 
 				Vector2 target = WorldBounds.RandomPosition(20f);
-				Launch(position, target - position, Random.Range(_minimumSpeed, _maximumSpeed));
+				Launch(position, target - position, Random.Range(CometRules.MinimumSpeed, CometRules.MaximumSpeed));
 
 				return;
 			}
@@ -130,11 +128,11 @@ namespace PlanetIO
 				return;
 			}
 
-			_direction = Constants.NormalizedOrRight(direction);
+			_direction = DirectionMath.NormalizedOrRight(direction);
 			_normalSpeed = Mathf.Max(0f, speed);
 			_waiting = false;
 			_foodTimer = Random.Range(0.5f, CometRules.TrailInterval);
-			_cometTransform.rotation = Constants.DirectionToRotation(_direction);
+			_cometTransform.rotation = DirectionMath.DirectionToRotation(_direction);
 			transform.position = position;
 
 			if (IsSpawned && TryGetComponent(out Unity.Netcode.Components.NetworkTransform networkTransform))
@@ -165,12 +163,5 @@ namespace PlanetIO
 				_rigidbody2D.linearVelocity = Vector2.zero;
 			}
 		}
-
-		#if UNITY_EDITOR
-		private void OnValidate()
-		{
-			_maximumSpeed = Mathf.Max(_minimumSpeed, _maximumSpeed);
-		}
-		#endif
 	}
 }

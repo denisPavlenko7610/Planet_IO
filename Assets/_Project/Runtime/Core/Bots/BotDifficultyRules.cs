@@ -8,16 +8,14 @@ namespace PlanetIO
 	{
 		public readonly float ReactionSeconds;
 		public readonly float Awareness;
-		public readonly float HuntRatio;
 		public readonly float PredictionSeconds;
 		public readonly float BoostSeconds;
 		public readonly float BoostCooldown;
 
-		public BotDifficultyTuning(float reaction, float awareness, float huntRatio, float prediction, float boost, float cooldown)
+		public BotDifficultyTuning(float reaction, float awareness, float prediction, float boost, float cooldown)
 		{
 			ReactionSeconds = reaction;
 			Awareness = awareness;
-			HuntRatio = huntRatio;
 			PredictionSeconds = prediction;
 			BoostSeconds = boost;
 			BoostCooldown = cooldown;
@@ -30,7 +28,6 @@ namespace PlanetIO
 		public const float BoostTickSeconds = 0.15f;
 		public const float BoostSpeedMultiplier = 2f;
 		public const float BoostFoodFraction = 0.8f;
-		public const float MediumHuntRatio = 1.16f;
 
 		public static int Normalize(int value) => value is >= 0 and <= 2 ? value : (int)BotDifficulty.Medium;
 
@@ -66,9 +63,9 @@ namespace PlanetIO
 
 		public static BotDifficultyTuning For(BotDifficulty difficulty) => difficulty switch
 		{
-			BotDifficulty.Easy => new(0.75f, 0.8f, 1.28f, 0f, 0.35f, 8f),
-			BotDifficulty.Hard => new(0.2f, 1.25f, 1.08f, 0.55f, 1f, 3f),
-			_ => new(0.4f, 1f, MediumHuntRatio, 0.25f, 0.65f, 5f)
+			BotDifficulty.Easy => new(0.75f, 0.8f, 0f, 0.35f, 8f),
+			BotDifficulty.Hard => new(0.2f, 1.25f, 0.55f, 1f, 3f),
+			_ => new(0.4f, 1f, 0.25f, 0.65f, 5f)
 		};
 
 		public const float MatchedFoodGrowthScale = 1.5f;

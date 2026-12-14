@@ -14,7 +14,6 @@ namespace PlanetIO.Tests
 	{
 		private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Actors/Player.prefab";
 		private const string EnemyPrefabPath = "Assets/_Project/Prefabs/Actors/Enemy.prefab";
-		private const string CometPrefabPath = "Assets/_Project/Prefabs/Actors/Comet.prefab";
 		private const string AdMobSettingsPath = "Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset";
 		private const string AdMobSampleAppId = "ca-app-pub-3940256099942544~3347511713";
 
@@ -89,8 +88,7 @@ namespace PlanetIO.Tests
 		{
 			string boot = File.ReadAllText("Assets/_Project/Scenes/Boot.unity");
 
-			StringAssert.DoesNotContain("_sfxCatalog: {fileID: 0}", boot);
-			StringAssert.DoesNotContain("_sceneCatalog: {fileID: 0}", boot);
+			StringAssert.DoesNotContain("_assets: {fileID: 0}", boot);
 		}
 
 		[Test]
@@ -147,24 +145,18 @@ namespace PlanetIO.Tests
 			SerializedObject planet = LoadComponent<PlanetBody>(prefabPath);
 
 			float min = planet.FindProperty("_minCapacity").floatValue;
-			float max = planet.FindProperty("_maxCapacity").floatValue;
 			float initial = planet.FindProperty("_initialCapacity").floatValue;
-			float eatRatio = planet.FindProperty("_eatSizeRatio").floatValue;
 
 			Assert.That(min, Is.GreaterThan(0f));
 			Assert.That(initial, Is.GreaterThanOrEqualTo(min), "Starting mass must respect the configured minimum.");
-			Assert.That(max, Is.GreaterThan(initial));
-			Assert.That(eatRatio, Is.GreaterThan(1f), "Equal-sized planets must not eat each other.");
+			Assert.That(PlanetSizeRules.MaximumCapacity, Is.GreaterThan(initial));
+			Assert.That(CombatRules.DefaultEatSizeRatio, Is.GreaterThan(1f), "Equal-sized planets must not eat each other.");
 		}
 
 		[Test]
-		public void PlayerPrefab_BoostIsFasterThanCruise()
+		public void Movement_BoostIsFasterThanCruise()
 		{
-			SerializedObject movement = LoadComponent<PlayerMovement>(PlayerPrefabPath);
-
-			Assert.That(
-				movement.FindProperty("_boostSpeed").floatValue,
-				Is.GreaterThan(movement.FindProperty("_normalSpeed").floatValue));
+			Assert.That(MovementRules.PlayerBoostSpeed, Is.GreaterThan(MovementRules.PlayerSpeed));
 		}
 
 		[Test]
@@ -177,12 +169,10 @@ namespace PlanetIO.Tests
 		}
 
 		[Test]
-		public void CometPrefab_ActuallyDrifts()
+		public void Comets_ActuallyDrift()
 		{
-			SerializedObject comet = LoadComponent<CometMovement>(CometPrefabPath);
-
 			Assert.That(
-				comet.FindProperty("_minimumSpeed").floatValue,
+				CometRules.MinimumSpeed,
 				Is.GreaterThanOrEqualTo(0.1f),
 				"Comets slower than 0.1 u/s look frozen on a 440-unit map.");
 		}

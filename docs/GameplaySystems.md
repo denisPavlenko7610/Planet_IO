@@ -4,7 +4,7 @@ Numbers and design intent live in [GDD.md](GDD.md). This page maps each system t
 
 | System                  | Rules (pure, tested)                                   | Runtime                                                           |
 |-------------------------|--------------------------------------------------------|-------------------------------------------------------------------|
-| Size and score          | `Core/Planets` (`PlanetSizeRules`, `Constants`)         | `Player`, `PlanetBody`                                            |
+| Size and score          | `Core/Planets` (`PlanetSizeRules`, `ScoreRules`)        | `Player`, `PlanetBody`                                            |
 | Movement and boost      | `Core/Movement`                                         | `PlayerMovement`, `Player.Boost`                                  |
 | Camera and zoom         | `Core/Presentation`                                     | `PlayerCamera`, `ViewBounds`, `FoodViewScale`                     |
 | Food                    | `Core/Food` (`FoodWorld`, `FoodRecord`, `FoodWire`, `PendingPiles`) | `FoodSpawner`, `LootDrop`, `FoodReplication`, `FoodViewRenderer` |

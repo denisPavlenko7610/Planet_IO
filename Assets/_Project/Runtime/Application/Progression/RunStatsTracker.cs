@@ -25,7 +25,7 @@ namespace PlanetIO
 		public RunSummary Current => new(
 			_runId,
 			_duration,
-			Constants.CapacityToScore(_peakCapacity),
+			ScoreRules.CapacityToScore(_peakCapacity),
 			_peakTier,
 			_kills,
 			_perksPicked,

@@ -45,11 +45,10 @@ namespace PlanetIO.Tests
 		}
 
 		[Test]
-		public void RuntimeSources_LookUpSceneObjectsOnlyToFindTheGameScope()
+		public void RuntimeSources_DoNotLookUpSceneObjects()
 		{
 			string[] offenders = Directory
 				.GetFiles(RuntimeRoot, "*.cs", SearchOption.AllDirectories)
-				.Where(path => !Path.GetFileName(path).Equals("NetworkObjectDependencyInjector.cs", StringComparison.Ordinal))
 				.Where(path => SceneLookups.Any(lookup => File.ReadAllText(path).Contains(lookup)))
 				.ToArray();
 

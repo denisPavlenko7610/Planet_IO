@@ -1,4 +1,4 @@
-namespace PlanetIO.Core.Contracts.Loading
+namespace PlanetIO
 {
 	public interface IGameLoadingView
 	{

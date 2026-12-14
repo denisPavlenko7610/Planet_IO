@@ -15,7 +15,7 @@ namespace PlanetIO
 
 		public EnemyAwareness()
 		{
-			int foodMask = LayerMask.GetMask(Constants.FoodLayerName);
+			int foodMask = LayerMask.GetMask(GameLayers.Food);
 			ContactFilter2D nonFoodFilter = ContactFilter2D.noFilter;
 			nonFoodFilter.SetLayerMask(~foodMask);
 			_nonFoodFilter = nonFoodFilter;

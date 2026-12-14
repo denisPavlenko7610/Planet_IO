@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6c0467e9dcf48f1859237e5c028c96a, type: 3}
+  m_Name: GameAssets
+  m_EditorClassIdentifier: PlanetIO.Bootstrap::PlanetIO.Bootstrap.GameAssetCatalog
+  _scenes: {fileID: 11400000, guid: a0541fb3dc8b40fc9b77ef4cf1a59a5a, type: 2}
+  _skins: {fileID: 11400000, guid: 46665df17207d4e4b9b3eae7d2bd3349, type: 2}
+  _sfx: {fileID: 11400000, guid: 4623ffb20aee3d04fb64b8ab26b45988, type: 2}
+  _actors: {fileID: 11400000, guid: 704409f7f3544de190b9906029056c74, type: 2}
+  _vfx: {fileID: 11400000, guid: e3fdb457d7dc416b8a676816e5910d83, type: 2}
+  _food: {fileID: 11400000, guid: 184e5ac9a0d0402ab27fd337b6d2d407, type: 2}

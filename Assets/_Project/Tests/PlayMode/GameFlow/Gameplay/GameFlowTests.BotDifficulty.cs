@@ -39,6 +39,9 @@ namespace PlanetIO.Tests
 				foreach (Comet comet in Object.FindObjectsByType<Comet>(FindObjectsInactive.Exclude))
 					comet.GetComponent<Collider2D>().enabled = false;
 				EnemyMovement movement = bot.GetComponent<EnemyMovement>();
+				string serializedTuning = JsonUtility.ToJson(movement);
+				float expectedSpeed = MovementRules.BotSpeed * BotTuning.For(movement.Personality).Speed;
+
 				bot.transform.position = Vector2.zero;
 				bot.GetComponent<Rigidbody2D>().position = Vector2.zero;
 				Physics2D.SyncTransforms();
@@ -53,6 +56,10 @@ namespace PlanetIO.Tests
 					Assert.That(movement.State, Is.EqualTo(EnemyMovement.MovementState.Hunting));
 					movement.Move();
 					float normalSpeed = bot.GetComponent<Rigidbody2D>().linearVelocity.magnitude;
+					Assert.That(normalSpeed, Is.EqualTo(expectedSpeed).Within(0.001f));
+					Assert.That(JsonUtility.ToJson(movement), Is.EqualTo(serializedTuning),
+						"Thinking and respawning must preserve the prefab settings.");
+
 					InvokeBot(movement, "UpdateBoost", 0.02f);
 					movement.Move();
 					Assert.That(bot.IsBoosting, Is.EqualTo(difficulty != 0));

@@ -5,7 +5,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
 using NUnit.Framework;
-using PlanetIO.Core.Contracts.Loading;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEngine;
@@ -236,7 +235,7 @@ namespace PlanetIO.Tests
 			});
 
 			Assert.That(guestPlayer.IsDefeated, Is.False);
-			Assert.That(runs.Current.PeakScore, Is.EqualTo(Constants.CapacityToScore(guestPlayer.InitialCapacity)));
+			Assert.That(runs.Current.PeakScore, Is.EqualTo(ScoreRules.CapacityToScore(guestPlayer.InitialCapacity)));
 			Assert.That(runs.Current.PeakTier, Is.EqualTo(TierRules.MinTier));
 		}
 

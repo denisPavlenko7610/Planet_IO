@@ -27,12 +27,11 @@ namespace PlanetIO
 			}
 		}
 
-		private BordersTrigger _bordersTrigger;
+		private BorderTrigger _borderTrigger;
 		private Rigidbody2D _rigidbody2D;
 
 		[Header("Mass balance")]
 		[SerializeField, Min(0.001f)] private float _playerFoodGrowthMultiplier = 0.015f;
-		[SerializeField, Min(0.001f)] private float _playerCometDamageMultiplier = CometRules.DefaultDamageFraction;
 		[SerializeField, Min(0.001f)] private float _boostMassCost = 0.004f;
 		[SerializeField, Min(0.05f)] private float _boostMassConsumptionInterval = 0.15f;
 		[SerializeField, Range(0f, 0.5f)] private float _borderMassLoss = 0.08f;
@@ -106,7 +105,6 @@ namespace PlanetIO
 
 		protected override float FoodGrowthMultiplier =>
 			_playerFoodGrowthMultiplier * PerkRules.FoodMultiplier(PerkMask);
-		protected override float CometDamageMultiplier => _playerCometDamageMultiplier;
 		protected override string GetFallbackDisplayName() =>
 			IsSpawned ? $"Player {OwnerClientId}" : NicknameRules.DefaultNickname;
 
@@ -119,7 +117,7 @@ namespace PlanetIO
 			IGameStateService gameStateService,
 			IPlayerProfileService playerProfileService,
 			ILootSpawnService lootSpawnService,
-			BordersTrigger bordersTrigger,
+			BorderTrigger borderTrigger,
 			PlanetSkinCatalog skinCatalog
 		)
 		{
@@ -131,7 +129,7 @@ namespace PlanetIO
 			_gameStateService = gameStateService;
 			_playerProfileService = playerProfileService;
 			_lootSpawnService = lootSpawnService;
-			SetBordersTrigger(bordersTrigger);
+			SetBorderTrigger(borderTrigger);
 		}
 
 		protected override void Awake()

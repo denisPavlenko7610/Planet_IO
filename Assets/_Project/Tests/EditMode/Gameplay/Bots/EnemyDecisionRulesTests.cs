@@ -67,19 +67,6 @@ namespace PlanetIO.Tests
 		}
 
 		[Test]
-		public void CapacitySpeedMultiplier_NeverFallsBelowMinimum()
-		{
-			float multiplier =
-				EnemyDecisionRules.GetCapacitySpeedMultiplier(
-					100f,
-					0.08f,
-					0.3f,
-					0.55f);
-
-			Assert.That(multiplier, Is.EqualTo(0.55f).Within(0.0001f));
-		}
-
-		[Test]
 		public void Think_SelectsNearestFoodAndIgnoresNonFoodEntities()
 		{
 			using SensingScope scope = new SensingScope();

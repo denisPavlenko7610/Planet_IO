@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
+using VContainer;
 
 namespace PlanetIO.UI.Vfx
 {
@@ -10,9 +11,6 @@ namespace PlanetIO.UI.Vfx
 		private const int MaximumPoolSize = 64;
 		private const float ViewCullMargin = 0.1f;
 
-		[SerializeField] private ParticleSystem _eatPrefab;
-		[SerializeField] private ParticleSystem _deathPrefab;
-		[SerializeField] private ParticleSystem _impactPrefab;
 		[SerializeField] private Vector2 _eatScaleRange = new(0.8f, 1.6f);
 		[SerializeField] private Vector2 _deathScaleRange = new(0.6f, 1.8f);
 		[SerializeField] private Vector2 _impactScaleRange = new(0.6f, 1.2f);
@@ -23,12 +21,15 @@ namespace PlanetIO.UI.Vfx
 		private IObjectPool<ParticleSystem> _deathPool;
 		private IObjectPool<ParticleSystem> _impactPool;
 		private UnityEngine.Camera _view;
+		private VfxPrefabCatalog _catalog;
 
-		private void Awake()
+		[Inject]
+		public void Construct(VfxPrefabCatalog catalog)
 		{
-			_eatPool = CreatePool(_eatPrefab);
-			_deathPool = CreatePool(_deathPrefab);
-			_impactPool = CreatePool(_impactPrefab);
+			_catalog = catalog ?? throw new System.ArgumentNullException(nameof(catalog));
+			_eatPool = CreatePool(_catalog.Eat);
+			_deathPool = CreatePool(_catalog.Death);
+			_impactPool = CreatePool(_catalog.Impact);
 		}
 
 		private void OnEnable()
@@ -146,7 +147,7 @@ namespace PlanetIO.UI.Vfx
 				return null;
 			}
 
-			return new ObjectPool<ParticleSystem>(
+			return new UnityEngine.Pool.ObjectPool<ParticleSystem>(
 				() =>
 				{
 					ParticleSystem created = Instantiate(prefab, SceneContainers.Get(SceneContainers.Effects));

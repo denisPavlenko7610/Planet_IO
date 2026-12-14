@@ -15,7 +15,11 @@ namespace PlanetIO
 
 		public static float SmoothGrowth(float current, float target, float deltaTime)
 		{
-			if (target <= current) return target;
+			if (target <= current)
+			{
+				return target;
+			}
+
 			float blend = 1f - Mathf.Exp(-3f * Mathf.Max(0f, deltaTime) / GrowthSettleSeconds);
 
 			return Mathf.Lerp(current, target, blend);

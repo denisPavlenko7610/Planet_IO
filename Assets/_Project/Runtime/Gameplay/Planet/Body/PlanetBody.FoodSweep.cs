@@ -11,7 +11,11 @@ namespace PlanetIO
 		private bool _hasFoodSweepPosition;
 		private void SweepFoodInsideBody(float deltaTime)
 		{
-			if (FoodRespawnService == null || !FoodSweepRules.Advance(ref _bodyFoodSweepTimer, deltaTime)) return;
+			if (FoodRespawnService == null || !FoodSweepRules.Advance(ref _bodyFoodSweepTimer, deltaTime))
+			{
+				return;
+			}
+
 			Vector2 current = transform.position;
 			Vector2 previous = _hasFoodSweepPosition && (current - _previousFoodSweep).sqrMagnitude <= 16f ? _previousFoodSweep : current;
 			_previousFoodSweep = current;
@@ -19,7 +23,10 @@ namespace PlanetIO
 			FoodRespawnService.Query((current + previous) * 0.5f, BodyRadius + Vector2.Distance(current, previous) * 0.5f, _bodyFood);
 			foreach (FoodRecord food in _bodyFood)
 			{
-				if (FoodPickupRules.Intersects(previous, current, food.Position, BodyRadius + food.Radius)) TryEatFood(food);
+				if (FoodPickupRules.Intersects(previous, current, food.Position, BodyRadius + food.Radius))
+				{
+					TryEatFood(food);
+				}
 			}
 		}
 	}

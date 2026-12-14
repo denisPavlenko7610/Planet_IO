@@ -64,32 +64,26 @@ crashlytics-build.properties
 # macOS
 .DS_Store
 Thumbs.db
-/Assets/RuntimeCodeDump*.txt
-/Assets/RuntimeCodeDump*.txt.meta
 
 # Generated UI Toolkit schemas and profiler captures
 /UIElementsSchema/
 /ProfilerCaptures/
 
-# ZCode client workspace config
-.zcode/
 Assets/Plugins/Roslyn
 Assets/Plugins/Roslyn.meta
 Assets/Screenshots
 Assets/Screenshots.meta
-docs/RELEASE_PLAN.md
-
 
 # Android signing and release artifacts
 *.jks
+*.keystore
+/Keystore/
 *.aab
 *.symbols.zip
 docs/PlayStore/screenshots
 .utmp
-.junie
 unity-build.log
 unity-android-build.log
-unity-android-build2.log
 Assets/netcode-build-assets-temp
 Assets/netcode-build-assets-temp.meta
 Assets/InitTestScene*.unity
@@ -119,3 +113,5 @@ docs/screenshots
 *.bak-*
 desktop.ini
 .junie/
+*.slnx
+__pycache__/

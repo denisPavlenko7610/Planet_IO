@@ -88,6 +88,6 @@ namespace PlanetIO.Tests
 			Assert.That(result, Is.EqualTo(0f));
 		}
 
-		private float MaxCapacity() => new SerializedObject(_planet).FindProperty("_maxCapacity").floatValue;
+		private float MaxCapacity() => _planet.MaximumMass;
 	}
 }

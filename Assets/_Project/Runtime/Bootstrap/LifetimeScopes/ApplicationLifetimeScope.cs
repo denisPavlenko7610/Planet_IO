@@ -13,7 +13,6 @@ using PlanetIO.Infrastructure.Loading;
 using PlanetIO.Infrastructure.Localization;
 using PlanetIO.Infrastructure.PlayGames;
 using PlanetIO.Infrastructure.Review;
-using PlanetIO.Infrastructure.Services;
 using PlanetIO.Infrastructure.Settings;
 using RD.Localization;
 using RD.Settings;
@@ -38,9 +37,7 @@ namespace PlanetIO.Bootstrap
 #endif
 
 		[SerializeField, Assign] private NetworkManager _networkManager;
-		[SerializeField, Assign] private SceneCatalog _sceneCatalog;
-		[SerializeField] private SfxCatalog _sfxCatalog;
-		[SerializeField] private PlanetSkinCatalog _skinCatalog;
+		[SerializeField] private GameAssetCatalog _assets;
 
 		protected override void Awake()
 		{
@@ -101,23 +98,19 @@ namespace PlanetIO.Bootstrap
 				throw new MissingComponentException($"{nameof(ApplicationLifetimeScope)} requires {nameof(NetworkManager)} on the same GameObject.");
 			}
 
-			if (_sceneCatalog == null)
+			if (_assets == null)
 			{
-				throw new InvalidOperationException($"{nameof(ApplicationLifetimeScope)} requires a {nameof(SceneCatalog)}.");
+				throw new InvalidOperationException($"{nameof(ApplicationLifetimeScope)} requires a {nameof(GameAssetCatalog)}.");
 			}
 
-			if (_sfxCatalog == null)
-			{
-				throw new MissingComponentException($"{nameof(ApplicationLifetimeScope)} requires a {nameof(SfxCatalog)}.");
-			}
-
-			if (_skinCatalog == null)
-			{
-				throw new MissingComponentException($"{nameof(ApplicationLifetimeScope)} requires a {nameof(PlanetSkinCatalog)}.");
-			}
+			_assets.Validate();
 
 			builder.RegisterComponent(_networkManager);
-			builder.RegisterInstance(_sceneCatalog);
+			builder.RegisterInstance(_assets);
+			builder.RegisterInstance(_assets.Scenes);
+			builder.RegisterInstance(_assets.Actors);
+			builder.RegisterInstance(_assets.Vfx);
+			builder.RegisterInstance(_assets.Food);
 			builder.Register<SceneFlow>(resolver => new SceneFlow(
 					resolver.Resolve<SceneCatalog>()),
 				Lifetime.Singleton)
@@ -148,8 +141,8 @@ namespace PlanetIO.Bootstrap
 			}, Lifetime.Singleton);
 			builder.Register<SettingsRoomPreferences>(Lifetime.Singleton).As<IRoomPreferences>();
 			builder.Register<AddressableContentService>(Lifetime.Singleton).As<IContentInitializationService>();
-			builder.RegisterInstance(_sfxCatalog);
-			builder.RegisterInstance(_skinCatalog);
+			builder.RegisterInstance(_assets.Sfx);
+			builder.RegisterInstance(_assets.Skins);
 			builder.Register<SfxPlayer>(Lifetime.Singleton).As<ISfxPlayer>();
 			builder.Register<AdMobRewardedService>(Lifetime.Singleton).AsSelf().As<IRewardedAdsService>().As<IAdPrivacyService>();
 			builder.Register<ServiceStateService>(Lifetime.Singleton).As<IServiceStateService>();
@@ -178,7 +171,11 @@ namespace PlanetIO.Bootstrap
 
 		private async void OnApplicationPause(bool paused)
 		{
-			if (!paused || Container == null) return;
+			if (!paused || Container == null)
+			{
+				return;
+			}
+
 			try
 			{
 				await Container.Resolve<PlayerProfileService>().FlushAsync();
@@ -186,7 +183,10 @@ namespace PlanetIO.Bootstrap
 				await Container.Resolve<IServiceStateService>().FlushAsync();
 				Container.Resolve<ICloudSyncService>().FlushPending();
 			}
-			catch (Exception exception) { UnityLogger.LogException(exception); }
+			catch (Exception exception)
+			{
+				UnityLogger.LogException(exception);
+			}
 		}
 
 		protected override void OnDestroy()

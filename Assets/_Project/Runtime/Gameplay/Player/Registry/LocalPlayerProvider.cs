@@ -3,14 +3,7 @@ using VContainer.Unity;
 
 namespace PlanetIO
 {
-	public interface ILocalPlayerProvider
-	{
-		event Action<Player> LocalPlayerChanged;
-
-		Player LocalPlayer { get; }
-	}
-
-	public sealed class LocalPlayerProvider : ILocalPlayerProvider, ITickable, IDisposable
+	public sealed class LocalPlayerProvider : ITickable, IDisposable
 	{
 		private readonly PlanetDirectory _arena;
 

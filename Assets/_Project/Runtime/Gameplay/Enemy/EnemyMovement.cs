@@ -28,12 +28,6 @@ namespace PlanetIO
 		private const float MinimumRoamTime = 0.1f;
 		private const float SeparationWeight = 0.8f;
 
-		[Header("Movement")]
-		[SerializeField, Min(0f)] private float _normalSpeed = MovementRules.BotSpeed;
-		[SerializeField, Range(0f, 1f)] private float _massSpeedPenalty = 0f;
-		[SerializeField, Range(0.1f, 1f)]
-		private float _minimumSpeedMultiplier = 1f;
-
 		[Header("Turning")]
 		[SerializeField, Min(0f), FormerlySerializedAs("_turnSpeed")]
 		private float _smoothTurnSpeed = 260f;
@@ -47,8 +41,6 @@ namespace PlanetIO
 		[SerializeField, Min(1f)] private float _awarenessRadius = 22f;
 		[SerializeField, Min(MinimumThinkInterval)]
 		private float _thinkInterval = MinimumThinkInterval;
-		[SerializeField, Min(1f)] private float _huntSizeRatio = 1.12f;
-		[SerializeField, Min(1f)] private float _threatSizeRatio = 1.05f;
 		[SerializeField, Min(0.1f)] private float _hazardDistance = 5f;
 
 		[Header("Roaming")]
@@ -65,11 +57,6 @@ namespace PlanetIO
 		[SerializeField] private Rigidbody2D _rigidbody2D;
 		[SerializeField] private Enemy _enemy;
 
-		private float _baseAwarenessRadius;
-		private float _baseHuntSizeRatio;
-		private float _baseThreatSizeRatio;
-		private float _baseNormalSpeed;
-
 		private EnemyAwareness _awareness;
 		private IGameStateService _gameStateService;
 		private IFoodFieldGuide _fieldGuide;
@@ -78,6 +65,7 @@ namespace PlanetIO
 		private Vector2 _separationForce;
 		private float _stateTimeRemaining;
 		private float _thinkTimeRemaining;
+		private float _reactionSeconds;
 
 		private IFoodService _foodSpawner;
 		private BotDifficultyTuning _difficultyTuning;
@@ -91,17 +79,7 @@ namespace PlanetIO
 		{
 			Difficulty = _enemy.DifficultyLevel;
 			_difficultyTuning = BotDifficultyRules.For(Difficulty);
-			BotTuning personality = BotTuning.For(Personality);
-			_awarenessRadius = _baseAwarenessRadius * personality.Awareness * _difficultyTuning.Awareness;
-			_huntSizeRatio = Mathf.Max(
-				CombatRules.DefaultEatSizeRatio,
-				_baseHuntSizeRatio * personality.HuntRatio * _difficultyTuning.HuntRatio / BotDifficultyRules.MediumHuntRatio
-			);
-			_threatSizeRatio = Mathf.Min(
-				CombatRules.DefaultEatSizeRatio,
-				_baseThreatSizeRatio * personality.ThreatRatio
-			);
-			_thinkInterval = _difficultyTuning.ReactionSeconds;
+			_reactionSeconds = _difficultyTuning.ReactionSeconds;
 		}
 
 		public Vector2 Direction { get; private set; } = Vector2.right;
@@ -113,10 +91,7 @@ namespace PlanetIO
 			_enemyTransform ??= transform;
 			_rigidbody2D ??= GetComponent<Rigidbody2D>();
 			_enemy ??= GetComponent<Enemy>();
-			_baseAwarenessRadius = _awarenessRadius;
-			_baseHuntSizeRatio = _huntSizeRatio;
-			_baseThreatSizeRatio = _threatSizeRatio;
-			_baseNormalSpeed = _normalSpeed;
+			_reactionSeconds = _thinkInterval;
 
 			_awareness = new EnemyAwareness();
 			_boost = new EnemyBoost(_enemy, _enemyTransform);
@@ -132,11 +107,10 @@ namespace PlanetIO
 
 		public BotPersonality Personality { get; private set; }
 
-		private void ApplyPersonality(BotPersonality personality)
-		{
-			Personality = personality;
-			_normalSpeed = _baseNormalSpeed * BotTuning.For(personality).Speed;
-		}
+		public float EffectiveSpeed(bool boosting) =>
+			MovementRules.BotSpeed *
+			BotTuning.For(Personality).Speed *
+			(boosting ? BotDifficultyRules.BoostSpeedMultiplier : 1f);
 
 		[Inject]
 		public void Construct(
@@ -158,9 +132,9 @@ namespace PlanetIO
 
 			if (IsServer)
 			{
-				ApplyPersonality(BotTuning.PersonalityFor(NetworkObjectId));
+				Personality = BotTuning.PersonalityFor(NetworkObjectId);
 				ApplyDifficulty();
-				_thinkTimeRemaining = Random.Range(0f, _thinkInterval);
+				_thinkTimeRemaining = Random.Range(0f, _reactionSeconds);
 				_dash.Initialize();
 				EnterRoaming();
 			}
@@ -209,7 +183,7 @@ namespace PlanetIO
 					EnsureRoaming();
 				}
 
-				_thinkTimeRemaining = Mathf.Max(MinimumThinkInterval, _thinkInterval);
+				_thinkTimeRemaining = Mathf.Max(MinimumThinkInterval, _reactionSeconds);
 			}
 
 			if (State == MovementState.Roaming && _stateTimeRemaining <= 0f)
@@ -230,15 +204,8 @@ namespace PlanetIO
 
 		public void Move()
 		{
-			float speedMultiplier =
-				EnemyDecisionRules.GetCapacitySpeedMultiplier(
-					_enemy.Capacity,
-					_enemy.MinCapacity,
-					_massSpeedPenalty,
-					_minimumSpeedMultiplier
-				);
+			float speed = EffectiveSpeed(IsBoosting);
 
-			float boostMultiplier = IsBoosting ? BotDifficultyRules.BoostSpeedMultiplier : 1f;
 			if (_raidTarget != null)
 			{
 				Direction = MoonRaidRules.AvoidCore(
@@ -246,13 +213,13 @@ namespace PlanetIO
 					_raidTarget.transform.position,
 					_enemy.BodyRadius * 1.1f + _raidTarget.BodyRadius,
 					Direction,
-					_normalSpeed * speedMultiplier * boostMultiplier * Time.fixedDeltaTime
+					speed * Time.fixedDeltaTime
 				);
 			}
 
 			_rigidbody2D.linearVelocity = WorldBounds.KeepInside(
 				_rigidbody2D.position,
-				Direction * (_normalSpeed * speedMultiplier * boostMultiplier)
+				Direction * speed
 			);
 		}
 
@@ -294,9 +261,9 @@ namespace PlanetIO
 			ResetMoonRaid();
 			ApplyDifficulty();
 			_separationForce = Vector2.zero;
-			Direction = Constants.GetRandomDirection();
+			Direction = DirectionMath.GetRandomDirection();
 			_desiredDirection = Direction;
-			_thinkTimeRemaining = Random.Range(0f, _thinkInterval);
+			_thinkTimeRemaining = Random.Range(0f, _reactionSeconds);
 			_dash.Initialize();
 			EnterRoaming();
 		}
@@ -308,7 +275,7 @@ namespace PlanetIO
 				return;
 			}
 
-			_desiredDirection = Constants.NormalizedOrRandom((Vector2)_enemyTransform.position - threatPosition);
+			_desiredDirection = DirectionMath.NormalizedOrRandom((Vector2)_enemyTransform.position - threatPosition);
 
 			State = MovementState.Evading;
 			_stateTimeRemaining = _evasionDuration;
@@ -319,9 +286,15 @@ namespace PlanetIO
 		private void Think()
 		{
 			ApplyDifficulty();
+
+			BotTuning personality = BotTuning.For(Personality);
+			float awarenessRadius = _awarenessRadius * personality.Awareness * _difficultyTuning.Awareness;
+			float huntSizeRatio = personality.HuntRatio(Difficulty);
+			float threatSizeRatio = personality.ThreatRatio;
+
 			Vector2 position = _enemyTransform.position;
-			EnemyAwareness.Surroundings surroundings = _awareness.Scan(_enemy, position, _enemyTransform, _awarenessRadius);
-			FoodRecord nearestFood = _awareness.FindNearestFood(_foodSpawner, position, _awarenessRadius, NetworkObjectId);
+			EnemyAwareness.Surroundings surroundings = _awareness.Scan(_enemy, position, _enemyTransform, awarenessRadius);
+			FoodRecord nearestFood = _awareness.FindNearestFood(_foodSpawner, position, awarenessRadius, NetworkObjectId);
 
 			_separationForce = surroundings.SeparationForce;
 			bool hasImmediateHazard = surroundings.HazardDistanceSquared <= _hazardDistance * _hazardDistance;
@@ -333,8 +306,8 @@ namespace PlanetIO
 				targetPlanetCapacity: targetPlanet?.Capacity ?? 0f,
 				hasVisibleFood: nearestFood != null,
 				hasImmediateHazard: hasImmediateHazard,
-				huntSizeRatio: _huntSizeRatio,
-				threatSizeRatio: _threatSizeRatio,
+				huntSizeRatio: huntSizeRatio,
+				threatSizeRatio: threatSizeRatio,
 				canMoonRaid: CanMoonRaid(targetPlanet),
 				isRaiding: _raidTarget != null,
 				sameRaidTarget: targetPlanet == _raidTarget
@@ -391,14 +364,14 @@ namespace PlanetIO
 		private void SetTarget(Vector2 targetPosition, MovementState state)
 		{
 			Vector2 targetDirection = targetPosition - (Vector2)_enemyTransform.position;
-			if (targetDirection.sqrMagnitude <= Constants.MinimumDirectionSquaredMagnitude)
+			if (targetDirection.sqrMagnitude <= DirectionMath.MinimumDirectionSquaredMagnitude)
 			{
 				return;
 			}
 
 			_desiredDirection = targetDirection.normalized;
 			State = state;
-			_stateTimeRemaining = Mathf.Max(_thinkInterval * 2f, MinimumStateTime);
+			_stateTimeRemaining = Mathf.Max(_reactionSeconds * 2f, MinimumStateTime);
 		}
 
 		private void EnsureRoaming()
@@ -426,13 +399,13 @@ namespace PlanetIO
 				_fieldGuide.TryGetFieldTarget(_enemyTransform.position, FieldSeekMinimumDistance, out Vector2 target))
 			{
 				Vector2 toTarget = target - (Vector2)_enemyTransform.position;
-				if (toTarget.sqrMagnitude > Constants.MinimumDirectionSquaredMagnitude)
+				if (toTarget.sqrMagnitude > DirectionMath.MinimumDirectionSquaredMagnitude)
 				{
 					return toTarget.normalized;
 				}
 			}
 
-			return Constants.GetRandomDirection();
+			return DirectionMath.GetRandomDirection();
 		}
 
 		private void UpdateDirection(float deltaTime, float turnSpeed)
@@ -449,7 +422,7 @@ namespace PlanetIO
 				target += _separationForce * SeparationWeight;
 			}
 
-			if (target.sqrMagnitude <= Constants.MinimumDirectionSquaredMagnitude)
+			if (target.sqrMagnitude <= DirectionMath.MinimumDirectionSquaredMagnitude)
 			{
 				return;
 			}
@@ -466,7 +439,7 @@ namespace PlanetIO
 
 		private void RotateTowardsDirection(float deltaTime, float turnSpeed)
 		{
-			if (Direction.sqrMagnitude <= Constants.MinimumDirectionSquaredMagnitude)
+			if (Direction.sqrMagnitude <= DirectionMath.MinimumDirectionSquaredMagnitude)
 			{
 				return;
 			}

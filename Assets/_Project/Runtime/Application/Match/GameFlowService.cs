@@ -1,8 +1,6 @@
 using RD.Foundation;
 using System;
 using System.Threading;
-using PlanetIO.Core.Contracts.Loading;
-using PlanetIO.Pooling;
 using Unity.Netcode;
 using UnityEngine;
 using VContainer.Unity;
@@ -216,6 +214,7 @@ namespace PlanetIO
 
 			GameState previousState = State;
 			State = nextState;
+			_foodSpawner.SetSimulationActive(nextState == GameState.Playing);
 			StateChanged?.Invoke(previousState, nextState);
 		}
 

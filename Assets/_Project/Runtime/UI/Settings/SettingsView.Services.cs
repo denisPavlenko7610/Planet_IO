@@ -48,11 +48,11 @@ namespace PlanetIO.UI.Settings
 				return;
 			}
 
-			SetVisible(_signInButton, state.PlayGamesAvailable && !state.SignedIn);
-			SetVisible(_leaderboardsButton, state.PlayGamesAvailable && state.SignedIn);
-			SetVisible(_achievementsButton, state.PlayGamesAvailable && state.SignedIn);
-
-			_servicesBlock.style.display = state.PlayGamesAvailable ? DisplayStyle.Flex : DisplayStyle.None;
+			bool showSignedInActions = state.PlayGamesAvailable && state.SignedIn;
+			_signInButton.SetDisplayed(state.PlayGamesAvailable && !state.SignedIn);
+			_leaderboardsButton.SetDisplayed(showSignedInActions);
+			_achievementsButton.SetDisplayed(showSignedInActions);
+			_servicesBlock.SetDisplayed(state.PlayGamesAvailable);
 		}
 
 		private void EnableServices(VisualElement root)
@@ -62,7 +62,7 @@ namespace PlanetIO.UI.Settings
 			_leaderboardsButton = root.Q<Button>("leaderboards-button");
 			_achievementsButton = root.Q<Button>("achievements-button");
 
-			_servicesBlock.style.display = DisplayStyle.None;
+			_servicesBlock.SetDisplayed(false);
 			_signInButton.clicked += OnSignIn;
 			_leaderboardsButton.clicked += OnLeaderboards;
 			_achievementsButton.clicked += OnAchievements;
@@ -88,9 +88,6 @@ namespace PlanetIO.UI.Settings
 			_achievementsButton.clicked -= OnAchievements;
 			_servicesBlock = null;
 		}
-
-		private static void SetVisible(VisualElement element, bool visible) =>
-			element.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
 
 		private void OnSignIn() => SignInRequested?.Invoke();
 

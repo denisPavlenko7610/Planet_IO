@@ -206,8 +206,7 @@ namespace PlanetIO.Tests
 		public void Growth_MaximumMassUsesTheSofterLateSizeCurve(string prefabPath)
 		{
 			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-			SerializedObject planet = new(prefab.GetComponent<PlanetBody>());
-			float maximum = planet.FindProperty("_maxCapacity").floatValue;
+			float maximum = prefab.GetComponent<PlanetBody>().MaximumMass;
 			Assert.That(maximum, Is.EqualTo(PlanetSizeRules.MaximumCapacity));
 			Assert.That(PlanetSizeRules.Scale(maximum) / PlanetSizeRules.Scale(2f),
 				Is.EqualTo(Mathf.Pow(maximum / 2f, 0.25f)).Within(1e-5f));
@@ -234,29 +233,42 @@ namespace PlanetIO.Tests
 			Assert.That(lateExtension, Is.EqualTo(earlyExtension * 1.5f).Within(1e-5f));
 		}
 
-		[TestCase(PlayerPrefabPath)]
-		[TestCase(EnemyPrefabPath)]
-		public void Speed_BigPlanetsAreNeverFasterThanSmallOnes(string prefabPath)
+		[TestCase(PlayerPrefabPath, false)]
+		[TestCase(PlayerPrefabPath, true)]
+		[TestCase(EnemyPrefabPath, false)]
+		[TestCase(EnemyPrefabPath, true)]
+		public void Speed_BigPlanetsAreNeverFasterThanSmallOnes(string prefabPath, bool boosting)
 		{
 			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
 			Assert.That(prefab, Is.Not.Null, prefabPath);
 
-			SerializedObject planet = new(prefab.GetComponent<PlanetBody>());
-			float minCapacity = planet.FindProperty("_minCapacity").floatValue;
-			float maxCapacity = planet.FindProperty("_maxCapacity").floatValue;
+			GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
 
-			Component movement = prefabPath == PlayerPrefabPath
-				? prefab.GetComponent<PlayerMovement>()
-				: prefab.GetComponent<EnemyMovement>();
-			SerializedObject tuning = new(movement);
-			float penalty = tuning.FindProperty("_massSpeedPenalty").floatValue;
-			float floor = tuning.FindProperty("_minimumSpeedMultiplier").floatValue;
+			try
+			{
+				PlanetBody planet = instance.GetComponent<PlanetBody>();
+				PlayerMovement playerMovement = instance.GetComponent<PlayerMovement>();
+				EnemyMovement enemyMovement = instance.GetComponent<EnemyMovement>();
 
-			float small = EnemyDecisionRules.GetCapacitySpeedMultiplier(minCapacity, minCapacity, penalty, floor);
-			float large = EnemyDecisionRules.GetCapacitySpeedMultiplier(maxCapacity, minCapacity, penalty, floor);
+				planet.Capacity = planet.MinCapacity;
+				float small = playerMovement != null
+					? playerMovement.EffectiveSpeed(boosting)
+					: enemyMovement.EffectiveSpeed(boosting);
 
-			Assert.That(large, Is.LessThanOrEqualTo(small));
-			Assert.That(large, Is.EqualTo(small).Within(1e-5f), "Fights are meant to be speed-equal.");
+				planet.Capacity = planet.MaximumMass;
+				float large = playerMovement != null
+					? playerMovement.EffectiveSpeed(boosting)
+					: enemyMovement.EffectiveSpeed(boosting);
+
+				Assert.That(small, Is.GreaterThan(0f));
+				Assert.That(large, Is.LessThanOrEqualTo(small));
+				Assert.That(large, Is.EqualTo(small).Within(1e-5f), "Fights are meant to be speed-equal.");
+			}
+			finally
+			{
+				Object.DestroyImmediate(instance);
+			}
 		}
+
 	}
 }

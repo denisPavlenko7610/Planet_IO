@@ -158,7 +158,6 @@ MonoBehaviour:
   _foodSpawner: {fileID: 1158107520}
   _cometSpawner: {fileID: 470327857}
   _enemySpawner: {fileID: 549707340}
-  _playerPrefab: {fileID: 6319454034253849638, guid: 1ef35447ae40c8a4ca884f0d21ef5d63, type: 3}
   _spawnBlockingLayers:
     serializedVersion: 2
     m_Bits: 2816
@@ -437,8 +436,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _capacity: 30
-  _prefabs:
-  - {fileID: 3248940148568355936, guid: 21601ec4267284f4aa33ab202d741414, type: 3}
 --- !u!1 &504850296
 GameObject:
   m_ObjectHideFlags: 0
@@ -679,8 +676,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _capacity: 20
-  _prefabs:
-  - {fileID: 2383583056927174932, guid: e2565227c00b8104e82c48b017fb0851, type: 3}
 --- !u!114 &549707340
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1021,8 +1016,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _capacity: 2000
-  _sprite: {fileID: 21300000, guid: 0d4d245565614b35b3baaab7abda5025, type: 3}
-  _material: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
 --- !u!1 &1203748878
 GameObject:
   m_ObjectHideFlags: 0
@@ -1067,9 +1060,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ce7f88278c9bfa4eae1b72ac962884d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: PlanetIO.UI::PlanetIO.UI.Vfx.ParticleVfxPlayer
-  _eatPrefab: {fileID: 1842729023244831982, guid: 59344d4440b8fc841a7bc5857ef61c97, type: 3}
-  _deathPrefab: {fileID: 6388118515963197949, guid: 571df9df91b653c489c984c1a896a004, type: 3}
-  _impactPrefab: {fileID: 6234207535975326944, guid: 13acacb884f23d148bfb54f3849903e5, type: 3}
   _eatScaleRange: {x: 0.8, y: 1.6}
   _deathScaleRange: {x: 0.6, y: 1.8}
   _impactScaleRange: {x: 0.6, y: 1.2}

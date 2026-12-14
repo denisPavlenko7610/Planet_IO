@@ -223,31 +223,6 @@ namespace PlanetIO.Tests
 		}
 
 		[Test]
-		public void EnemyDecisionRules_MinimumCapacityKeepsFullSpeed()
-		{
-			float multiplier = EnemyDecisionRules.GetCapacitySpeedMultiplier(0.1f, 0.1f, 0.35f, 0.55f);
-
-			Assert.That(multiplier, Is.EqualTo(1f));
-		}
-
-		[Test]
-		public void EnemyDecisionRules_HugeCapacityClampsToMinimumMultiplier()
-		{
-			float multiplier = EnemyDecisionRules.GetCapacitySpeedMultiplier(5f, 0.1f, 0.35f, 0.55f);
-
-			Assert.That(multiplier, Is.EqualTo(0.55f));
-		}
-
-		[Test]
-		public void EnemyDecisionRules_SpeedMultiplierNeverGrowsWithCapacity()
-		{
-			float smallMultiplier = EnemyDecisionRules.GetCapacitySpeedMultiplier(0.5f, 0.1f, 0.35f, 0.55f);
-			float bigMultiplier = EnemyDecisionRules.GetCapacitySpeedMultiplier(0.8f, 0.1f, 0.35f, 0.55f);
-
-			Assert.That(bigMultiplier, Is.LessThanOrEqualTo(smallMultiplier));
-		}
-
-		[Test]
 		public void WorldSeedRules_DayNumberCountsUtcDaysSinceUnixEpoch()
 		{
 			System.DateTime epoch = System.DateTime.UnixEpoch;

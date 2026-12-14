@@ -7,7 +7,7 @@ namespace PlanetIO
 {
 	public sealed class CometSpawner : Spawner<Comet>, IRespawnService<Comet>
 	{
-		[SerializeField] private BordersTrigger _bordersTrigger;
+		[SerializeField] private BorderTrigger _bordersTrigger;
 
 		private NetworkManager _networkManager;
 

@@ -8,7 +8,7 @@ namespace PlanetIO
 
 		public static Vector2 SpawnPosition(Vector2 center, Vector2 travelDirection, float bodyRadius)
 		{
-			Vector2 direction = Constants.NormalizedOrRight(travelDirection);
+			Vector2 direction = DirectionMath.NormalizedOrRight(travelDirection);
 
 			return center - direction * (Mathf.Max(0f, bodyRadius) + EdgeClearance);
 		}

@@ -14,9 +14,9 @@
 
 | Folder          | Content                                                                                                    |
 |-----------------|------------------------------------------------------------------------------------------------------------|
-| `Runtime/Core`        | Pure rules and contracts. Subfolders by feature: `Movement`, `Planets`, `Food`, `Bots`, `Perks`, `World`, `Networking`, `Progression`, `Contracts` |
+| `Runtime/Core`        | Pure rules and contracts. Subfolders by feature: `Movement`, `Planets`, `Food`, `Bots`, `Perks`, `World`, `Networking`, `Progression`, `Platform`, `Common`, `Contracts` |
 | `Runtime/Gameplay`    | Networked actors and world views: `Player`, `Enemy`, `Comet`, `Planet`, `World`, `Hierarchy`, `Vfx`, `Border`, `Food` |
-| `Runtime/Application` | `Match` (flow, spawning of players, world init), `Spawning` (food, comets, bots), `Pooling`, `Progression`, `Profile`, `Persistence` |
+| `Runtime/Application` | `Match` (flow, player spawning, world init, run difficulty), `Food` (spawning, replication, rendering, loot), `Spawning` (comets, bots), `Pooling`, `Catalogs`, `Progression`, `Profile`, `Persistence` |
 | `Runtime/Infrastructure` | `Networking`, `Input`, `Ads`, `Analytics`, `Audio`, `Loading`, `Mobile`, `PlayGames`, `Review`, `Settings` |
 | `Runtime/UI`          | `Menu`, `HUD`, `Settings`, `Loading`, `Camera`, `Vfx`, `Common`, `Input`                                   |
 | `Runtime/Bootstrap`   | `LifetimeScopes`, `ApplicationBootstrap`, `NetworkObjectDependencyInjector`, Web storage and localization |

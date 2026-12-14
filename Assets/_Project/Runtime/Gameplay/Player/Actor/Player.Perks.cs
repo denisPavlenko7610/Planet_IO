@@ -22,7 +22,7 @@ namespace PlanetIO
 		private PlanetGravity _gravity;
 		private int _offerCount;
 		private float _offerRemaining;
-		private int _pendingOffers;
+		private int _remainingPerkChoices;
 		private int _highestTier = TierRules.MinTier;
 		private float _pendingCapacityRestore;
 
@@ -31,9 +31,9 @@ namespace PlanetIO
 		public float SpeedMultiplier =>
 			PerkRules.SpeedMultiplier(PerkMask) * (1f + (Gravity != null ? Gravity.SlingshotBoost : 0f));
 
-		public int NextPerkTier => TierRules.MinTier + (_perkProgress.Value >> 4) + 1;
+		public int NextPerkTier => PerkProgress.NextPerkTier(_perkProgress.Value);
 
-		public int PendingPerkChoices => _perkProgress.Value & 0x0f;
+		public int PendingPerkChoices => PerkProgress.PendingChoices(_perkProgress.Value);
 
 		public float MagnetReach => FoodMagnetRules.Reach(BodyRadius, _foodAttractionRadius,
 			PerkRules.MagnetRadiusMultiplier(PerkMask), Capacity);
@@ -140,12 +140,10 @@ namespace PlanetIO
 		[Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
 		public void ChoosePerkRpc(byte index)
 		{
-			if (!IsServer || _offerCount == 0 || index >= _offerCount)
+			if (IsServer)
 			{
-				return;
+				ResolveOffer(index);
 			}
-
-			ResolveOffer(index);
 		}
 
 		protected override void OnTierIncreased(int previousTier, int newTier)
@@ -156,7 +154,7 @@ namespace PlanetIO
 				return;
 			}
 
-			_pendingOffers += newTier - firstNewTier + 1;
+			_remainingPerkChoices += newTier - firstNewTier + 1;
 			_highestTier = newTier;
 			PublishPerkProgress();
 		}
@@ -212,7 +210,7 @@ namespace PlanetIO
 				return;
 			}
 
-			if (_pendingOffers > 0 && CanActInGameplay)
+			if (_remainingPerkChoices > 0 && CanActInGameplay)
 			{
 				BeginOffer();
 			}
@@ -220,14 +218,16 @@ namespace PlanetIO
 
 		private void BeginOffer()
 		{
-			_pendingOffers--;
 			_offerCount = PerkRules.FillOffer(PerkMask, Random.Range(int.MinValue, int.MaxValue), _offer);
-			PublishPerkProgress();
 			if (_offerCount == 0)
 			{
+				_remainingPerkChoices--;
+				PublishPerkProgress();
+
 				return;
 			}
 
+			PublishPerkProgress();
 			_offerRemaining = PerkRules.OfferSeconds + OfferGraceSeconds;
 			ShowPerkOfferRpc(
 				_offer[0],
@@ -236,10 +236,16 @@ namespace PlanetIO
 				PerkRules.OfferSeconds);
 		}
 
-		private void ResolveOffer(int index)
+		private void ResolveOffer(byte index)
 		{
+			if (index >= _offerCount)
+			{
+				return;
+			}
+
 			PerkId chosen = (PerkId)_offer[index];
 			_offerCount = 0;
+			_remainingPerkChoices--;
 			_networkPerks.Value = PerkRules.With(_networkPerks.Value, chosen);
 			RefreshMoonSlots();
 			PublishPerkProgress();
@@ -248,13 +254,13 @@ namespace PlanetIO
 
 		private void PublishPerkProgress()
 		{
-			int choices = _pendingOffers + (_offerCount > 0 ? 1 : 0);
-			_perkProgress.Value = (byte)((_highestTier - TierRules.MinTier) << 4 | choices);
+			_perkProgress.Value = PerkProgress.Pack(_highestTier, _remainingPerkChoices);
 		}
 
 		private void ClearOffers()
 		{
-			_pendingOffers = 0;
+			_remainingPerkChoices = 0;
+
 			if (_offerCount > 0)
 			{
 				_offerCount = 0;

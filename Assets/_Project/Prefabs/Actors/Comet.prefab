@@ -253,8 +253,6 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   _rigidbody2D: {fileID: 3248940148568355938}
   _cometTransform: {fileID: 3248940148568355939}
-  _minimumSpeed: 2.5
-  _maximumSpeed: 3.5
 --- !u!114 &3248940148568355936
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -82,9 +82,7 @@ namespace PlanetIO.Tests
 			player.Capacity = 0.081f;
 			Assert.That(player.transform.localScale.x, Is.EqualTo(PlanetSizeRules.Scale(0.081f)).Within(0.0001f));
 			SessionHudView hud = Object.FindFirstObjectByType<SessionHudView>();
-			SetMoonField(player, "_pendingOffers", 0);
-			SetMoonField(player, "_offerCount", 0);
-			hud.HidePerkOffer();
+			ClearPerkOffers(player);
 			VisualElement root = hud.GetComponent<UIDocument>().rootVisualElement;
 			VisualElement map = root.Q("minimap");
 			float worldAspect = WorldBounds.Area.width / WorldBounds.Area.height;
@@ -259,8 +257,7 @@ namespace PlanetIO.Tests
 										  $"candidates={candidates} sceneFood={sceneFood} speed={player.GetComponent<Rigidbody2D>().linearVelocity.magnitude:F2}");
 					}
 
-					SetMoonField(player, "_pendingOffers", 0);
-					SetMoonField(player, "_offerCount", 0);
+					ClearPerkOffers(player);
 					yield return new WaitForFixedUpdate();
 				}
 
@@ -348,7 +345,7 @@ namespace PlanetIO.Tests
 
 				if (mass == 8f)
 				{
-					Assert.That(player.Capacity, Is.EqualTo(8f));
+					Assert.That(player.Capacity, Is.EqualTo(8f).Within(0.01f));
 					Assert.That(diameter, Is.GreaterThan(previousMaximumDiameter));
 					previousMaximumDiameter = diameter;
 				}

@@ -19,11 +19,8 @@ namespace PlanetIO
 		[Header("Capacity")]
 		[FormerlySerializedAs("_minimumCapacity")]
 		[SerializeField, Min(MinAllowedCapacity)] private float _minCapacity = 0.08f;
-		[FormerlySerializedAs("_maximumCapacity")]
-		[SerializeField, Min(MinAllowedCapacity)] private float _maxCapacity = PlanetSizeRules.MaximumCapacity;
 		[SerializeField, Min(MinAllowedCapacity)] private float _initialCapacity = 0.1f;
 		[SerializeField, Range(0f, 1f)] private float _killAbsorbFraction = 0.4f;
-		[SerializeField, Min(1f)] private float _eatSizeRatio = CombatRules.DefaultEatSizeRatio;
 		[SerializeField, Min(0f)] private float _foodGrowthFalloff = 0.5f;
 
 		private readonly NetworkVariable<float> _networkCapacity = new(
@@ -36,6 +33,7 @@ namespace PlanetIO
 			NetworkVariableReadPermission.Everyone,
 			NetworkVariableWritePermission.Server);
 
+		private float _maxCapacity = PlanetSizeRules.MaximumCapacity;
 		private float _targetScale;
 		private float _localCapacity;
 		private float _cometHealCooldown;
@@ -137,7 +135,6 @@ namespace PlanetIO
 		}
 
 		protected abstract float FoodGrowthMultiplier { get; }
-		protected abstract float CometDamageMultiplier { get; }
 		protected abstract string GetFallbackDisplayName();
 		protected IFoodService FoodRespawnService { get; set; }
 		protected IRespawnService<Comet> CometRespawnService { get; set; }
@@ -200,7 +197,7 @@ namespace PlanetIO
 
 		public bool CanDevour(PlanetBody victim)
 		{
-			return victim != null && CombatRules.CanDevour(Capacity, victim.Capacity, _eatSizeRatio);
+			return victim != null && CombatRules.CanDevour(Capacity, victim.Capacity, CombatRules.DefaultEatSizeRatio);
 		}
 
 		internal void DropBoostFood(ISpawnService<FoodRecord> spawner, Transform point, Vector2 travelDirection, float nutrition)
@@ -228,7 +225,7 @@ namespace PlanetIO
 
 			if (other.TryGetComponent(out Comet comet))
 			{
-				float cometMass = CometRules.Damage(Capacity, CometDamageMultiplier);
+				float cometMass = CometRules.Damage(Capacity, CometRules.DefaultDamageFraction);
 				if (CometHealFraction > 0f)
 				{
 					if (_cometHealCooldown <= 0f)
@@ -249,7 +246,11 @@ namespace PlanetIO
 
 		public bool TryEatFood(FoodRecord food)
 		{
-			if (!IsServer || !IsCombatActive || food == null || food.IsMagnetImmuneFor(NetworkObjectId) || !food.TryClaim()) return false;
+			if (!IsServer || !IsCombatActive || food == null || food.IsMagnetImmuneFor(NetworkObjectId) || !food.TryClaim())
+			{
+				return false;
+			}
+
 			bool ownBoostDrop = food.IsDropped && food.DropperId == NetworkObjectId;
 			Grow(GrowthRules.ApplyFalloff(food.GetGrowth(FoodGrowthMultiplier), Capacity, _foodGrowthFalloff,
 				food.Nutrition > 0f, ownBoostDrop));
@@ -327,7 +328,11 @@ namespace PlanetIO
 
 		protected virtual void LateUpdate()
 		{
-			if (!IsSpawned) return;
+			if (!IsSpawned)
+			{
+				return;
+			}
+
 			float scale = PlanetSizeRules.SmoothGrowth(transform.localScale.x, _targetScale, Time.deltaTime);
 			transform.localScale = new Vector3(scale, scale, ScaleDepth);
 		}

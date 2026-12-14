@@ -32,7 +32,7 @@ namespace PlanetIO
 		public static bool IsTangential(Vector2 velocity, Vector2 towardWell)
 		{
 			if (velocity.sqrMagnitude < MinSlingshotSpeed * MinSlingshotSpeed ||
-				towardWell.sqrMagnitude < Constants.MinimumDirectionSquaredMagnitude)
+				towardWell.sqrMagnitude < DirectionMath.MinimumDirectionSquaredMagnitude)
 			{
 				return false;
 			}

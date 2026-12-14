@@ -1,5 +1,4 @@
 using System;
-using RD.Localization;
 using VContainer.Unity;
 
 namespace PlanetIO.UI.Settings
@@ -9,18 +8,15 @@ namespace PlanetIO.UI.Settings
 		private readonly IServicesView _view;
 		private readonly IPlayGamesService _playGames;
 		private readonly ICloudSyncService _cloud;
-		private readonly ILocalizationService _localization;
 
 		public ServicesPresenter(
 			IServicesView view,
 			IPlayGamesService playGames,
-			ICloudSyncService cloud,
-			ILocalizationService localization)
+			ICloudSyncService cloud)
 		{
 			_view = view ?? throw new ArgumentNullException(nameof(view));
 			_playGames = playGames ?? throw new ArgumentNullException(nameof(playGames));
 			_cloud = cloud ?? throw new ArgumentNullException(nameof(cloud));
-			_localization = localization ?? throw new ArgumentNullException(nameof(localization));
 		}
 
 		public void Start()
@@ -29,7 +25,7 @@ namespace PlanetIO.UI.Settings
 			_view.LeaderboardsRequested += OnLeaderboards;
 			_view.AchievementsRequested += OnAchievements;
 			_playGames.StateChanged += Render;
-			_localization.LocaleChanged += OnLocaleChanged;
+
 			Render();
 		}
 
@@ -39,7 +35,6 @@ namespace PlanetIO.UI.Settings
 			_view.LeaderboardsRequested -= OnLeaderboards;
 			_view.AchievementsRequested -= OnAchievements;
 			_playGames.StateChanged -= Render;
-			_localization.LocaleChanged -= OnLocaleChanged;
 		}
 
 		private void Render()
@@ -49,13 +44,10 @@ namespace PlanetIO.UI.Settings
 				_playGames.IsSignedIn));
 		}
 
-		private void OnLocaleChanged(LocaleChanged _) => Render();
-
 		private void OnSignIn() => _cloud.SignIn(true, _ => Render());
 
 		private void OnLeaderboards() => _playGames.ShowLeaderboards();
 
 		private void OnAchievements() => _playGames.ShowAchievements();
-
 	}
 }

@@ -21,7 +21,7 @@ namespace PlanetIO.Tests
 			player.GetComponent<Collider2D>().enabled = false;
 
 			Assert.That(player.IsDefeated, Is.False);
-			Assert.That(Constants.CapacityToScore(player.InitialCapacity), Is.EqualTo(8));
+			Assert.That(ScoreRules.CapacityToScore(player.InitialCapacity), Is.EqualTo(8));
 
 			player.Capacity = floor;
 			movement.SendMessage("OnBoostChanged", true);
@@ -56,7 +56,7 @@ namespace PlanetIO.Tests
 			Assert.That(player.Capacity, Is.EqualTo(floor + cost * 0.5f).Within(0.00001f));
 			Assert.That(
 				player.GetComponent<Rigidbody2D>().linearVelocity.magnitude,
-				Is.LessThanOrEqualTo(ReadPrivateField<float>(movement, "_normalSpeed") + 0.01f)
+				Is.LessThanOrEqualTo(MovementRules.PlayerSpeed + 0.01f)
 			);
 
 			yield return LeaveToMenu();

@@ -49,7 +49,7 @@ namespace PlanetIO
 		private void InitializeAbilities()
 		{
 			_trailFilter = ContactFilter2D.noFilter;
-			_trailFilter.SetLayerMask(~LayerMask.GetMask(Constants.FoodLayerName));
+			_trailFilter.SetLayerMask(~LayerMask.GetMask(GameLayers.Food));
 		}
 
 		private void AttachAbilityViews()

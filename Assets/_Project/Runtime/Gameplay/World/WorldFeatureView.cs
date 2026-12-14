@@ -76,7 +76,7 @@ namespace PlanetIO
 					Place(_band, worldEvent.Position, 1f);
 					_band.transform.localScale = new Vector3(
 						(float)(worldEvent.Speed * worldEvent.DurationSeconds), CosmicEventRules.MeteorBandHalfWidth * 2f, 1f);
-					_band.transform.rotation = Constants.DirectionToRotation(worldEvent.Direction);
+					_band.transform.rotation = DirectionMath.DirectionToRotation(worldEvent.Direction);
 					Color band = BandColor;
 					band.a = phase == WorldEventPhase.Warning ? 0.08f + 0.06f * pulse : 0.14f;
 					_band.color = band;

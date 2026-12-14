@@ -19,10 +19,39 @@ Rules that hold the layers in place:
 
 - Core never mentions Netcode, VContainer, scenes or Unity Services. `RuntimeSourceRulesTests` fails the build of the
   test run if it does.
-- Scene-wide object lookups (`FindObjectsByType`, `FindAnyObjectByType`, `GameObject.Find`) exist in one place:
-  `NetworkObjectDependencyInjector`, which locates the active `GameLifetimeScope`. Everything else receives what it
-  needs through constructors or pools.
+- Runtime code makes no scene-wide object lookups (`FindObjectsByType`, `FindAnyObjectByType`, `GameObject.Find`).
+  `NetworkObjectDependencyInjector` takes the container from `GameLifetimeScope.Active`, which the Game scope sets in
+  `Awake` and clears in `OnDestroy`. Everything else receives what it needs through constructors, injection or pools.
+- Gameplay components do not call `IObjectResolver.Resolve`. When a dependency would form a cycle, the owner pushes
+  the state instead: `GameFlowService` calls `FoodSpawner.SetSimulationActive` on every state transition.
 - Movement speed does not depend on size. `Speed_BigPlanetsAreNeverFasterThanSmallOnes` guards it.
+- A balance value that has a Core rule (speeds, eat ratio, mass cap, comet speed and damage) is read from that rule.
+  Components and prefabs do not keep a serialized copy of it.
+
+## Asset catalogs
+
+Assets that code needs by role (prefabs, sprites, materials, audio cues, scenes) are reached through ScriptableObject
+catalogs, never through serialized fields on scene objects or scattered `Resources` and path strings.
+
+| Catalog             | Assembly      | Asset                                      | Holds                                  |
+|---------------------|---------------|--------------------------------------------|----------------------------------------|
+| `GameAssetCatalog`  | Bootstrap     | `Settings/Catalogs/GameAssets.asset`         | The single root: links every catalog below |
+| `SceneCatalog`      | RD.SceneFlow  | `Settings/SceneFlow/SceneCatalog.asset`    | Scenes                                 |
+| `PlanetSkinCatalog` | Core          | `Settings/Skins/PlanetSkins.asset`         | Skin ids and sprites                   |
+| `SfxCatalog`        | Infrastructure| `Audio/SfxCatalog.asset`                   | Sound cues per `SfxId`                 |
+| `ActorPrefabCatalog`| Application   | `Settings/Catalogs/ActorPrefabs.asset`       | Player, enemy and comet prefabs        |
+| `VfxPrefabCatalog`  | Application   | `Settings/Catalogs/VfxPrefabs.asset`         | Eat, death and impact effects          |
+| `FoodVisualCatalog` | Application   | `Settings/Catalogs/FoodVisuals.asset`        | Food sprite and material               |
+
+- Only `ApplicationLifetimeScope` holds a serialized reference, and only to `GameAssetCatalog`. It validates the root
+  at startup and registers each catalog in the container; the Game scope inherits them through its parent.
+- Pools, spawners and presenters receive the catalog they need by injection (`ObjectPool<T>.SelectPrefabs`,
+  `FoodSpawner.ConstructVisuals`, `ParticleVfxPlayer.Construct`, the player prefab factory in `GameLifetimeScope`).
+- A new role-based asset goes into an existing catalog or a new one linked from `GameAssetCatalog`. Add its empty-slot
+  check to `GameAssetCatalogTests`.
+- Not covered on purpose: materials and sprites wired inside a prefab (for example the comet tail material), the
+  `EnemyConfig` on the enemy prefab, UI Toolkit assets and Addressables music addresses
+  (`AddressableMusicService`).
 
 ## Composition
 

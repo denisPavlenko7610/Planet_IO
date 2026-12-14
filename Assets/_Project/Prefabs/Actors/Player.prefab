@@ -673,13 +673,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
   _minCapacity: 0.08
-  _maxCapacity: 8
   _initialCapacity: 0.08
   _killAbsorbFraction: 0.4
-  _eatSizeRatio: 1.2
   _foodGrowthFalloff: 0.5
   _playerFoodGrowthMultiplier: 0.015
-  _playerCometDamageMultiplier: 0.5
   _boostMassCost: 0.004
   _boostMassConsumptionInterval: 0.15
   _borderMassLoss: 0.08
@@ -704,12 +701,6 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   _player: {fileID: 8517843457492819226}
   _rigidbody2D: {fileID: 8517843457492819217}
-  _massSpeedPenalty: 0
-  _minimumSpeedMultiplier: 1
-  _turnSpeed: 360
-  _turnSmoothTime: 0.18
-  _normalSpeed: 3.6
-  _boostSpeed: 7.2
 --- !u!114 &8045643209960618507
 MonoBehaviour:
   m_ObjectHideFlags: 0

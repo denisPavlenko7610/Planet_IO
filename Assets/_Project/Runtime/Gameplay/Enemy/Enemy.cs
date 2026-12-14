@@ -16,7 +16,6 @@ namespace PlanetIO
 
 		[Header("Balance")]
 		[SerializeField, Min(0f)] private float _enemyFoodGrowthMultiplier = 0.01f;
-		[SerializeField, Min(0f)] private float _enemyCometDamageMultiplier = CometRules.DefaultDamageFraction;
 
 		private IGameStateService _gameStateService;
 		private IRespawnService<Enemy> _enemyRespawnService;
@@ -52,7 +51,6 @@ namespace PlanetIO
 
 		protected override float FoodGrowthMultiplier =>
 			_enemyFoodGrowthMultiplier * BotDifficultyRules.FoodGrowthScale(DifficultyLevel);
-		protected override float CometDamageMultiplier => _enemyCometDamageMultiplier;
 		protected override string GetFallbackDisplayName() => BotNames.Get(NetworkObjectId);
 
 		[Inject]
@@ -211,7 +209,7 @@ namespace PlanetIO
 			}
 
 			float lootSource = AbsorbVictim(player);
-			player.DefeatWithMass(player.Capacity, DisplayName, Constants.UnassignedClientId, Tier, lootSource);
+			player.DefeatWithMass(player.Capacity, DisplayName, ClientIds.Unassigned, Tier, lootSource);
 		}
 
 		internal void SetCaptureLootSource(float source)

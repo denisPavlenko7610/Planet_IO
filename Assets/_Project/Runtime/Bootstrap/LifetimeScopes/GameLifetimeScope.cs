@@ -1,11 +1,10 @@
 using System;
 using RD.Attributes;
-using PlanetIO.Core.Contracts.Loading;
-using PlanetIO.Pooling;
 using PlanetIO.UI.Hud;
 using PlanetIO.UI.Camera;
 using PlanetIO.UI.Loading;
 using PlanetIO.UI.Settings;
+using PlanetIO.UI.Vfx;
 using RD.Pause;
 using Unity.Netcode;
 using UnityEngine;
@@ -36,15 +35,30 @@ namespace PlanetIO.Bootstrap
 		[SerializeField, Assign(AssignMode.Scene)]
 		private EnemySpawner _enemySpawner;
 
-		[Header("Application")]
-		[SerializeField] private NetworkObject _playerPrefab;
-
 		[Header("Spawn")]
 		[SerializeField] private LayerMask _spawnBlockingLayers;
 
 		[Header("UI")]
 		[SerializeField, Assign(AssignMode.Scene)]
 		private SessionHudView _sessionHudView;
+
+		public static GameLifetimeScope Active { get; private set; }
+
+		protected override void Awake()
+		{
+			Active = this;
+			base.Awake();
+		}
+
+		protected override void OnDestroy()
+		{
+			if (Active == this)
+			{
+				Active = null;
+			}
+
+			base.OnDestroy();
+		}
 
 		protected override void Configure(IContainerBuilder builder)
 		{
@@ -69,15 +83,20 @@ namespace PlanetIO.Bootstrap
 				.AsSelf()
 				.As<IRespawnService<Enemy>>();
 
-			if (_playerPrefab == null)
-			{
-				throw new InvalidOperationException(
-					"[GameLifetimeScope] _playerPrefab is not assigned in the Inspector. Assign a NetworkObject prefab.");
-			}
+			builder.Register<NetworkObject>(
+				resolver =>
+				{
+					NetworkObject player = resolver.Resolve<ActorPrefabCatalog>().Player;
 
-			builder.RegisterInstance(_playerPrefab);
+					return player
+						? player
+						: throw new InvalidOperationException(
+							$"[GameLifetimeScope] {nameof(ActorPrefabCatalog)} has no player prefab.");
+				},
+				Lifetime.Singleton);
+			builder.RegisterComponentInHierarchy<ParticleVfxPlayer>();
 
-			builder.RegisterComponentInHierarchy<BordersTrigger>();
+			builder.RegisterComponentInHierarchy<BorderTrigger>();
 
 			builder.RegisterComponentInHierarchy<BoostButton>()
 				.As<IBoostInput>();
@@ -92,12 +111,11 @@ namespace PlanetIO.Bootstrap
 			builder.RegisterEntryPoint<NetworkPlayerSpawner>()
 				.WithParameter(_spawnBlockingLayers);
 
-			builder.RegisterComponentInHierarchy<ScoreText>()
-				.As<IScoreView>();
+			builder.RegisterComponentInHierarchy<ScoreText>();
 
 			builder.RegisterComponentInHierarchy<PlayerCamera>();
 			builder.RegisterEntryPoint<LocalPlayerProvider>()
-				.As<ILocalPlayerProvider>();
+				.AsSelf();
 
 			builder.RegisterEntryPoint<RunResultService>()
 				.AsSelf()
@@ -134,6 +152,7 @@ namespace PlanetIO.Bootstrap
 			}
 
 			builder.RegisterComponent(_sessionHudView)
+				.AsSelf()
 				.As<ISessionHudView>()
 				.As<IPerkView>()
 				.As<IRunResultView>()

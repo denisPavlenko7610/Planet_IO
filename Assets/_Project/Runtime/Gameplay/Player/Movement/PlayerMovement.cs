@@ -11,14 +11,6 @@ namespace PlanetIO
 	{
 		[SerializeField, Assign] private Player _player;
 		[SerializeField, Assign] private Rigidbody2D _rigidbody2D;
-		[SerializeField, Range(0f, 1f)] private float _massSpeedPenalty = 0f;
-		[SerializeField, Range(0.1f, 1f)] private float _minimumSpeedMultiplier = 1f;
-		[SerializeField, Min(1f)] private float _turnSpeed = MovementRules.TurnSpeed;
-		[SerializeField, Range(0.01f, 0.5f)] private float _turnSmoothTime = MovementRules.TurnSmoothTime;
-
-		[Header("Speed")]
-		[SerializeField, Min(0f)] private float _normalSpeed = MovementRules.PlayerSpeed;
-		[SerializeField, Min(0f)] private float _boostSpeed = MovementRules.PlayerBoostSpeed;
 
 		public Player Player => _player;
 		public Vector2 Direction { get; private set; } = Vector2.right;
@@ -123,30 +115,24 @@ namespace PlanetIO
 		public float EffectiveSpeed(bool boosting)
 		{
 			float targetSpeed = boosting
-				? _boostSpeed * PerkRules.BoostSpeedMultiplier(_player.PerkMask)
-				: _normalSpeed;
-			float speedMultiplier = EnemyDecisionRules.GetCapacitySpeedMultiplier(
-				_player.Capacity,
-				_player.MinCapacity,
-				_massSpeedPenalty,
-				_minimumSpeedMultiplier
-			);
+				? MovementRules.PlayerBoostSpeed * PerkRules.BoostSpeedMultiplier(_player.PerkMask)
+				: MovementRules.PlayerSpeed;
 
-			return targetSpeed * speedMultiplier * _player.SpeedMultiplier;
+			return targetSpeed * _player.SpeedMultiplier;
 		}
 
 		public void Move()
 		{
 			float targetAngle = Mathf.Atan2(Direction.y, Direction.x) * Mathf.Rad2Deg;
 			_rigidbody2D.MoveRotation(
-				Mathf.MoveTowardsAngle(_rigidbody2D.rotation, targetAngle, _turnSpeed * Time.fixedDeltaTime)
+				Mathf.MoveTowardsAngle(_rigidbody2D.rotation, targetAngle, MovementRules.TurnSpeed * Time.fixedDeltaTime)
 			);
 			_rigidbody2D.linearVelocity = WorldBounds.KeepInside(_rigidbody2D.position, Direction * _currentSpeed);
 		}
 
 		public void SetDirection(Vector2 moveInput)
 		{
-			if (moveInput.sqrMagnitude > Constants.MinimumDirectionSquaredMagnitude)
+			if (moveInput.sqrMagnitude > DirectionMath.MinimumDirectionSquaredMagnitude)
 			{
 				_desiredDirection = moveInput.normalized;
 			}
@@ -160,8 +146,8 @@ namespace PlanetIO
 				current,
 				target,
 				ref _turnVelocity,
-				_turnSmoothTime * (boosting ? PerkRules.BoostTurnTimeMultiplier(_player.PerkMask) : 1f),
-				_turnSpeed,
+				MovementRules.TurnSmoothTime * (boosting ? PerkRules.BoostTurnTimeMultiplier(_player.PerkMask) : 1f),
+				MovementRules.TurnSpeed,
 				Time.fixedDeltaTime
 			);
 			float radians = next * Mathf.Deg2Rad;

@@ -310,5 +310,16 @@ namespace PlanetIO.Tests
 
 			Assert.That(seen, Is.All.True);
 		}
+
+		[TestCase(1, 0)]
+		[TestCase(2, 1)]
+		[TestCase(4, 3)]
+		public void PerkProgress_PackedValueRoundTrips(int highestTier, int pendingChoices)
+		{
+			byte packed = PerkProgress.Pack(highestTier, pendingChoices);
+
+			Assert.That(PerkProgress.NextPerkTier(packed), Is.EqualTo(highestTier + 1));
+			Assert.That(PerkProgress.PendingChoices(packed), Is.EqualTo(pendingChoices));
+		}
 	}
 }

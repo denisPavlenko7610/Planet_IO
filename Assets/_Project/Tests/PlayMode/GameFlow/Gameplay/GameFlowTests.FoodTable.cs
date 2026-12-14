@@ -18,7 +18,7 @@ namespace PlanetIO.Tests
 			Assert.That(AllFood().Count(food => !food.IsDropped && !food.IsCometTrail), Is.EqualTo(2000));
 			Assert.That(NetworkManager.Singleton.SpawnManager.SpawnedObjects.Count, Is.LessThan(100));
 			Assert.That(Object.FindObjectsByType<Collider2D>(FindObjectsInactive.Exclude)
-				.Count(collider => collider.gameObject.layer == LayerMask.NameToLayer(Constants.FoodLayerName)), Is.Zero);
+				.Count(collider => collider.gameObject.layer == LayerMask.NameToLayer(GameLayers.Food)), Is.Zero);
 			Player player = FindLocalPlayer();
 			FoodRecord visible = AllFood().First(food => !food.IsDropped);
 			visible.Position = (Vector2)player.transform.position + Vector2.up * 2f;

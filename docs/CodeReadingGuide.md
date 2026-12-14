@@ -16,13 +16,13 @@ A suggested order for a new reader. Each step names the files to open and what t
    `Lifecycle`, `Respawn`). `PlanetBody` is the shared base of players and bots.
 7. **Rules.** `Runtime/Core`: start with `Planets` (size), `Movement`, `Food` (`FoodWorld`, `FoodWire`), `Bots`,
    `World`. These are plain C# and have EditMode tests next to them in `Tests/EditMode/Gameplay`.
-8. **Food networking.** `Application/Spawning/Food/FoodReplication.cs` and `Core/Food/State/FoodWire.cs`;
+8. **Food networking.** `Application/Food/FoodReplication.cs` and `Core/Food/State/FoodWire.cs`;
    [Networking.md](Networking.md) lists the guarantees.
 9. **The world.** `Application/Match/World/WorldDirector.cs` (rules), `Gameplay/World/WorldFeatureView.cs` (visuals),
    `Core/World` (`CosmicEventRules`, `MapFeatureRules`, `WorldSeedRules`).
 10. **Defeat and rewards.** `Application/Progression/RunResultService.cs`, `RunCompletionService`,
     `RunStatsTracker`, `Core/Progression/RunRevivalGate.cs`, `Core/Progression/ProgressionState.cs`.
-11. **UI.** `Runtime/UI/HUD/Session/*Presenter.cs` and the UXML under `Assets/_Project/UI`. Presenters take interfaces
+11. **UI.** `Runtime/UI/Hud/Session/*Presenter.cs` and the UXML under `Assets/_Project/UI`. Presenters take interfaces
     and a view, and subscribe in `Start` and unsubscribe in `Dispose`.
 12. **Tests.** [Testing.md](Testing.md). `GameFlowServiceTests` and `FoodNetworkTests` show how the pieces are
     wired without a scene.

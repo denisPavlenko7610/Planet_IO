@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using PlanetIO.Pooling;
 using Unity.Netcode;
 using UnityEngine;
 using VContainer.Unity;
@@ -337,7 +336,7 @@ namespace PlanetIO
 
 		private void Teleport(PlanetBody planet, Vector2 entrance, Vector2 exit, double now)
 		{
-			Vector2 direction = Constants.NormalizedOrRight((Vector2)planet.transform.position - entrance);
+			Vector2 direction = DirectionMath.NormalizedOrRight((Vector2)planet.transform.position - entrance);
 			Vector2 target = exit + direction * (MapFeatureRules.WormholeExitOffset + planet.BodyRadius);
 			_portalReady[planet.NetworkObjectId] = now + MapFeatureRules.WormholeCooldownSeconds;
 			planet.Teleport(WorldBounds.Clamp(target));

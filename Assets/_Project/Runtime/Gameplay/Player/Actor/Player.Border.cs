@@ -4,37 +4,37 @@ namespace PlanetIO
 {
 	public sealed partial class Player
 	{
-		private void SetBordersTrigger(BordersTrigger bordersTrigger)
+		private void SetBorderTrigger(BorderTrigger borderTrigger)
 		{
-			if (_bordersTrigger == bordersTrigger)
+			if (_borderTrigger == borderTrigger)
 			{
 				return;
 			}
 
 			UnsubscribeFromBorderEvent();
-			_bordersTrigger = bordersTrigger;
+			_borderTrigger = borderTrigger;
 			SubscribeToBorderEvent();
 		}
 
 		private void SubscribeToBorderEvent()
 		{
-			if (_bordersTrigger == null || _borderEventSubscribed)
+			if (_borderTrigger == null || _borderEventSubscribed)
 			{
 				return;
 			}
 
-			_bordersTrigger.PlayerTriggered += OnBorderHit;
+			_borderTrigger.PlayerTriggered += OnBorderHit;
 			_borderEventSubscribed = true;
 		}
 
 		private void UnsubscribeFromBorderEvent()
 		{
-			if (_bordersTrigger == null || !_borderEventSubscribed)
+			if (_borderTrigger == null || !_borderEventSubscribed)
 			{
 				return;
 			}
 
-			_bordersTrigger.PlayerTriggered -= OnBorderHit;
+			_borderTrigger.PlayerTriggered -= OnBorderHit;
 			_borderEventSubscribed = false;
 		}
 

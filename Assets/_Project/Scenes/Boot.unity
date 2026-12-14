@@ -244,9 +244,7 @@ MonoBehaviour:
   autoRun: 1
   autoInjectGameObjects: []
   _networkManager: {fileID: 103}
-  _sceneCatalog: {fileID: 11400000, guid: a0541fb3dc8b40fc9b77ef4cf1a59a5a, type: 2}
-  _sfxCatalog: {fileID: 11400000, guid: 4623ffb20aee3d04fb64b8ab26b45988, type: 2}
-  _skinCatalog: {fileID: 11400000, guid: 46665df17207d4e4b9b3eae7d2bd3349, type: 2}
+  _assets: {fileID: 11400000, guid: 466b042e38744b448b374ad41a979caf, type: 2}
 --- !u!1 &646578173
 GameObject:
   m_ObjectHideFlags: 0

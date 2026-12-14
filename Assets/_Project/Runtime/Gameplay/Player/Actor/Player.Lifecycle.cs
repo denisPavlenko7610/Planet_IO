@@ -18,7 +18,7 @@ namespace PlanetIO
 			}
 		}
 
-		public void Defeat(string killerName = null, ulong killerClientId = Constants.UnassignedClientId, int killerTier = 0)
+		public void Defeat(string killerName = null, ulong killerClientId = ClientIds.Unassigned, int killerTier = 0)
 		{
 			DefeatWithMass(Capacity, killerName, killerClientId, killerTier);
 		}

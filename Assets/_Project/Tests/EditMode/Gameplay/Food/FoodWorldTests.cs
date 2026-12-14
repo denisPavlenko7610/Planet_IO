@@ -80,6 +80,27 @@ namespace PlanetIO.Tests
 	public sealed class FoodWireTests
 	{
 		private readonly FoodPacketWriter _writer = new();
+
+		[Test]
+		public void SnapshotRequestRequiresTheV1HeaderAndNoPayload()
+		{
+			_writer.Reset(FoodMessage.Request, 0, 0);
+			ReadOnlySpan<byte> request = _writer.Buffer.AsSpan(0, _writer.Length);
+
+			Assert.That(request.Length, Is.EqualTo(18));
+			Assert.That(request[0], Is.EqualTo(1));
+			Assert.That(request[1], Is.EqualTo(1));
+			Assert.That(FoodPacketReader.IsSnapshotRequest(request), Is.True);
+			Assert.That(FoodPacketReader.IsSnapshotRequest(request[..^1]), Is.False);
+			Assert.That(FoodPacketReader.IsSnapshotRequest(_writer.Buffer.AsSpan(0, _writer.Length + 1)), Is.False);
+
+			_writer.Buffer[0] = 2;
+			Assert.That(FoodPacketReader.IsSnapshotRequest(request), Is.False);
+
+			_writer.Reset(FoodMessage.Delta, 0, 0);
+			Assert.That(FoodPacketReader.IsSnapshotRequest(request), Is.False);
+		}
+
 		private void Snapshot(FoodWorld world, FoodReplica replica, ulong epoch, ulong revision, ulong token,
 			bool corruptChecksum = false)
 		{

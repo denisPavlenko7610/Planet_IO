@@ -7,8 +7,8 @@
 | EditMode | `PlanetIO.EditModeTests`  | seconds               | Rules, services with fakes, protocol and wire formats, architecture rules   |
 | PlayMode | `PlanetIO.PlayModeTests`  | about 3 minutes       | Single-player match scenarios (`GameFlow`) and loopback NGO (`Networking`)  |
 
-Latest results are in [RefactoringReport.md](RefactoringReport.md). Tests marked `Explicit` (growth probes) are
-skipped unless named.
+Last full run (December 14, 2026): EditMode 657 of 660 (three known Addressables layout failures) and PlayMode 105 of
+105 passed. Open failures are listed in [KnownIssues.md](KnownIssues.md). Tests marked `Explicit` (growth probes) are skipped unless named.
 
 ## Running
 

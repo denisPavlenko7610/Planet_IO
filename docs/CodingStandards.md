@@ -17,8 +17,8 @@
 - Async methods end in `Async` and return `Awaitable` or `Awaitable<T>`.
 - Boolean members read as facts: `IsSpawned`, `CanStartSession`, `HasMarker`.
 - One public type per file, file named after the type. Partial classes are named `Type.Aspect.cs`.
-- Namespaces: `PlanetIO` for gameplay and application code, `PlanetIO.UI.*`, `PlanetIO.Bootstrap`,
-  `PlanetIO.Infrastructure.*` where they already exist. Do not change a namespace without a reason; it is not a
+- Namespaces: `PlanetIO` for Core, Gameplay and Application code; `PlanetIO.UI.*`, `PlanetIO.Bootstrap` and
+  `PlanetIO.Infrastructure.*` per subfolder in those assemblies. Do not change a namespace without a reason; it is not a
   serialized value, but renames cause noisy diffs.
 
 ## Classes

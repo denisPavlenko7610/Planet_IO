@@ -112,11 +112,11 @@ namespace PlanetIO
 
 		protected virtual bool IsCombatActive => true;
 
-		protected virtual ulong AttributionClientId => Constants.UnassignedClientId;
+		protected virtual ulong AttributionClientId => ClientIds.Unassigned;
 
 		protected string LastAttackerName { get; private set; }
 
-		protected ulong LastAttackerClientId { get; private set; } = Constants.UnassignedClientId;
+		protected ulong LastAttackerClientId { get; private set; } = ClientIds.Unassigned;
 
 		protected int LastAttackerTier { get; private set; }
 
@@ -220,7 +220,7 @@ namespace PlanetIO
 		private void InitializeMoons()
 		{
 			_moonFilter = ContactFilter2D.noFilter;
-			_moonFilter.SetLayerMask(~LayerMask.GetMask(Constants.FoodLayerName));
+			_moonFilter.SetLayerMask(~LayerMask.GetMask(GameLayers.Food));
 		}
 
 		private void SubscribeMoons()
@@ -406,12 +406,12 @@ namespace PlanetIO
 			LastAttackerTier = attacker.Tier;
 			TakeDamage(MoonRules.Damage(before) * damageScale * IncomingDamageMultiplier, source);
 			LastAttackerName = null;
-			LastAttackerClientId = Constants.UnassignedClientId;
+			LastAttackerClientId = ClientIds.Unassigned;
 			LastAttackerTier = 0;
 
 			dealt = Mathf.Max(0f, before - Capacity);
 
-			Vector2 direction = Constants.NormalizedOrRandom((Vector2)transform.position - sourcePosition);
+			Vector2 direction = DirectionMath.NormalizedOrRandom((Vector2)transform.position - sourcePosition);
 			ApplyKnockback(direction * MoonRules.KnockbackSpeed);
 
 			return true;
@@ -455,7 +455,7 @@ namespace PlanetIO
 			_clashCooldown = MoonRules.ClashCooldownSeconds;
 			other._clashCooldown = MoonRules.ClashCooldownSeconds;
 
-			Vector2 direction = Constants.NormalizedOrRandom(
+			Vector2 direction = DirectionMath.NormalizedOrRandom(
 				(Vector2)transform.position - (Vector2)other.transform.position);
 
 			ApplyKnockback(direction * MoonRules.ClashKnockbackSpeed);

@@ -538,7 +538,7 @@ namespace PlanetIO.Tests
 			Assert.That(player.IsBoosting, Is.False);
 			Assert.That(
 				player.GetComponent<Rigidbody2D>().linearVelocity.magnitude,
-				Is.LessThanOrEqualTo(ReadPrivateField<float>(movement, "_normalSpeed") + 0.01f)
+				Is.LessThanOrEqualTo(MovementRules.PlayerSpeed + 0.01f)
 			);
 
 			player.Defeat();

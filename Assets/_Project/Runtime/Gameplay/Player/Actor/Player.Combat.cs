@@ -62,7 +62,7 @@ namespace PlanetIO
 			}
 
 			float lootSource = AbsorbVictim(enemy);
-			NotifyKillRpc(enemy.DisplayName, Constants.CapacityToScore(enemy.Capacity));
+			NotifyKillRpc(enemy.DisplayName, ScoreRules.CapacityToScore(enemy.Capacity));
 			enemy.SetCaptureLootSource(lootSource);
 			_enemyRespawnService.Respawn(enemy);
 		}
@@ -97,7 +97,7 @@ namespace PlanetIO
 				return;
 			}
 
-			int score = Constants.CapacityToScore(otherPlayer.Capacity);
+			int score = ScoreRules.CapacityToScore(otherPlayer.Capacity);
 			NotifyKillRpc(otherPlayer.DisplayName, score);
 			float lootSource = AbsorbVictim(otherPlayer);
 			otherPlayer.DefeatWithMass(otherPlayer.Capacity, DisplayName, OwnerClientId, Tier, lootSource);

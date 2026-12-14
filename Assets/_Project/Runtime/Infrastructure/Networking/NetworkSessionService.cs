@@ -156,7 +156,7 @@ namespace PlanetIO.Infrastructure.Networking
 			}
 
 			_disposed = true;
-			InvalidateAttempt();
+			_attempts.Invalidate();
 			_sceneProgress.Detach();
 			_sceneProgress.Changed -= OnSceneProgressChanged;
 			_networkManager.ConnectionApprovalCallback = null;
@@ -283,11 +283,6 @@ namespace PlanetIO.Infrastructure.Networking
 			return true;
 		}
 
-		private void InvalidateAttempt()
-		{
-			_attempts.Invalidate();
-		}
-
 		private bool IsCurrent(int attempt) => !_disposed && _attempts.IsCurrent(attempt);
 
 		private bool CanStartSession()
@@ -369,7 +364,7 @@ namespace PlanetIO.Infrastructure.Networking
 				return;
 			}
 
-			InvalidateAttempt();
+			_attempts.Invalidate();
 			SetState(NetworkSessionState.ShuttingDown, "Shutting down network session");
 
 			try
@@ -440,7 +435,7 @@ namespace PlanetIO.Infrastructure.Networking
 				return;
 			}
 
-			InvalidateAttempt();
+			_attempts.Invalidate();
 			int abortAttempt = _attempts.CurrentId;
 
 			await _sessionConnector.LeaveAsync();

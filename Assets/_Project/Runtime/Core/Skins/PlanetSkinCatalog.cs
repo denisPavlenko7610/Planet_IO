@@ -30,19 +30,6 @@ namespace PlanetIO
 			return _skins[index];
 		}
 
-		public bool TryGet(int index, out Skin skin)
-		{
-			if (!IsValid(index))
-			{
-				skin = default;
-
-				return false;
-			}
-
-			skin = _skins[index];
-
-			return true;
-		}
 
 		public bool IsValid(int index) => index >= 0 && index < _skins.Count;
 

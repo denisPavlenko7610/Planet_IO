@@ -53,20 +53,6 @@ namespace PlanetIO
 				: EnemyIntent.Roam;
 		}
 
-		public static float GetCapacitySpeedMultiplier(
-			float capacity,
-			float minimumCapacity,
-			float massPenalty,
-			float minimumMultiplier)
-		{
-			float sizeAboveMinimum = Mathf.Max(0f, capacity - minimumCapacity);
-
-			return Mathf.Clamp(
-				1f - sizeAboveMinimum * Mathf.Max(0f, massPenalty),
-				Mathf.Clamp01(minimumMultiplier),
-				1f);
-		}
-
 		public static float GetTurnSpeed(float smoothTurnSpeed, float dashTurnSpeed, float remainingDashTime)
 		{
 			float speed = Mathf.Max(0f, smoothTurnSpeed);

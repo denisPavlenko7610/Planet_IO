@@ -205,14 +205,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
   _minCapacity: 0.08
-  _maxCapacity: 8
   _killAbsorbFraction: 0.4
   _foodGrowthFalloff: 0.5
   _enemyConfig: {fileID: 11400000, guid: b2d220ad140161b46a8557abd2274fc6, type: 2}
   _spriteRenderer: {fileID: 163752541173436847}
   _enemyFoodGrowthMultiplier: 0.01
-  _enemyCometDamageMultiplier: 0.5
-  _eatSizeRatio: 1.2
   _initialCapacity: 0.1
 --- !u!114 &2383583056927174933
 MonoBehaviour:
@@ -227,21 +224,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
-  _normalSpeed: 3
   _smoothTurnSpeed: 260
   _dashTurnSpeed: 900
   _dashChance: 0.45
   _dashDuration: 0.3
   _minimumDashInterval: 3
   _maximumDashInterval: 9
-  _massSpeedPenalty: 0
-  _minimumSpeedMultiplier: 1
   _huntSpeedMultiplier: 1.12
   _evadeSpeedMultiplier: 1.3
   _awarenessRadius: 22
   _thinkInterval: 0.5
-  _huntSizeRatio: 1.12
-  _threatSizeRatio: 1.05
   _hazardDistance: 5
   _minimumTimeToChangeDirection: 10
   _maximumTimeToChangeDirection: 30

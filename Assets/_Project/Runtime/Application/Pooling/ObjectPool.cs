@@ -6,15 +6,15 @@ using VContainer;
 using VContainer.Unity;
 using Random = UnityEngine.Random;
 
-namespace PlanetIO.Pooling
+namespace PlanetIO
 {
 	public abstract class ObjectPool<T> : MonoBehaviour where T : MonoBehaviour
 	{
 		[SerializeField, Min(1)] private int _capacity = 30;
-		[SerializeField] private List<T> _prefabs = new();
 
 		private readonly List<T> _created = new();
 		private IObjectResolver _objectResolver;
+		private ActorPrefabCatalog _actors;
 		private IObjectPool<T> _pool;
 
 		public int Capacity => Mathf.Max(_capacity, MinimumCapacity);
@@ -23,11 +23,15 @@ namespace PlanetIO.Pooling
 		protected virtual int MinimumCapacity => 1;
 		protected virtual int MaximumPoolSize => Capacity;
 
+		protected abstract IReadOnlyList<T> SelectPrefabs(ActorPrefabCatalog actors);
+
 		[Inject]
-		public void Construct(IObjectResolver objectResolver)
+		public void Construct(IObjectResolver objectResolver, ActorPrefabCatalog actors)
 		{
 			_objectResolver = objectResolver
 				?? throw new ArgumentNullException(nameof(objectResolver));
+			_actors = actors
+				?? throw new ArgumentNullException(nameof(actors));
 		}
 
 		public void Initialize()
@@ -75,14 +79,15 @@ namespace PlanetIO.Pooling
 
 		protected virtual T CreatePooledObject()
 		{
-			if (_prefabs == null || _prefabs.Count == 0)
+			IReadOnlyList<T> prefabs = _actors != null ? SelectPrefabs(_actors) : null;
+			if (prefabs == null || prefabs.Count == 0)
 			{
 				throw new InvalidOperationException(
-					$"{GetType().Name} requires at least one prefab.");
+					$"{GetType().Name} requires at least one prefab in {nameof(ActorPrefabCatalog)}.");
 			}
 
-			int prefabIndex = Random.Range(0, _prefabs.Count);
-			T prefab = _prefabs[prefabIndex];
+			int prefabIndex = Random.Range(0, prefabs.Count);
+			T prefab = prefabs[prefabIndex];
 			if (prefab == null)
 			{
 				throw new InvalidOperationException(

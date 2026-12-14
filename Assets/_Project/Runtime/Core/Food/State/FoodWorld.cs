@@ -115,7 +115,10 @@ namespace PlanetIO
 			RequireAuthority();
 			if (!record.Active)
 				throw new InvalidOperationException("Cannot respawn inactive food.");
-			if (record.Generation >= 0x7ffffffe) throw new InvalidOperationException("Food generation exhausted.");
+			if (record.Generation >= 0x7ffffffe)
+			{
+				throw new InvalidOperationException("Food generation exhausted.");
+			}
 
 			record.Generation++;
 			record.Id = MakeId(record.Slot, record.Generation);

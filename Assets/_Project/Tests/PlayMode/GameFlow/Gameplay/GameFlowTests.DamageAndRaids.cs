@@ -110,16 +110,14 @@ namespace PlanetIO.Tests
 			Assert.That(popup.resolvedStyle.opacity, Is.Zero);
 
 			player.Capacity = 1f;
-			SetMoonField(player, "_pendingOffers", 0);
-			SetMoonField(player, "_offerCount", 0);
-			hud.HidePerkOffer();
+			ClearPerkOffers(player);
 			yield return new WaitForSecondsRealtime(0.8f);
 
 			Assert.That(player.TryApplyHazard(0.1f, out float dealt), Is.True);
 			Assert.That(hits, Is.EqualTo(1));
 			Assert.That(lost, Is.EqualTo(dealt).Within(0.00001f));
 			string source = Resolve<RD.Localization.ILocalizationService>().Get(LocalizationKeys.DamageBlackHole);
-			Assert.That(popup.text, Is.EqualTo($"{source}\n−{Constants.CapacityToScore(dealt):N0}"));
+			Assert.That(popup.text, Is.EqualTo($"{source}\n−{ScoreRules.CapacityToScore(dealt):N0}"));
 			Assert.That(
 				(float)typeof(PlayerCamera).GetField(
 						"_shakeTimeRemaining",
