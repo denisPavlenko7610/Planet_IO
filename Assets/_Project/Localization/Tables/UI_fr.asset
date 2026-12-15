@@ -365,7 +365,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510017
-    m_Localized: "Changer (pub)"
+    m_Localized: Changer (pub)
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510018
@@ -405,7 +405,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 23960076719874049
-    m_Localized: 'Dirige-toi avec WASD ou les fl?ches. Maintiens Espace pour acc?l?rer.'
+    m_Localized: Dirige-toi avec WASD ou les fl?ches. Maintiens Espace pour acc?l?rer.
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510027
@@ -690,6 +690,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 23960076719874048
     m_Localized: "Signale les amas de nourriture proches sur la minicarte. Extension de l\u2019aimant \u221225 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909837004800
+    m_Localized: Jouer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085184
+    m_Localized: Commandes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085185
+    m_Localized: Masquer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085186
+    m_Localized: "Cr\xE9dits musicaux"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085187
+    m_Localized: Cipher by Kevin MacLeod (incompetech.com) | Creative Commons Attribution 4.0 | https://creativecommons.org/licenses/by/4.0/
     m_Metadata:
       m_Items: []
   references:

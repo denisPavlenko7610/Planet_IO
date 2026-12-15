@@ -74,7 +74,7 @@ namespace PlanetIO
 				return;
 			}
 
-			GameObject ringObject = new GameObject("LeaderBeacon");
+			GameObject ringObject = new GameObject(RuntimeNames.LeaderBeacon);
 			ringObject.transform.SetParent(transform, false);
 
 			Sprite sprite = OverlaySprites.Ring;

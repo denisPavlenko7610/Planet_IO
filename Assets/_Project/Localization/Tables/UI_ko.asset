@@ -319,7 +319,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17778034147315712
-    m_Localized: "{0}\uc5d0\uac8c \ud328\ubc30\ud588\uc2b5\ub2c8\ub2e4"
+    m_Localized: "{0}\uC5D0\uAC8C \uD328\uBC30\uD588\uC2B5\uB2C8\uB2E4"
     m_Metadata:
       m_Items: []
   - m_Id: 17778034147315713
@@ -363,7 +363,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510017
-    m_Localized: "\ubcc0\uacbd(\uad11\uace0)"
+    m_Localized: "\uBCC0\uACBD(\uAD11\uACE0)"
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510018
@@ -403,7 +403,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 23960076719874049
-    m_Localized: 'WASD ?? ???? ?????. ?????? ??? ??? ?????.'
+    m_Localized: WASD ?? ???? ?????. ?????? ??? ??? ?????.
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510027
@@ -688,6 +688,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 23960076719874048
     m_Localized: "\uADFC\uCC98 \uBA39\uC774 \uBC00\uC9D1\uC9C0\uB97C \uBBF8\uB2C8\uB9F5\uC5D0 \uD45C\uC2DC\uD569\uB2C8\uB2E4. \uC790\uC11D \uCD94\uAC00 \uBC94\uC704 \u221225%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909837004800
+    m_Localized: "\uD50C\uB808\uC774"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085184
+    m_Localized: "\uC870\uC791"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085185
+    m_Localized: "\uC228\uAE30\uAE30"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085186
+    m_Localized: "\uC74C\uC545 \uD06C\uB808\uB527"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085187
+    m_Localized: Cipher by Kevin MacLeod (incompetech.com) | Creative Commons Attribution 4.0 | https://creativecommons.org/licenses/by/4.0/
     m_Metadata:
       m_Items: []
   references:

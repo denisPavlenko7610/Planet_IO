@@ -105,7 +105,7 @@ namespace PlanetIO
 
 		private View Create()
 		{
-			GameObject obj = new GameObject("FoodView");
+			GameObject obj = new GameObject(RuntimeNames.FoodView);
 			obj.transform.SetParent(_root, false);
 			SpriteRenderer renderer = obj.AddComponent<SpriteRenderer>();
 			renderer.sprite = _visuals.Sprite;

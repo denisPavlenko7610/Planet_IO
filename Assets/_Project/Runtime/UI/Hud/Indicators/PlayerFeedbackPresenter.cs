@@ -14,6 +14,9 @@ namespace PlanetIO.UI.Hud
 		private const float BorderWarningMaxAlpha = 0.75f;
 		private const float SlingshotPitch = 1.7f;
 		private const float SlingshotVolume = 0.7f;
+		private const float EatPitchBase = 1.4f;
+		private const float EatPitchMinimum = 0.8f;
+		private const float EatPitchMaximum = 1.7f;
 
 		private readonly ISessionHudView _view;
 		private readonly LocalPlayerProvider _localPlayerProvider;
@@ -168,7 +171,7 @@ namespace PlanetIO.UI.Hud
 
 			if (delta > GrowthThreshold)
 			{
-				_sfxPlayer.Play(SfxId.Eat, Mathf.Clamp(1.4f - capacity, 0.8f, 1.7f));
+				_sfxPlayer.Play(SfxId.Eat, Mathf.Clamp(EatPitchBase - capacity, EatPitchMinimum, EatPitchMaximum));
 			}
 		}
 

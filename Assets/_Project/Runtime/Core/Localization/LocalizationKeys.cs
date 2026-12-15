@@ -17,6 +17,7 @@ namespace PlanetIO
 		public const string MenuPlanet = "menu.planet";
 		public const string MenuSkinLocked = "menu.skin_locked";
 		public const string MenuAdUnavailable = "menu.ad_unavailable";
+		public const string MenuPlay = "menu.play";
 
 		public const string StatusReady = "status.ready";
 		public const string StatusCreatingRoom = "status.creating_room";
@@ -48,6 +49,8 @@ namespace PlanetIO
 		public const string SettingsAdPrivacy = "settings.ad_privacy";
 		public const string SettingsPrivacyPolicy = "settings.privacy_policy";
 		public const string SettingsClose = "settings.close";
+		public const string SettingsMusicCredits = "settings.music_credits";
+		public const string SettingsMusicCreditText = "settings.music_credit_text";
 		public const string SettingsPlayGamesSignIn = "settings.play_games_sign_in";
 		public const string SettingsLeaderboards = "settings.leaderboards";
 		public const string SettingsAchievements = "settings.achievements";
@@ -67,6 +70,8 @@ namespace PlanetIO
 		public const string HudBoost = "hud.boost";
 		public const string HudBackToLeave = "hud.back_to_leave";
 		public const string HudKillFeed = "hud.kill_feed";
+		public const string HudControls = "hud.controls";
+		public const string HudHide = "hud.hide";
 		public const string TutorialEat = "tutorial.eat";
 		public const string TutorialAvoid = "tutorial.avoid";
 		public const string TutorialBoost = "tutorial.boost";
@@ -235,15 +240,15 @@ namespace PlanetIO
 		public static readonly string[] All =
 		{
 			MenuNicknamePlaceholder, MenuRandomNickname, MenuPlayWithBots, MenuCreateRoom, MenuQuickPlay, MenuJoinRoom,
-			MenuRoomCodePlaceholder, MenuSettings, MenuBestScore, MenuOnline, MenuPlanet, MenuSkinLocked, MenuAdUnavailable,
+			MenuRoomCodePlaceholder, MenuSettings, MenuBestScore, MenuOnline, MenuPlanet, MenuSkinLocked, MenuAdUnavailable, MenuPlay,
 			StatusReady, StatusCreatingRoom, StatusRoomCreated, StatusConnecting, StatusStartingSolo,
 			StatusLoading, StatusLeaving, StatusFailed, StatusMatchLoadFailed, StatusEnterRoomCode, StatusHostLeft, StatusSearching, StatusRoomFull, StatusVersionMismatch,
 			SettingsBotDifficulty, SettingsBotsOnly, DifficultyEasy, DifficultyMedium, DifficultyHard,
-			SettingsTitle, SettingsMusic, SettingsSound, SettingsLanguage, SettingsHaptics, SettingsControlsSwapped, SettingsFixedJoystick, SettingsAdPrivacy, SettingsPrivacyPolicy, SettingsClose,
+			SettingsTitle, SettingsMusic, SettingsSound, SettingsLanguage, SettingsHaptics, SettingsControlsSwapped, SettingsFixedJoystick, SettingsAdPrivacy, SettingsPrivacyPolicy, SettingsClose, SettingsMusicCredits, SettingsMusicCreditText,
 			SettingsPlayGamesSignIn, SettingsLeaderboards, SettingsAchievements,
 			HudSinglePlayer, HudRoom, HudPlayers, HudRank, HudLeaders, HudHintTouch,
 			HudYouAte, HudYouLost, HudFinalScore, HudPlayAgain, HudWatchAd, HudLeave, HudBoost, HudBackToLeave,
-			HudKillFeed, TutorialEat, TutorialAvoid, TutorialBoost,
+			HudKillFeed, HudControls, HudHide, TutorialEat, TutorialAvoid, TutorialBoost,
 			ResultDetails, ResultKilledBy, ResultRank, ResultReward, ResultRankUp, ResultDoubleDust, ProgressRankDust,
 			MissionsButton, MissionsTitle, MissionsStreak, MissionsStreakBonus, MissionsClaim, MissionsReroll, MissionsDone,
 			MissionKills, MissionPeakTier, MissionSurvive, MissionPeakScore, MissionPerks, MissionRuns,

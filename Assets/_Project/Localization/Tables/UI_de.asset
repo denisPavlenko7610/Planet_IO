@@ -321,7 +321,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17778034147315712
-    m_Localized: "Besiegt von {0}"
+    m_Localized: Besiegt von {0}
     m_Metadata:
       m_Items: []
   - m_Id: 17778034147315713
@@ -365,7 +365,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510017
-    m_Localized: "Tauschen (Werbung)"
+    m_Localized: Tauschen (Werbung)
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510018
@@ -405,7 +405,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 23960076719874049
-    m_Localized: 'Steuere mit WASD oder den Pfeiltasten. Halte die Leertaste zum Beschleunigen.'
+    m_Localized: Steuere mit WASD oder den Pfeiltasten. Halte die Leertaste zum Beschleunigen.
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510027
@@ -690,6 +690,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 23960076719874048
     m_Localized: "Markiert nahe Futterfelder auf der Minikarte. Zus\xE4tzliche Magnetreichweite \u221225 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909837004800
+    m_Localized: Spielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085184
+    m_Localized: Steuerung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085185
+    m_Localized: Ausblenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085186
+    m_Localized: Musiknachweise
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085187
+    m_Localized: Cipher by Kevin MacLeod (incompetech.com) | Creative Commons Attribution 4.0 | https://creativecommons.org/licenses/by/4.0/
     m_Metadata:
       m_Items: []
   references:

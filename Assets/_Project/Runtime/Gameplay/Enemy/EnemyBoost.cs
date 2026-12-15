@@ -95,7 +95,7 @@ namespace PlanetIO
 
 			if (_dropPoint == null)
 			{
-				_dropPoint = new GameObject("BoostDropPoint").transform;
+				_dropPoint = new GameObject(RuntimeNames.BoostDropPoint).transform;
 				_dropPoint.SetParent(_owner, false);
 			}
 

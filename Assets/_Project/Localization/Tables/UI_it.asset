@@ -321,7 +321,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17778034147315712
-    m_Localized: "Sconfitto da {0}"
+    m_Localized: Sconfitto da {0}
     m_Metadata:
       m_Items: []
   - m_Id: 17778034147315713
@@ -365,7 +365,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510017
-    m_Localized: "Cambia (pubblicit\u00e0)"
+    m_Localized: "Cambia (pubblicit\xE0)"
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510018
@@ -405,7 +405,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 23960076719874049
-    m_Localized: 'Usa WASD o le frecce per muoverti. Tieni premuto Spazio per accelerare.'
+    m_Localized: Usa WASD o le frecce per muoverti. Tieni premuto Spazio per accelerare.
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510027
@@ -690,6 +690,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 23960076719874048
     m_Localized: "Segna sulla minimappa i gruppi di cibo vicini. Portata extra del magnete \u221225%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909837004800
+    m_Localized: Gioca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085184
+    m_Localized: Controlli
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085185
+    m_Localized: Nascondi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085186
+    m_Localized: Crediti musicali
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085187
+    m_Localized: Cipher by Kevin MacLeod (incompetech.com) | Creative Commons Attribution 4.0 | https://creativecommons.org/licenses/by/4.0/
     m_Metadata:
       m_Items: []
   references:

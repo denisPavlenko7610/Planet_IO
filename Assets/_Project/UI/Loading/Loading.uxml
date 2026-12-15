@@ -3,7 +3,7 @@
     <ui:Style src="project://database/Assets/_Project/UI/Loading/Loading.uss" />
     <ui:VisualElement name="loading-root" class="screen">
         <ui:VisualElement class="safe-modal loading-center">
-            <ui:Label name="loading-title" text="Loading Session" />
+            <ui:Label name="loading-title" />
             <ui:VisualElement name="progress-track">
                 <ui:VisualElement name="progress-fill" />
             </ui:VisualElement>

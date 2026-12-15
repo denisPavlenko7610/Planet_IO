@@ -8,7 +8,7 @@
                 <ui:Label name="settings-title"/>
                 <ui:VisualElement class="settings-divider"/>
                 <ui:ScrollView class="settings-list" horizontal-scroller-visibility="Hidden">
-                    <ui:Foldout name="desktop-controls-foldout" text="Controls" value="false">
+                    <ui:Foldout name="desktop-controls-foldout" value="false">
                         <ui:Label name="settings-desktop-controls-hint" />
                     </ui:Foldout>
                     <ui:VisualElement class="settings-row">
@@ -23,9 +23,8 @@
                             <ui:Slider name="sound-slider" class="settings-slider" low-value="0" high-value="1"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:Foldout text="Music Credits" value="false" class="music-credits">
-                        <ui:Label class="music-credit-text"
-                                  text="Cipher by Kevin MacLeod (incompetech.com)&#10;Creative Commons Attribution 4.0&#10;https://creativecommons.org/licenses/by/4.0/"/>
+                    <ui:Foldout name="music-credits" value="false" class="music-credits">
+                        <ui:Label name="music-credit-text" class="music-credit-text"/>
                     </ui:Foldout>
                     <ui:VisualElement class="settings-row">
                         <ui:Label name="haptics-label" class="settings-label"/>

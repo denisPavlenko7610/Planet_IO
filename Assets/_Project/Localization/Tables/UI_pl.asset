@@ -405,7 +405,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 23960076719874049
-    m_Localized: 'Steruj klawiszami WASD lub strza?kami. Przytrzymaj spacj?, aby przyspieszy?.'
+    m_Localized: Steruj klawiszami WASD lub strza?kami. Przytrzymaj spacj?, aby przyspieszy?.
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510027
@@ -690,6 +690,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 23960076719874048
     m_Localized: "Oznacza pobliskie skupiska jedzenia na minimapie. Dodatkowy zasi\u0119g magnesu \u221225%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909837004800
+    m_Localized: Graj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085184
+    m_Localized: Sterowanie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085185
+    m_Localized: Ukryj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085186
+    m_Localized: Autorzy muzyki
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085187
+    m_Localized: Cipher by Kevin MacLeod (incompetech.com) | Creative Commons Attribution 4.0 | https://creativecommons.org/licenses/by/4.0/
     m_Metadata:
       m_Items: []
   references:

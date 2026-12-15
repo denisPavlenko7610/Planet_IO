@@ -96,7 +96,7 @@ namespace PlanetIO.UI.Menu
 			_labels.Bind(_loadingOverlay.Q<Label>("loading-title"), LocalizationKeys.StatusLoading);
 			if (webPlayer)
 			{
-				_playWithBotsButton.text = "Play";
+				_labels.Bind(_playWithBotsButton, LocalizationKeys.MenuPlay);
 				_labels.Bind(_settingsButton, LocalizationKeys.SettingsTitle);
 			}
 			else

@@ -24,20 +24,20 @@ namespace PlanetIO
 		{
 			_portalA = portalA;
 			_portalB = portalB;
-			_root = new GameObject("WorldFeatures").transform;
+			_root = new GameObject(RuntimeNames.WorldFeatures).transform;
 			SceneContainers.Attach(_root, SceneContainers.Effects);
 
 			foreach (MapDisc disc in nebulae)
 			{
-				SpriteRenderer nebula = Create("Nebula", OverlaySprites.Dot, NebulaColor, 30);
+				SpriteRenderer nebula = Create(RuntimeNames.Nebula, OverlaySprites.Dot, NebulaColor, 30);
 				Place(nebula, disc.Center, disc.Radius * 2f);
 			}
 
 			foreach (Vector2 star in stars)
 			{
-				SpriteRenderer core = Create("Star", OverlaySprites.Dot, StarColor, -5);
+				SpriteRenderer core = Create(RuntimeNames.Star, OverlaySprites.Dot, StarColor, -5);
 				Place(core, star, MapFeatureRules.StarRadius * 2f);
-				SpriteRenderer zone = Create("StarZone", OverlaySprites.Ring, new Color(1f, 0.85f, 0.35f, 0.18f), -40);
+				SpriteRenderer zone = Create(RuntimeNames.StarZone, OverlaySprites.Ring, new Color(1f, 0.85f, 0.35f, 0.18f), -40);
 				Place(zone, star, MapFeatureRules.StarZoneRadius * 2f);
 			}
 

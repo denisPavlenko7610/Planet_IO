@@ -38,8 +38,8 @@
                     </ui:Button>
                 </ui:VisualElement>
                 <ui:VisualElement name="hud-drawer-tabs" picking-mode="Ignore">
-                    <ui:Button name="leaders-tab" class="hud-tab hud-tab--active" text="Leaders" />
-                    <ui:Button name="planet-tab" class="hud-tab" text="Planet" />
+                    <ui:Button name="leaders-tab" class="hud-tab hud-tab--active" />
+                    <ui:Button name="planet-tab" class="hud-tab" />
                 </ui:VisualElement>
                 <ui:VisualElement name="leaderboard-panel" picking-mode="Ignore">
                     <ui:Label name="leaderboard-text" enable-rich-text="true" picking-mode="Ignore" />
@@ -73,8 +73,8 @@
             </ui:VisualElement>
             <ui:VisualElement name="desktop-controls" picking-mode="Ignore">
                 <ui:VisualElement name="desktop-controls-header" picking-mode="Ignore">
-                    <ui:Label name="desktop-controls-title" text="Controls" picking-mode="Ignore" />
-                    <ui:Button name="desktop-controls-dismiss" text="Hide" />
+                    <ui:Label name="desktop-controls-title" picking-mode="Ignore" />
+                    <ui:Button name="desktop-controls-dismiss" />
                 </ui:VisualElement>
                 <ui:Label name="desktop-controls-hint" picking-mode="Ignore" />
             </ui:VisualElement>
@@ -137,7 +137,7 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="loading-overlay" class="screen">
-            <ui:Label name="loading-title" text="Loading Session" />
+            <ui:Label name="loading-title" />
         </ui:VisualElement>
         <ui:VisualElement name="tutorial-overlay" class="screen" focusable="true">
             <ui:VisualElement class="screen safe-modal" picking-mode="Ignore">

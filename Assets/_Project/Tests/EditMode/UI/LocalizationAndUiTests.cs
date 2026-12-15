@@ -94,6 +94,32 @@ namespace PlanetIO.Tests
 			}
 		}
 
+		[TestCase("Assets/_Project/UI/Menu/Menu.uxml")]
+		[TestCase("Assets/_Project/UI/Settings/Settings.uxml")]
+		[TestCase("Assets/_Project/UI/Hud/Hud.uxml")]
+		[TestCase("Assets/_Project/UI/Loading/Loading.uxml")]
+		public void UiDocuments_DoNotContainUnlocalizedUserText(string uxmlPath)
+		{
+			string text = File.ReadAllText(uxmlPath);
+			Regex textAttribute = new(@"(?:^|\s)text=""([^""]+)""");
+			HashSet<string> allowed = new()
+			{
+				"0",
+				"I",
+				"Planet IO",
+				"!",
+				"<",
+				">"
+			};
+
+			foreach (Match match in textAttribute.Matches(text))
+			{
+				string value = System.Net.WebUtility.HtmlDecode(match.Groups[1].Value);
+				Assert.That(allowed.Contains(value), Is.True,
+					$"{uxmlPath}: unlocalized text attribute '{value}'. Bind it through LocalizationKeys.");
+			}
+		}
+
 		[Test]
 		public void Translations_KeepEnglishPlaceholders()
 		{

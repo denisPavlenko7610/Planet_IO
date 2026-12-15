@@ -24,7 +24,7 @@ namespace PlanetIO.Infrastructure.Audio
 		{
 			_catalog = catalog ? catalog : throw new ArgumentNullException(nameof(catalog));
 			_settings = settings ?? throw new ArgumentNullException(nameof(settings));
-			_owner = new GameObject("Sfx");
+			_owner = new GameObject(RuntimeNames.Sfx);
 			Object.DontDestroyOnLoad(_owner);
 			_audio = new AudioService(_owner.transform, new AudioServiceOptions(MaxVoiceCount, PrewarmVoiceCount));
 			_settings.Changed += OnSettingsChanged;

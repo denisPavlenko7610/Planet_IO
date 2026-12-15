@@ -155,6 +155,9 @@ namespace PlanetIO.UI.Settings
 			_labels.Bind(_adPrivacyButton, LocalizationKeys.SettingsAdPrivacy);
 			_labels.Bind(_privacyPolicyButton, LocalizationKeys.SettingsPrivacyPolicy);
 			_labels.Bind(_closeButton, LocalizationKeys.SettingsClose);
+			Foldout musicCredits = root.Q<Foldout>("music-credits");
+			_labels.Bind(text => musicCredits.text = text, LocalizationKeys.SettingsMusicCredits);
+			_labels.Bind(root.Q<Label>("music-credit-text"), LocalizationKeys.SettingsMusicCreditText);
 
 			if (WebControls.ShowKeyboardControls)
 			{

@@ -32,6 +32,8 @@ namespace PlanetIO.UI.Hud
 			_tutorialSkip.clicked += OnTutorialSkipped;
 			_desktopControlsDismiss = _root.Q<Button>("desktop-controls-dismiss");
 			_desktopControlsDismiss.clicked += OnDesktopControlsDismissed;
+			_labels.Bind(_root.Q<Label>("desktop-controls-title"), LocalizationKeys.HudControls);
+			_labels.Bind(_desktopControlsDismiss, LocalizationKeys.HudHide);
 		}
 
 		private void DisableTutorial()

@@ -321,7 +321,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17778034147315712
-    m_Localized: "{0} seni ma\u011flup etti"
+    m_Localized: "{0} seni ma\u011Flup etti"
     m_Metadata:
       m_Items: []
   - m_Id: 17778034147315713
@@ -365,7 +365,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510017
-    m_Localized: "De\u011fi\u015ftir (reklam)"
+    m_Localized: "De\u011Fi\u015Ftir (reklam)"
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510018
@@ -405,7 +405,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 23960076719874049
-    m_Localized: 'WASD veya ok tu?lar?yla y?n ver. H?zlanmak i?in bo?luk tu?unu bas?l? tut.'
+    m_Localized: WASD veya ok tu?lar?yla y?n ver. H?zlanmak i?in bo?luk tu?unu bas?l? tut.
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510027
@@ -690,6 +690,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 23960076719874048
     m_Localized: "Mini haritada yak\u0131ndaki yiyecek k\xFCmelerini i\u015Faretler. Ek m\u0131knat\u0131s menzili \u2212%25."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909837004800
+    m_Localized: Oyna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085184
+    m_Localized: Kontroller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085185
+    m_Localized: Gizle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085186
+    m_Localized: "M\xFCzik bilgileri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085187
+    m_Localized: Cipher by Kevin MacLeod (incompetech.com) | Creative Commons Attribution 4.0 | https://creativecommons.org/licenses/by/4.0/
     m_Metadata:
       m_Items: []
   references:

@@ -319,7 +319,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17778034147315712
-    m_Localized: "{0} \u306b\u5012\u3055\u308c\u305f"
+    m_Localized: "{0} \u306B\u5012\u3055\u308C\u305F"
     m_Metadata:
       m_Items: []
   - m_Id: 17778034147315713
@@ -363,7 +363,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510017
-    m_Localized: "\u5909\u66f4\uff08\u5e83\u544a\uff09"
+    m_Localized: "\u5909\u66F4\uFF08\u5E83\u544A\uFF09"
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510018
@@ -403,7 +403,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 23960076719874049
-    m_Localized: 'WASD ????????????????????????'
+    m_Localized: WASD ????????????????????????
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510027
@@ -688,6 +688,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 23960076719874048
     m_Localized: "\u8FD1\u304F\u306E\u30A8\u30B5\u306E\u5BC6\u96C6\u5730\u3092\u30DF\u30CB\u30DE\u30C3\u30D7\u306B\u8868\u793A\u3002\u78C1\u529B\u306E\u8FFD\u52A0\u7BC4\u56F2 \u221225%\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909837004800
+    m_Localized: "\u30D7\u30EC\u30A4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085184
+    m_Localized: "\u64CD\u4F5C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085185
+    m_Localized: "\u96A0\u3059"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085186
+    m_Localized: "\u97F3\u697D\u30AF\u30EC\u30B8\u30C3\u30C8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085187
+    m_Localized: Cipher by Kevin MacLeod (incompetech.com) | Creative Commons Attribution 4.0 | https://creativecommons.org/licenses/by/4.0/
     m_Metadata:
       m_Items: []
   references:

@@ -22,22 +22,22 @@ namespace PlanetIO
 
 		public BlackHoleVisual(Transform parent)
 		{
-			_container = new GameObject("Black Hole").transform;
+			_container = new GameObject(RuntimeNames.BlackHole).transform;
 			_container.SetParent(parent, false);
 			_disc = BuildSprite(false);
 			_spiral = BuildSprite(true);
 
-			Create("Gravity boundary", OverlaySprites.Ring, new Color(0.65f, 0.36f, 1f, 0.14f),
+			Create(RuntimeNames.GravityBoundary, OverlaySprites.Ring, new Color(0.65f, 0.36f, 1f, 0.14f),
 				CosmicEventRules.BlackHoleZoneRadius * 2f, -17);
-			_outerStream = Create("Outer accretion stream", _spiral, Violet, Radius * 6.4f, -16);
-			_innerStream = Create("Inner accretion stream", _spiral, Amber, Radius * 4.35f, -15);
-			Create("Dark core", _disc, new Color(0.009f, 0.004f, 0.023f), Radius * 2f, -12);
-			Create("Event horizon", OverlaySprites.Ring, new Color(1f, 0.76f, 0.48f, 0.96f),
+			_outerStream = Create(RuntimeNames.OuterAccretionStream, _spiral, Violet, Radius * 6.4f, -16);
+			_innerStream = Create(RuntimeNames.InnerAccretionStream, _spiral, Amber, Radius * 4.35f, -15);
+			Create(RuntimeNames.DarkCore, _disc, new Color(0.009f, 0.004f, 0.023f), Radius * 2f, -12);
+			Create(RuntimeNames.EventHorizon, OverlaySprites.Ring, new Color(1f, 0.76f, 0.48f, 0.96f),
 				Radius * 2.035f, -11);
 
 			for (int index = 0; index < DustCount; index++)
 			{
-				_dust[index] = Create("Infalling dust", OverlaySprites.Dot, DustColor, 1f, -13);
+				_dust[index] = Create(RuntimeNames.InfallingDust, OverlaySprites.Dot, DustColor, 1f, -13);
 			}
 
 			SetVisible(false);
@@ -99,7 +99,7 @@ namespace PlanetIO
 		{
 			Texture2D texture = new(TextureSize, TextureSize, TextureFormat.RGBA32, true)
 			{
-				name = spiral ? "Black Hole Accretion" : "Black Hole Core",
+				name = spiral ? RuntimeNames.BlackHoleAccretion : RuntimeNames.BlackHoleCore,
 				wrapMode = TextureWrapMode.Clamp,
 				filterMode = FilterMode.Trilinear
 			};

@@ -319,7 +319,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17778034147315712
-    m_Localized: "Te derrot\u00f3 {0}"
+    m_Localized: "Te derrot\xF3 {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 17778034147315713
@@ -363,7 +363,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510017
-    m_Localized: "Cambiar (anuncio)"
+    m_Localized: Cambiar (anuncio)
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510018
@@ -403,7 +403,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 23960076719874049
-    m_Localized: 'Usa WASD o las flechas para moverte. Mant?n Espacio para acelerar.'
+    m_Localized: Usa WASD o las flechas para moverte. Mant?n Espacio para acelerar.
     m_Metadata:
       m_Items: []
   - m_Id: 17778034151510027
@@ -688,6 +688,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 23960076719874048
     m_Localized: "Marca grupos cercanos de comida en el minimapa. Alcance extra del im\xE1n \u221225 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909837004800
+    m_Localized: Jugar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085184
+    m_Localized: Controles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085185
+    m_Localized: Ocultar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085186
+    m_Localized: "Cr\xE9ditos musicales"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085187
+    m_Localized: Cipher by Kevin MacLeod (incompetech.com) | Creative Commons Attribution 4.0 | https://creativecommons.org/licenses/by/4.0/
     m_Metadata:
       m_Items: []
   references:

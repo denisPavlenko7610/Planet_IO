@@ -675,6 +675,26 @@ MonoBehaviour:
     m_Key: perk.surveyor.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 28460909837004800
+    m_Key: menu.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085184
+    m_Key: hud.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085185
+    m_Key: hud.hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085186
+    m_Key: settings.music_credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28460909925085187
+    m_Key: settings.music_credit_text
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

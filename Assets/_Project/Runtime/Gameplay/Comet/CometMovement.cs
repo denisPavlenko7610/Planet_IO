@@ -10,6 +10,13 @@ namespace PlanetIO
 	[RequireComponent(typeof(Rigidbody2D))]
 	public sealed class CometMovement : NetworkBehaviour
 	{
+		private const int SpawnAttempts = 24;
+		private const float SpawnPositionPadding = 4f;
+		private const float TargetPositionPadding = 20f;
+		private const float FallbackPosition = -100f;
+		private const float MinimumTrailInterval = 0.5f;
+		private const float RetrySeconds = 1f;
+
 		[SerializeField] private Rigidbody2D _rigidbody2D;
 		[SerializeField] private Transform _cometTransform;
 
@@ -97,27 +104,27 @@ namespace PlanetIO
 				return;
 			}
 
-			for (int attempt = 0; attempt < 24; attempt++)
+			for (int attempt = 0; attempt < SpawnAttempts; attempt++)
 			{
-				Vector2 position = WorldBounds.RandomPosition(4f);
+				Vector2 position = WorldBounds.RandomPosition(SpawnPositionPadding);
 				if (_players?.IsAnyPlayerWithinDistance(position, CometRules.SpawnClearance) == true)
 				{
 					continue;
 				}
 
-				Vector2 target = WorldBounds.RandomPosition(20f);
+				Vector2 target = WorldBounds.RandomPosition(TargetPositionPadding);
 				Launch(position, target - position, Random.Range(CometRules.MinimumSpeed, CometRules.MaximumSpeed));
 
 				return;
 			}
 
 			Launch(
-				new Vector2(WorldBounds.Area.xMin - 100f, WorldBounds.Area.yMin - 100f),
+				new Vector2(WorldBounds.Area.xMin + FallbackPosition, WorldBounds.Area.yMin + FallbackPosition),
 				Vector2.right,
 				0f
 			);
 			_waiting = true;
-			_retryTimer = 1f;
+			_retryTimer = RetrySeconds;
 			StopMovement();
 		}
 
@@ -131,7 +138,7 @@ namespace PlanetIO
 			_direction = DirectionMath.NormalizedOrRight(direction);
 			_normalSpeed = Mathf.Max(0f, speed);
 			_waiting = false;
-			_foodTimer = Random.Range(0.5f, CometRules.TrailInterval);
+			_foodTimer = Random.Range(MinimumTrailInterval, CometRules.TrailInterval);
 			_cometTransform.rotation = DirectionMath.DirectionToRotation(_direction);
 			transform.position = position;
 
