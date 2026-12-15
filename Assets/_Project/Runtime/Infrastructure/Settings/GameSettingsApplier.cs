@@ -1,6 +1,7 @@
 using System;
 using RD.Haptics;
 using RD.Settings;
+using UnityEngine;
 using VContainer.Unity;
 
 namespace PlanetIO.Infrastructure.Settings
@@ -34,6 +35,12 @@ namespace PlanetIO.Infrastructure.Settings
 		private void Apply()
 		{
 			Haptics.IsEnabled = _settings.Get(GameSettingKeys.HapticsEnabled);
+
+			if (!Application.isMobilePlatform)
+			{
+				QualitySettings.vSyncCount = FrameRateRules.VSyncCount(_settings.Get(GameSettingKeys.VSync));
+				Application.targetFrameRate = FrameRateRules.TargetFrameRate(_settings.Get(GameSettingKeys.FrameRateLimit));
+			}
 		}
 	}
 }

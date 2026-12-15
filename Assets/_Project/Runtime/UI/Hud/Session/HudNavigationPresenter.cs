@@ -59,7 +59,7 @@ namespace PlanetIO.UI.Hud
 			_view.SetButtonLabels(
 				_localization.Get(LocalizationKeys.HudLeave),
 				_localization.Get(LocalizationKeys.HudPlayAgain),
-				_localization.Get(LocalizationKeys.HudWatchAd));
+				AdPolicy.Label(_localization.Get(LocalizationKeys.HudWatchAd), AdPolicy.ShowsAds));
 		}
 
 		private void OnSettingsRequested()

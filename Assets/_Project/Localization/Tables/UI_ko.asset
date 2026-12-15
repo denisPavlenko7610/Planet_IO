@@ -710,6 +710,18 @@ MonoBehaviour:
     m_Localized: Cipher by Kevin MacLeod (incompetech.com) | Creative Commons Attribution 4.0 | https://creativecommons.org/licenses/by/4.0/
     m_Metadata:
       m_Items: []
+  - m_Id: 28652810955550720
+    m_Localized: "\uC218\uC9C1 \uB3D9\uAE30\uD654"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28652811052019712
+    m_Localized: "FPS \uC81C\uD55C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28652811052019713
+    m_Localized: "\uBB34\uC81C\uD55C"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

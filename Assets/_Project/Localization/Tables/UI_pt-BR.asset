@@ -712,6 +712,18 @@ MonoBehaviour:
     m_Localized: Cipher by Kevin MacLeod (incompetech.com) | Creative Commons Attribution 4.0 | https://creativecommons.org/licenses/by/4.0/
     m_Metadata:
       m_Items: []
+  - m_Id: 28652810955550720
+    m_Localized: VSync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28652811052019712
+    m_Localized: Limite de FPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28652811052019713
+    m_Localized: Ilimitado
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

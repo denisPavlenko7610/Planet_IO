@@ -14,6 +14,9 @@ namespace PlanetIO.UI.Settings
 		event Action<bool> HapticsChanged;
 		event Action<bool> ControlsSwappedChanged;
 		event Action<bool> FixedJoystickChanged;
+		event Action<bool> VSyncChanged;
+		event Action PreviousFrameRateRequested;
+		event Action NextFrameRateRequested;
 		event Action<int> BotDifficultyChanged;
 		event Action PreviousLanguageRequested;
 		event Action NextLanguageRequested;
@@ -27,6 +30,7 @@ namespace PlanetIO.UI.Settings
 		void Hide();
 		void ShowValues(float music, float sfx, bool haptics, bool controlsSwapped);
 		void ShowFixedJoystick(bool fixedJoystick);
+		void ShowDisplay(bool vsync, int frameRateLimit);
 		void ShowBotDifficulty(int difficulty);
 		void SetDifficultyEditable(bool editable);
 		void ShowLanguage(string languageName);
@@ -54,6 +58,10 @@ namespace PlanetIO.UI.Settings
 		private Toggle _hapticsToggle;
 		private Toggle _controlsSwappedToggle;
 		private Toggle _fixedJoystickToggle;
+		private Toggle _vsyncToggle;
+		private Button _previousFrameRateButton;
+		private Button _nextFrameRateButton;
+		private Label _frameRateText;
 		private Button _previousDifficultyButton;
 		private Button _nextDifficultyButton;
 		private Label _difficultyText;
@@ -70,6 +78,9 @@ namespace PlanetIO.UI.Settings
 		public event Action<bool> HapticsChanged;
 		public event Action<bool> ControlsSwappedChanged;
 		public event Action<bool> FixedJoystickChanged;
+		public event Action<bool> VSyncChanged;
+		public event Action PreviousFrameRateRequested;
+		public event Action NextFrameRateRequested;
 		public event Action<int> BotDifficultyChanged;
 		public event Action PreviousLanguageRequested;
 		public event Action NextLanguageRequested;
@@ -95,6 +106,10 @@ namespace PlanetIO.UI.Settings
 			_hapticsToggle = root.Q<Toggle>("haptics-toggle");
 			_controlsSwappedToggle = root.Q<Toggle>("controls-swapped-toggle");
 			_fixedJoystickToggle = root.Q<Toggle>("fixed-joystick-toggle");
+			_vsyncToggle = root.Q<Toggle>("vsync-toggle");
+			_previousFrameRateButton = root.Q<Button>("previous-fps-limit");
+			_nextFrameRateButton = root.Q<Button>("next-fps-limit");
+			_frameRateText = root.Q<Label>("fps-limit-value");
 			_previousDifficultyButton = root.Q<Button>("previous-difficulty");
 			_nextDifficultyButton = root.Q<Button>("next-difficulty");
 			_difficultyText = root.Q<Label>("difficulty-value");
@@ -110,6 +125,10 @@ namespace PlanetIO.UI.Settings
 			root.Q<Label>("language-label").parent.style.display = DisplayStyle.None;
 #endif
 
+			bool showDisplay = !Application.isMobilePlatform;
+			root.Q<VisualElement>("vsync-row").SetDisplayed(showDisplay);
+			root.Q<VisualElement>("fps-limit-row").SetDisplayed(showDisplay);
+
 			if (WebControls.ShowKeyboardControls)
 			{
 				root.Q<Label>("haptics-label").parent.style.display = DisplayStyle.None;
@@ -123,9 +142,11 @@ namespace PlanetIO.UI.Settings
 			AddToggleKnob(_hapticsToggle);
 			AddToggleKnob(_controlsSwappedToggle);
 			AddToggleKnob(_fixedJoystickToggle);
+			AddToggleKnob(_vsyncToggle);
 			BindRowToggle(_hapticsToggle);
 			BindRowToggle(_controlsSwappedToggle);
 			BindRowToggle(_fixedJoystickToggle);
+			BindRowToggle(_vsyncToggle);
 			Hide();
 
 			_musicSlider.RegisterValueChangedCallback(OnMusicChanged);
@@ -133,6 +154,9 @@ namespace PlanetIO.UI.Settings
 			_hapticsToggle.RegisterValueChangedCallback(OnHapticsChanged);
 			_controlsSwappedToggle.RegisterValueChangedCallback(OnControlsSwappedChanged);
 			_fixedJoystickToggle.RegisterValueChangedCallback(OnFixedJoystickChanged);
+			_vsyncToggle.RegisterValueChangedCallback(OnVSyncChanged);
+			_previousFrameRateButton.clicked += OnPreviousFrameRate;
+			_nextFrameRateButton.clicked += OnNextFrameRate;
 			_previousDifficultyButton.clicked += OnPreviousDifficulty;
 			_nextDifficultyButton.clicked += OnNextDifficulty;
 			_previousLanguageButton.clicked += OnPreviousLanguage;
@@ -150,6 +174,8 @@ namespace PlanetIO.UI.Settings
 			_labels.Bind(root.Q<Label>("haptics-label"), LocalizationKeys.SettingsHaptics);
 			_labels.Bind(root.Q<Label>("controls-swapped-label"), LocalizationKeys.SettingsControlsSwapped);
 			_labels.Bind(root.Q<Label>("fixed-joystick-label"), LocalizationKeys.SettingsFixedJoystick);
+			_labels.Bind(root.Q<Label>("vsync-label"), LocalizationKeys.SettingsVSync);
+			_labels.Bind(root.Q<Label>("fps-limit-label"), LocalizationKeys.SettingsFpsLimit);
 			_labels.Bind(root.Q<Label>("difficulty-label"), LocalizationKeys.SettingsBotDifficulty);
 			_labels.Bind(root.Q<Label>("difficulty-hint"), LocalizationKeys.SettingsBotsOnly);
 			_labels.Bind(root.Q<Label>("language-label"), LocalizationKeys.SettingsLanguage);
@@ -175,6 +201,9 @@ namespace PlanetIO.UI.Settings
 			_hapticsToggle.UnregisterValueChangedCallback(OnHapticsChanged);
 			_controlsSwappedToggle.UnregisterValueChangedCallback(OnControlsSwappedChanged);
 			_fixedJoystickToggle.UnregisterValueChangedCallback(OnFixedJoystickChanged);
+			_vsyncToggle.UnregisterValueChangedCallback(OnVSyncChanged);
+			_previousFrameRateButton.clicked -= OnPreviousFrameRate;
+			_nextFrameRateButton.clicked -= OnNextFrameRate;
 			_previousDifficultyButton.clicked -= OnPreviousDifficulty;
 			_nextDifficultyButton.clicked -= OnNextDifficulty;
 			_previousLanguageButton.clicked -= OnPreviousLanguage;
@@ -209,6 +238,16 @@ namespace PlanetIO.UI.Settings
 		}
 
 		public void ShowFixedJoystick(bool fixedJoystick) => _fixedJoystickToggle.SetValueWithoutNotify(fixedJoystick);
+
+		public void ShowDisplay(bool vsync, int frameRateLimit)
+		{
+			_vsyncToggle.SetValueWithoutNotify(vsync);
+			_frameRateText.text = frameRateLimit == FrameRateRules.Unlimited
+				? _localization.Get(LocalizationKeys.SettingsFpsUnlimited)
+				: frameRateLimit.ToString();
+			_previousFrameRateButton.SetEnabled(!vsync);
+			_nextFrameRateButton.SetEnabled(!vsync);
+		}
 
 		public void SetDifficultyEditable(bool editable)
 		{
@@ -322,6 +361,12 @@ namespace PlanetIO.UI.Settings
 		private void OnControlsSwappedChanged(ChangeEvent<bool> changeEvent) => ControlsSwappedChanged?.Invoke(changeEvent.newValue);
 
 		private void OnFixedJoystickChanged(ChangeEvent<bool> changeEvent) => FixedJoystickChanged?.Invoke(changeEvent.newValue);
+
+		private void OnVSyncChanged(ChangeEvent<bool> changeEvent) => VSyncChanged?.Invoke(changeEvent.newValue);
+
+		private void OnPreviousFrameRate() => PreviousFrameRateRequested?.Invoke();
+
+		private void OnNextFrameRate() => NextFrameRateRequested?.Invoke();
 
 		private void OnPreviousLanguage() => PreviousLanguageRequested?.Invoke();
 

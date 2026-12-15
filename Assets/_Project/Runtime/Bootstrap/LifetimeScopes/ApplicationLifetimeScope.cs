@@ -144,7 +144,11 @@ namespace PlanetIO.Bootstrap
 			builder.RegisterInstance(_assets.Sfx);
 			builder.RegisterInstance(_assets.Skins);
 			builder.Register<SfxPlayer>(Lifetime.Singleton).As<ISfxPlayer>();
+#if (UNITY_STANDALONE_WIN || UNITY_WEBGL) && !UNITY_EDITOR
+			builder.Register<NoAdsRewardedService>(Lifetime.Singleton).As<IRewardedAdsService>().As<IAdPrivacyService>();
+#else
 			builder.Register<AdMobRewardedService>(Lifetime.Singleton).AsSelf().As<IRewardedAdsService>().As<IAdPrivacyService>();
+#endif
 			builder.Register<ServiceStateService>(Lifetime.Singleton).As<IServiceStateService>();
 			builder.Register<PlayGamesService>(Lifetime.Singleton).As<IPlayGamesService>();
 			builder.Register<PlayReviewService>(Lifetime.Singleton).As<IReviewService>();

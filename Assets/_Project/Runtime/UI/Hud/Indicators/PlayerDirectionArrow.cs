@@ -11,6 +11,7 @@ namespace PlanetIO.UI.Hud
 		private float _screenHeightFraction = DirectionArrowRules.ScreenHeightFraction;
 		[SerializeField, Range(0f, 2f)] private float _edgeGapInArrowSizes = 0.5f;
 		[SerializeField, Range(0f, 1f)] private float _alpha = 0.75f;
+		[SerializeField, Range(0.01f, 0.2f)] private float _angleSmoothTime = 0.05f;
 
 		private SpriteRenderer _bodyRenderer;
 		private LeaderBeaconView _beacon;
@@ -19,6 +20,9 @@ namespace PlanetIO.UI.Hud
 		private Transform _arrowTransform;
 		private UnityEngine.Camera _camera;
 		private bool _isVisible;
+		private float _displayAngle;
+		private float _angleVelocity;
+		private bool _hasDisplayAngle;
 
 		private void Awake()
 		{
@@ -35,6 +39,7 @@ namespace PlanetIO.UI.Hud
 		public void Bind(PlayerMovement playerMovement)
 		{
 			_playerMovement = playerMovement;
+			_hasDisplayAngle = false;
 			_bodyRenderer = playerMovement != null ? playerMovement.Player.GetComponent<SpriteRenderer>() : null;
 			_beacon = playerMovement != null ? playerMovement.Player.GetComponent<LeaderBeaconView>() : null;
 		}
@@ -42,6 +47,7 @@ namespace PlanetIO.UI.Hud
 		public void Hide()
 		{
 			_isVisible = false;
+			_hasDisplayAngle = false;
 
 			if (_arrowRenderer != null)
 			{
@@ -98,6 +104,21 @@ namespace PlanetIO.UI.Hud
 			{
 				direction = parent != null ? parent.right : Vector2.right;
 			}
+
+			float targetAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+			if (!_hasDisplayAngle)
+			{
+				_displayAngle = targetAngle;
+				_angleVelocity = 0f;
+				_hasDisplayAngle = true;
+			}
+			else
+			{
+				_displayAngle = Mathf.SmoothDampAngle(_displayAngle, targetAngle, ref _angleVelocity, _angleSmoothTime);
+			}
+
+			float displayRadians = _displayAngle * Mathf.Deg2Rad;
+			direction = new Vector2(Mathf.Cos(displayRadians), Mathf.Sin(displayRadians));
 
 			Vector2 localDirection = parent != null
 				? (Vector2)parent.InverseTransformDirection(direction)

@@ -46,6 +46,9 @@ namespace PlanetIO
 		public const string SettingsHaptics = "settings.haptics";
 		public const string SettingsControlsSwapped = "settings.controls_swapped";
 		public const string SettingsFixedJoystick = "settings.fixed_joystick";
+		public const string SettingsVSync = "settings.vsync";
+		public const string SettingsFpsLimit = "settings.fps_limit";
+		public const string SettingsFpsUnlimited = "settings.fps_unlimited";
 		public const string SettingsAdPrivacy = "settings.ad_privacy";
 		public const string SettingsPrivacyPolicy = "settings.privacy_policy";
 		public const string SettingsClose = "settings.close";
@@ -244,7 +247,7 @@ namespace PlanetIO
 			StatusReady, StatusCreatingRoom, StatusRoomCreated, StatusConnecting, StatusStartingSolo,
 			StatusLoading, StatusLeaving, StatusFailed, StatusMatchLoadFailed, StatusEnterRoomCode, StatusHostLeft, StatusSearching, StatusRoomFull, StatusVersionMismatch,
 			SettingsBotDifficulty, SettingsBotsOnly, DifficultyEasy, DifficultyMedium, DifficultyHard,
-			SettingsTitle, SettingsMusic, SettingsSound, SettingsLanguage, SettingsHaptics, SettingsControlsSwapped, SettingsFixedJoystick, SettingsAdPrivacy, SettingsPrivacyPolicy, SettingsClose, SettingsMusicCredits, SettingsMusicCreditText,
+			SettingsTitle, SettingsMusic, SettingsSound, SettingsLanguage, SettingsHaptics, SettingsControlsSwapped, SettingsFixedJoystick, SettingsVSync, SettingsFpsLimit, SettingsFpsUnlimited, SettingsAdPrivacy, SettingsPrivacyPolicy, SettingsClose, SettingsMusicCredits, SettingsMusicCreditText,
 			SettingsPlayGamesSignIn, SettingsLeaderboards, SettingsAchievements,
 			HudSinglePlayer, HudRoom, HudPlayers, HudRank, HudLeaders, HudHintTouch,
 			HudYouAte, HudYouLost, HudFinalScore, HudPlayAgain, HudWatchAd, HudLeave, HudBoost, HudBackToLeave,

@@ -167,7 +167,7 @@ namespace PlanetIO.UI.Menu
 			IReadOnlyList<MissionView> views = _progression.Missions;
 			MissionRow[] rows = new MissionRow[views.Count];
 			string claim = _localization.Get(LocalizationKeys.MissionsDone);
-			string reroll = _localization.Get(LocalizationKeys.MissionsReroll);
+			string reroll = AdPolicy.Label(_localization.Get(LocalizationKeys.MissionsReroll), AdPolicy.ShowsAds);
 
 			for (int index = 0; index < rows.Length; index++)
 			{

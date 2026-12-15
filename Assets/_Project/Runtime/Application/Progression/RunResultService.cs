@@ -242,7 +242,7 @@ namespace PlanetIO
 
 			RunSummary summary = Current;
 			RunReward reward = _completion.Complete(summary, KillerTier);
-			bool canDoubleDust = reward.DustGained > 0 && _ads.CanShowAd;
+			bool canDoubleDust = AdPolicy.ShowsAds && reward.DustGained > 0 && _ads.CanShowAd;
 			if (canDoubleDust)
 			{
 				_analytics.Track(AnalyticsEvents.AdOffered, ("placement", "dust_x2"));

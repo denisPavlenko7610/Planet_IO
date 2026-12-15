@@ -41,6 +41,9 @@ namespace PlanetIO.UI.Settings
 			_view.HapticsChanged += OnHapticsChanged;
 			_view.ControlsSwappedChanged += OnControlsSwappedChanged;
 			_view.FixedJoystickChanged += OnFixedJoystickChanged;
+			_view.VSyncChanged += OnVSyncChanged;
+			_view.PreviousFrameRateRequested += OnPreviousFrameRate;
+			_view.NextFrameRateRequested += OnNextFrameRate;
 			_view.BotDifficultyChanged += OnBotDifficultyChanged;
 			_view.PreviousLanguageRequested += OnPreviousLanguage;
 			_view.NextLanguageRequested += OnNextLanguage;
@@ -59,6 +62,9 @@ namespace PlanetIO.UI.Settings
 			_view.HapticsChanged -= OnHapticsChanged;
 			_view.ControlsSwappedChanged -= OnControlsSwappedChanged;
 			_view.FixedJoystickChanged -= OnFixedJoystickChanged;
+			_view.VSyncChanged -= OnVSyncChanged;
+			_view.PreviousFrameRateRequested -= OnPreviousFrameRate;
+			_view.NextFrameRateRequested -= OnNextFrameRate;
 			_view.BotDifficultyChanged -= OnBotDifficultyChanged;
 			_view.PreviousLanguageRequested -= OnPreviousLanguage;
 			_view.NextLanguageRequested -= OnNextLanguage;
@@ -103,6 +109,7 @@ namespace PlanetIO.UI.Settings
 				_settings.Get(GameSettingKeys.HapticsEnabled),
 				_settings.Get(GameSettingKeys.ControlsSwapped));
 			_view.ShowFixedJoystick(_settings.Get(GameSettingKeys.FixedJoystick));
+			_view.ShowDisplay(_settings.Get(GameSettingKeys.VSync), _settings.Get(GameSettingKeys.FrameRateLimit));
 			_view.ShowBotDifficulty(IsOnline ? (int)_session.CurrentRoom.Difficulty : _settings.Get(GameSettingKeys.BotDifficulty));
 			_view.SetDifficultyEditable(!IsOnline);
 			_view.ShowLanguage(LanguageNames.GetNativeName(_localization.CurrentLocale));
@@ -120,6 +127,22 @@ namespace PlanetIO.UI.Settings
 		private void OnControlsSwappedChanged(bool swapped) => _settings.Set(GameSettingKeys.ControlsSwapped, swapped);
 
 		private void OnFixedJoystickChanged(bool fixedJoystick) => _settings.Set(GameSettingKeys.FixedJoystick, fixedJoystick);
+
+		private void OnVSyncChanged(bool enabled)
+		{
+			_settings.Set(GameSettingKeys.VSync, enabled);
+			Render();
+		}
+
+		private void OnPreviousFrameRate() => StepFrameRate(-1);
+
+		private void OnNextFrameRate() => StepFrameRate(1);
+
+		private void StepFrameRate(int step)
+		{
+			_settings.Set(GameSettingKeys.FrameRateLimit, FrameRateRules.Step(_settings.Get(GameSettingKeys.FrameRateLimit), step));
+			Render();
+		}
 
 		private void OnBotDifficultyChanged(int difficulty)
 		{

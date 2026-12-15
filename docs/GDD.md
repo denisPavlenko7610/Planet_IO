@@ -908,8 +908,17 @@ Console.
 
 The Windows Store build uses the WebGL solo menu and desktop controls: Play starts the bot arena,
 Online and touch controls are hidden, and mouse, WASD, arrow keys and Space work as in desktop WebGL.
-Windows retains native asset compression, music and available languages. Store packaging and release
-remain pending until the Partner Center identity and a tested package are available.
+Windows retains native asset compression, music and available languages. The Windows Store build is a paid
+product (USD 4.99 tier) and carries no ads: Google Mobile Ads has no Windows implementation, and its
+initialization throws at startup. Windows registers a no-ads service instead, which grants rewarded actions
+(continue, mission swap) immediately, hides the ad privacy option and never contacts an ad network. The
+double stardust button is removed on Windows, and the "(ad)" suffix is dropped from the continue and swap
+labels (`AdPolicy`). The "Watch ad to unlock" skin button is hidden on Windows, so skins unlock only with
+stardust. A paid
+product that asks players to watch ads would also depart from Slither.io practice, where ads belong to the free
+tier. The WebGL builds (CrazyGames, itch.io) follow the same rules, because Google Mobile Ads has no browser
+implementation either and the platform, not the game, owns web advertising. Partner Center identity is reserved (see [Platforms.md](Platforms.md)); the MSIX package still needs an
+installation and gameplay check before submission.
 
 The CrazyGames WebGL build starts the bot arena through NGO's Single Player Transport, which runs in
 the browser without network sockets. Private rooms are available in the Android build. The WebGL
@@ -919,6 +928,10 @@ Online. Desktop browsers steer with the mouse, WASD or the arrow keys and hold S
 A dismissible controls card appears for up to eight seconds of active play. The Controls section in
 Settings can be expanded and collapsed from both the menu and the arena.
 The joystick, touch boost button and touch layout settings are hidden on desktop WebGL.
+Display (December 15, 2026): Windows, the Editor and WebGL show a persisted "VSync" toggle and an "FPS limit" stepper
+(30, 60, 120, 144, 240, Unlimited). The limit defaults to 60. VSync defaults to off on Windows and on for WebGL, where a
+frame-rate cap without VSync falls back to a timer and gives uneven frames. With VSync on the limit is disabled.
+Mobile keeps its fixed 60 fps in the arena and 30 fps in menus and hides both rows.
 Mobile browsers and Android use the existing touch controls. The page keeps keyboard input when
 the game canvas is out of focus.
 The canvas fills the CrazyGames iframe. CrazyGames provides the fullscreen control.

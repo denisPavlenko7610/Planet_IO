@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: LocalizationSettings
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Settings.LocalizationSettings
   m_StartupSelectors:
-  - rid: 4099837306358202368
-  - rid: 4099837306358202369
-  - rid: 4099837306358202370
+  - rid: 4099837317002821736
+  - rid: 4099837317002821737
+  - rid: 4099837317002821738
   m_AvailableLocales:
     rid: 2420239018830594144
   m_AssetDatabase:
@@ -35,7 +35,7 @@ MonoBehaviour:
       type: {class: , ns: , asm: }
     - rid: 2420239018830594144
       type: {class: LocalesProvider, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
-      data:
+      data: 
     - rid: 2420239018830594145
       type: {class: LocalizedAssetDatabase, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
       data:
@@ -114,14 +114,14 @@ MonoBehaviour:
         - l
         m_SmartSettings:
           rid: -2
-    - rid: 4099837306358202368
+    - rid: 4099837317002821736
       type: {class: PlayerPrefLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
       data:
         m_PlayerPreferenceKey: PlanetIO.Locale
-    - rid: 4099837306358202369
+    - rid: 4099837317002821737
       type: {class: SystemLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
-      data:
-    - rid: 4099837306358202370
+      data: 
+    - rid: 4099837317002821738
       type: {class: SpecificLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
       data:
         m_LocaleId:

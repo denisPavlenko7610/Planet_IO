@@ -146,7 +146,7 @@ namespace PlanetIO.UI.Menu
 			_name.text = _names[_previewIndex];
 			_select.text = equipped ? _equippedLabel : unlocked ? _selectLabel : _priceLabel;
 			_select.SetEnabled(!_busy && !equipped && (unlocked || _canBuy));
-			_rewarded.style.display = unlocked ? DisplayStyle.None : DisplayStyle.Flex;
+			_rewarded.style.display = unlocked || !AdPolicy.ShowsAds ? DisplayStyle.None : DisplayStyle.Flex;
 			_rewarded.SetEnabled(!_busy);
 			_previous.SetEnabled(!_busy && _sprites.Count > 1);
 			_next.SetEnabled(!_busy && _sprites.Count > 1);

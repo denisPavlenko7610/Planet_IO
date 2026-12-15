@@ -25,6 +25,12 @@ namespace PlanetIO
 		public static readonly SettingKey<bool> FixedJoystick =
 			new("gameplay.fixed-joystick", false, SettingCodecs.Boolean);
 
+		public static readonly SettingKey<bool> VSync =
+			new("display.vsync", FrameRateRules.VSyncDefault, SettingCodecs.Boolean);
+
+		public static readonly SettingKey<int> FrameRateLimit =
+			new("display.fps-limit", FrameRateRules.DefaultLimit, SettingCodecs.Int32, FrameRateRules.Normalize);
+
 		public static readonly SettingKey<int> BotDifficulty =
 			new("gameplay.bot-difficulty", (int)PlanetIO.BotDifficulty.Medium,
 				SettingCodecs.Int32, BotDifficultyRules.Normalize);

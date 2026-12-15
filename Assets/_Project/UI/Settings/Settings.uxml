@@ -44,6 +44,22 @@
                             <ui:Toggle name="fixed-joystick-toggle" class="settings-toggle"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
+                    <ui:VisualElement name="vsync-row" class="settings-row">
+                        <ui:Label name="vsync-label" class="settings-label"/>
+                        <ui:VisualElement class="settings-control settings-control--end settings-control--toggle">
+                            <ui:Toggle name="vsync-toggle" class="settings-toggle"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="fps-limit-row" class="settings-row">
+                        <ui:Label name="fps-limit-label" class="settings-label"/>
+                        <ui:VisualElement class="settings-control">
+                            <ui:VisualElement class="language-stepper">
+                                <ui:Button name="previous-fps-limit" class="btn btn-blue stepper-button" text="&lt;"/>
+                                <ui:Label name="fps-limit-value"/>
+                                <ui:Button name="next-fps-limit" class="btn btn-blue stepper-button" text="&gt;"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                     <ui:VisualElement class="settings-row">
                         <ui:VisualElement class="settings-label difficulty-heading">
                             <ui:Label name="difficulty-label"/>

@@ -38,10 +38,10 @@ namespace PlanetIO.Infrastructure.Mobile
 				{
 					ApplyRenderScale(tier);
 				}
-			}
 
-			QualitySettings.vSyncCount = 0;
-			Application.targetFrameRate = TargetFrameRate;
+				QualitySettings.vSyncCount = 0;
+				Application.targetFrameRate = TargetFrameRate;
+			}
 
 			Application.lowMemory += OnLowMemory;
 			SceneManager.sceneLoaded += OnSceneLoaded;

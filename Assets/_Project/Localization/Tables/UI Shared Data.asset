@@ -695,6 +695,18 @@ MonoBehaviour:
     m_Key: settings.music_credit_text
     m_Metadata:
       m_Items: []
+  - m_Id: 28652810955550720
+    m_Key: settings.vsync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28652811052019712
+    m_Key: settings.fps_limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28652811052019713
+    m_Key: settings.fps_unlimited
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
