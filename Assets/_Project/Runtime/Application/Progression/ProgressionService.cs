@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Threading;
 using RD.Foundation;
 using RD.Save;
@@ -29,6 +28,10 @@ namespace PlanetIO
 
 		public event Action Changed;
 
+		public SaveSlotLoadStatus LoadStatus { get; private set; }
+
+		public bool IsWriteSuspended => _pendingSave.IsSuspended;
+
 		public Func<int> DayProvider { get; set; }
 
 		public int Xp => _state.Xp;
@@ -48,22 +51,13 @@ namespace PlanetIO
 				return;
 			}
 
-			try
+			(SaveSlotLoadStatus status, ProgressionState loaded) =
+				await SaveSlotLoader.LoadAsync<ProgressionState>(_saves, Slot, Validate, cancellationToken);
+			_state = status == SaveSlotLoadStatus.Loaded ? loaded : new ProgressionState();
+			LoadStatus = status;
+			if (SaveSlotLoader.KeepsStoredData(status))
 			{
-				_state = await _saves.LoadAsync<ProgressionState>(Slot, Validate, cancellationToken);
-			}
-			catch (FileNotFoundException)
-			{
-				_state = new ProgressionState();
-			}
-			catch (OperationCanceledException)
-			{
-				throw;
-			}
-			catch (Exception exception)
-			{
-				UnityLogger.LogException(exception);
-				_state = new ProgressionState();
+				_pendingSave.Suspend();
 			}
 
 			_initialized = true;
@@ -174,6 +168,11 @@ namespace PlanetIO
 		{
 			if (state == null || !state.IsValid())
 			{
+				if (state != null && state.Version > ProgressionState.CurrentVersion)
+				{
+					throw new SaveVersionException(Slot, state.Version, ProgressionState.CurrentVersion);
+				}
+
 				throw new InvalidSaveDataException("Unsupported or invalid Planet_IO progression.");
 			}
 		}

@@ -77,6 +77,7 @@ namespace PlanetIO
 
 			try
 			{
+				player.gameObject.SetActive(true);
 				player.SpawnAsPlayerObject(clientId, true);
 			}
 			catch (Exception exception)

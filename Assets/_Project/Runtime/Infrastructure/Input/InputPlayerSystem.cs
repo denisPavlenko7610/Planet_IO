@@ -11,12 +11,12 @@ namespace PlanetIO
 
 		private PlayerControls _controls;
 
-#if UNITY_WEBGL && !UNITY_EDITOR
+		#if (UNITY_WEBGL || UNITY_STANDALONE_WIN) && !UNITY_EDITOR
 		private const float PointerDeadZoneFraction = 0.035f;
 		private Camera _arenaCamera;
 		private bool _desktopWeb;
 		private bool _steeringWithMouse;
-#endif
+		#endif
 
 		public override void OnNetworkSpawn()
 		{
@@ -63,10 +63,10 @@ namespace PlanetIO
 			_controls.Move.Movement.performed += UpdateInput;
 			_controls.Move.Movement.canceled += CanceledInput;
 
-#if UNITY_WEBGL && !UNITY_EDITOR
+			#if (UNITY_WEBGL || UNITY_STANDALONE_WIN) && !UNITY_EDITOR
 			_desktopWeb = !Application.isMobilePlatform;
 			_steeringWithMouse = false;
-#endif
+			#endif
 		}
 
 		private void UpdateInput(InputAction.CallbackContext context)
@@ -77,13 +77,13 @@ namespace PlanetIO
 			}
 
 			Vector2 direction = _controls.Move.Movement.ReadValue<Vector2>();
-#if UNITY_WEBGL && !UNITY_EDITOR
+			#if (UNITY_WEBGL || UNITY_STANDALONE_WIN) && !UNITY_EDITOR
 			_steeringWithMouse = false;
-#endif
+			#endif
 			_playerMovement.SetDirection(direction);
 		}
 
-#if UNITY_WEBGL && !UNITY_EDITOR
+		#if (UNITY_WEBGL || UNITY_STANDALONE_WIN) && !UNITY_EDITOR
 		private void Update()
 		{
 			Mouse mouse = Mouse.current;
@@ -125,7 +125,7 @@ namespace PlanetIO
 			float deadZone = Screen.height * PointerDeadZoneFraction;
 			_playerMovement.SetDirection(offset.sqrMagnitude > deadZone * deadZone ? offset : _playerMovement.Direction);
 		}
-#endif
+		#endif
 
 		private void CanceledInput(InputAction.CallbackContext context)
 		{

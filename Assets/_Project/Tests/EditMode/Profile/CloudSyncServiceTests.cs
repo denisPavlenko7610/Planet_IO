@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -295,6 +296,61 @@ namespace PlanetIO.Tests
 				),
 				Is.True
 			);
+			yield break;
+		}
+
+		[UnityTest]
+		public IEnumerator FailedFirstUpload_IsNotSyncedAndDoesNotStartTheRateLimit()
+		{
+			_games.SaveResult = false;
+			_sync.RequestUpload();
+			Assert.That(_sync.IsSynced, Is.False);
+
+			_games.SaveResult = true;
+			_sync.RequestUpload();
+
+			Assert.That(_games.Saves, Is.EqualTo(2));
+			Assert.That(_sync.IsSynced, Is.True);
+			yield break;
+		}
+
+		[UnityTest]
+		public IEnumerator CompletionAfterDispose_ChangesNothing()
+		{
+			_games.DeferSaves = true;
+			_sync.RequestUpload();
+			Action<bool> complete = _games.CompleteSave;
+
+			_sync.Dispose();
+			complete(true);
+
+			Assert.That(_sync.IsSynced, Is.False);
+			Assert.That(_sync.IsBusy, Is.False);
+			_sync.RequestUpload();
+			Assert.That(_games.Loads, Is.EqualTo(1));
+			yield break;
+		}
+
+		[UnityTest]
+		public IEnumerator UnansweredSync_IsReplacedAfterTheTimeoutAndItsLateReplyIgnored()
+		{
+			_games.DeferSaves = true;
+			_sync.RequestUpload();
+			Action<bool> stale = _games.CompleteSave;
+			_profile.SetNickname("AfterStall");
+
+			_sync.FlushPending();
+			Assert.That(_games.Saves, Is.EqualTo(1));
+
+			_now = CloudSyncService.SyncTimeoutSeconds + 1f;
+			_sync.FlushPending();
+			Assert.That(_games.Saves, Is.EqualTo(2));
+
+			stale(false);
+			Assert.That(_sync.IsBusy, Is.True);
+			_games.CompleteSave(true);
+			Assert.That(_sync.IsBusy, Is.False);
+			Assert.That(_sync.IsSynced, Is.True);
 			yield break;
 		}
 

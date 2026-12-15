@@ -275,7 +275,7 @@ namespace PlanetIO.Tests
 			body.simulated = false;
 			Player player = root.AddComponent<Player>();
 			player.ConstructArena(arena);
-			player.Construct(null, food, null, null, deps, deps, null, null, skins);
+			player.Construct(null, food, null, deps, deps, null, null, skins);
 			root.SetActive(true);
 
 			return networkObject;

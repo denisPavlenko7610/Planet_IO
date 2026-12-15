@@ -112,6 +112,7 @@ namespace PlanetIO.UI.Settings
 
 			if (WebControls.ShowKeyboardControls)
 			{
+				root.Q<Label>("haptics-label").parent.style.display = DisplayStyle.None;
 				root.Q<Label>("controls-swapped-label").parent.style.display = DisplayStyle.None;
 				root.Q<Label>("fixed-joystick-label").parent.style.display = DisplayStyle.None;
 				root.Q<Foldout>("desktop-controls-foldout").style.display = DisplayStyle.Flex;

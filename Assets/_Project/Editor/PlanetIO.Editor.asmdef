@@ -3,6 +3,7 @@
     "rootNamespace": "PlanetIO.Editor",
     "references": [
         "PlanetIO.Core",
+        "RD.Csv",
         "Unity.Localization",
         "Unity.Localization.Editor"
     ],

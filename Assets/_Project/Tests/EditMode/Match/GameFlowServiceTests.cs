@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using Unity.Netcode;
 using UnityEngine;
@@ -88,6 +89,38 @@ namespace PlanetIO.Tests
 			Assert.That(_service.IsGameplayActive, Is.False);
 			Assert.That(_transitions, Has.Count.EqualTo(1));
 			Assert.That(_loadingView.HideCount, Is.GreaterThanOrEqualTo(1));
+		}
+
+		[Test]
+		public void SessionLostWhileWaiting_EndsTheGameAndHidesLoading()
+		{
+			typeof(GameFlowService).GetProperty(nameof(GameFlowService.State)).SetValue(_service, GameState.WaitingForPlayers);
+			int hiddenBefore = _loadingView.HideCount;
+
+			_service.Tick();
+
+			Assert.That(_service.State, Is.EqualTo(GameState.GameOver));
+			Assert.That(_loadingView.HideCount, Is.EqualTo(hiddenBefore + 1));
+		}
+
+		[TestCase(GameState.None, GameState.Initializing, true)]
+		[TestCase(GameState.Initializing, GameState.WaitingForPlayers, true)]
+		[TestCase(GameState.WaitingForPlayers, GameState.Playing, true)]
+		[TestCase(GameState.WaitingForPlayers, GameState.GameOver, true)]
+		[TestCase(GameState.Playing, GameState.GameOver, true)]
+		[TestCase(GameState.GameOver, GameState.ShuttingDown, true)]
+		[TestCase(GameState.None, GameState.ShuttingDown, true)]
+		[TestCase(GameState.ShuttingDown, GameState.ShuttingDown, false)]
+		[TestCase(GameState.None, GameState.Playing, false)]
+		[TestCase(GameState.Initializing, GameState.Playing, false)]
+		[TestCase(GameState.GameOver, GameState.Playing, false)]
+		[TestCase(GameState.ShuttingDown, GameState.Initializing, false)]
+		[TestCase(GameState.Playing, GameState.WaitingForPlayers, false)]
+		public void Transitions_FollowTheStateMachine(GameState from, GameState to, bool allowed)
+		{
+			MethodInfo check = typeof(GameFlowService).GetMethod("IsValidTransition", BindingFlags.NonPublic | BindingFlags.Static);
+
+			Assert.That(check.Invoke(null, new object[] { from, to }), Is.EqualTo(allowed));
 		}
 
 		[Test]

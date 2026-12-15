@@ -20,13 +20,11 @@ Players grow by collecting food and absorbing smaller planets. Movement speed st
 ## Documentation
 
 - [GDD and development plan](docs/GDD.md): vision, moons, gravity, evolution tiers, progression and roadmap.
-- [Architecture](docs/Architecture.md), [project structure](docs/ProjectStructure.md) and
-  [code reading guide](docs/CodeReadingGuide.md): start here to read the code.
-- [Lifecycle](docs/Lifecycle.md), [networking](docs/Networking.md), [persistence](docs/Persistence.md) and
-  [platforms](docs/Platforms.md): how a session, a match, saves and each platform behave.
-- [Gameplay systems](docs/GameplaySystems.md), [coding standards](docs/CodingStandards.md) and
-  [testing](docs/Testing.md).
-- [Known issues](docs/KnownIssues.md) and the [refactoring report](docs/RefactoringReport.md).
+- [Architecture](docs/Architecture.md), [lifecycle](docs/Lifecycle.md), [networking](docs/Networking.md),
+  [persistence](docs/Persistence.md) and [platforms](docs/Platforms.md): how the code is layered and how a session, a
+  match, saves and each platform behave.
+- [Coding standards](docs/CodingStandards.md) and [testing](docs/Testing.md).
+- [Known issues](docs/KnownIssues.md).
 
 ## Shared modules
 

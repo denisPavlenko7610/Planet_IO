@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using RD.Csv;
 using UnityEditor;
 using UnityEditor.Localization;
 using UnityEngine;
@@ -153,67 +154,22 @@ namespace PlanetIO.Editor.Localization
 
 		public static List<string[]> ReadCsv(string text)
 		{
-			List<string[]> rows = new();
-			List<string> fields = new();
-			StringBuilder field = new();
-			bool quoted = false;
+			CsvDocument document = CsvReader.Parse(text, new CsvOptions(hasHeader: false));
+			List<string[]> rows = new(document.RowCount);
 
-			for (int index = 0; index < text.Length; index++)
+			foreach (CsvRow row in document.Rows)
 			{
-				char current = text[index];
-				if (quoted)
-				{
-					if (current == '"' && index + 1 < text.Length && text[index + 1] == '"')
-					{
-						field.Append('"');
-						index++;
-					}
-					else if (current == '"')
-					{
-						quoted = false;
-					}
-					else
-					{
-						field.Append(current);
-					}
+				string[] fields = new string[row.Count];
 
-					continue;
+				for (int index = 0; index < row.Count; index++)
+				{
+					fields[index] = row[index];
 				}
 
-				switch (current)
-				{
-					case '"':
-						quoted = true;
-						break;
-
-					case ',':
-						fields.Add(field.ToString());
-						field.Clear();
-						break;
-
-					case '\r':
-						break;
-
-					case '\n':
-						fields.Add(field.ToString());
-						field.Clear();
-						rows.Add(fields.ToArray());
-						fields.Clear();
-						break;
-
-					default:
-						field.Append(current);
-						break;
-				}
+				rows.Add(fields);
 			}
 
-			if (field.Length > 0 || fields.Count > 0)
-			{
-				fields.Add(field.ToString());
-				rows.Add(fields.ToArray());
-			}
-
-			return rows.Where(row => row.Length > 1 || row[0].Length > 0).ToList();
+			return rows;
 		}
 	}
 }

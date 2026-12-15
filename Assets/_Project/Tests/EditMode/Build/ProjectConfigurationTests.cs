@@ -157,7 +157,8 @@ namespace PlanetIO.Tests
 					"audio/steller-dreams",
 					"audio/exploration-theme",
 					"audio/space-echo",
-					"audio/outer-space-loop"
+					"audio/outer-space-loop",
+					"audio/cipher"
 				})
 			);
 			Assert.That(

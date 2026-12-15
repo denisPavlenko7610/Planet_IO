@@ -20,11 +20,24 @@
 - No music or third-party ads for Basic Launch. Build and hosting steps are in the [README](../README.md).
 - Behavior and the last browser check are in [GDD.md](GDD.md) section 8.
 
+## Windows (Microsoft Store)
+
+- The solo menu and desktop controls follow WebGL; Windows uses its native asset settings.
+- Build in an isolated staging project with `py -3.14 Tools/build_windows.py`. Each invocation creates a new folder
+  and log under `Builds/Windows`. The staged project's version is incremented by the player build processor; update
+  the source version between release builds so submitted package versions increase.
+- Partner Center product "Planet IO" (MSIX or PWA game) was reserved on December 15, 2026. Store ID 9NTTMT3JNNTC;
+  Identity/Name `RDragon.PlanetIO`; Identity/Publisher `CN=3453C4D2-B172-4791-BA2C-11EAB2D8A94A`;
+  PublisherDisplayName `RDragon`. The reservation expires after three months without a submission.
+- The EXE output is not a Store package. MSIX identity and publisher must match Partner Center, and the player and
+  package need installation and gameplay checks before submission.
+
 ## Verification state
 
 - Desktop Editor: full EditMode and PlayMode suites pass (see [Testing.md](Testing.md)).
 - WebGL: browser run on December 10, 2026 (GDD section 8).
 - Android device run and a real UGS and Relay session: not done yet.
+- Windows player and MSIX package: not yet verified.
 
 ## Checklist before a release
 

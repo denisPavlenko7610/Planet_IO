@@ -87,6 +87,11 @@ namespace PlanetIO
 
 		public void Tick()
 		{
+			if (_gate.Advance(Time.unscaledDeltaTime))
+			{
+				Debug.LogWarning("The server did not answer the revival request in time; the defeat screen is usable again.");
+			}
+
 			if (_player == null || !_player.IsSpawned || _player.IsDefeated)
 			{
 				return;
@@ -183,8 +188,7 @@ namespace PlanetIO
 				return;
 			}
 
-			_gate.FinishContinue(granted);
-			if (!granted)
+			if (!_gate.FinishContinue(granted))
 			{
 				return;
 			}
@@ -212,8 +216,7 @@ namespace PlanetIO
 				return;
 			}
 
-			_gate.FinishDoubleDust(granted);
-			if (!granted)
+			if (!_gate.FinishDoubleDust(granted))
 			{
 				return;
 			}

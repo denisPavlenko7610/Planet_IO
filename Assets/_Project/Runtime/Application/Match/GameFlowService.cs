@@ -96,6 +96,7 @@ namespace PlanetIO
 			{
 				case GameState.WaitingForPlayers when !IsSessionAlive():
 					TransitionTo(GameState.GameOver);
+					_loadingView.Hide();
 					break;
 
 				case GameState.WaitingForPlayers when IsArenaReady():
@@ -144,7 +145,17 @@ namespace PlanetIO
 			_loadingView.Hide();
 			BeginShutdown();
 
-			await _session.ReturnToMenuAfterLoadFailureAsync(reason);
+			try
+			{
+				await _session.ReturnToMenuAfterLoadFailureAsync(reason);
+			}
+			catch (OperationCanceledException)
+			{
+			}
+			catch (Exception exception)
+			{
+				UnityLogger.LogException(exception);
+			}
 		}
 
 		private async Awaitable<bool> InitializeWorldAsync(CancellationToken cancellation)

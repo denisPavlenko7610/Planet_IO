@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Threading;
 using RD.Foundation;
 using RD.Save;
@@ -24,6 +23,10 @@ namespace PlanetIO
 
 		public event Action Changed;
 
+		public SaveSlotLoadStatus LoadStatus { get; private set; }
+
+		public bool IsWriteSuspended => _pendingSave.IsSuspended;
+
 		public bool IsLoaded => _initialized;
 
 		public ServiceState State => _state;
@@ -35,22 +38,13 @@ namespace PlanetIO
 				return;
 			}
 
-			try
+			(SaveSlotLoadStatus status, ServiceState loaded) =
+				await SaveSlotLoader.LoadAsync<ServiceState>(_saves, Slot, Validate, cancellationToken);
+			_state = status == SaveSlotLoadStatus.Loaded ? loaded : new ServiceState();
+			LoadStatus = status;
+			if (SaveSlotLoader.KeepsStoredData(status))
 			{
-				_state = await _saves.LoadAsync<ServiceState>(Slot, Validate, cancellationToken);
-			}
-			catch (FileNotFoundException)
-			{
-				_state = new ServiceState();
-			}
-			catch (OperationCanceledException)
-			{
-				throw;
-			}
-			catch (Exception exception)
-			{
-				UnityLogger.LogException(exception);
-				_state = new ServiceState();
+				_pendingSave.Suspend();
 			}
 
 			_initialized = true;
@@ -74,6 +68,11 @@ namespace PlanetIO
 		{
 			if (state == null || !state.IsValid())
 			{
+				if (state != null && state.Version > ServiceState.CurrentVersion)
+				{
+					throw new SaveVersionException(Slot, state.Version, ServiceState.CurrentVersion);
+				}
+
 				throw new InvalidSaveDataException("Unsupported or invalid Planet_IO service state.");
 			}
 		}

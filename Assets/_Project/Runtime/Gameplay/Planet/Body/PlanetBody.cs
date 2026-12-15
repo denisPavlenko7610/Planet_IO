@@ -200,11 +200,15 @@ namespace PlanetIO
 			return victim != null && CombatRules.CanDevour(Capacity, victim.Capacity, CombatRules.DefaultEatSizeRatio);
 		}
 
-		internal void DropBoostFood(ISpawnService<FoodRecord> spawner, Transform point, Vector2 travelDirection, float nutrition)
+		internal void DropBoostFood(IFoodService food, Vector2 travelDirection, float nutrition)
 		{
-			point.position = WorldBounds.Clamp(
-				BoostDropRules.SpawnPosition(transform.position, travelDirection, BodyRadius));
-			spawner.SpawnAt(point, nutrition)?.SetDropper(NetworkObjectId, FoodMagnetRules.OwnDropGraceSeconds);
+			if (food == null)
+			{
+				return;
+			}
+
+			Vector2 position = BoostDropRules.SpawnPosition(transform.position, travelDirection, BodyRadius);
+			food.SpawnBoostDrop(position, nutrition, NetworkObjectId);
 		}
 
 		protected virtual void DeathCheck(float capacity, float previousCapacity)

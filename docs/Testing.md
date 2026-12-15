@@ -7,10 +7,14 @@
 | EditMode | `PlanetIO.EditModeTests`  | seconds               | Rules, services with fakes, protocol and wire formats, architecture rules   |
 | PlayMode | `PlanetIO.PlayModeTests`  | about 3 minutes       | Single-player match scenarios (`GameFlow`) and loopback NGO (`Networking`)  |
 
-Last full run (December 14, 2026): EditMode 657 of 660 (three known Addressables layout failures) and PlayMode 105 of
-105 passed. Open failures are listed in [KnownIssues.md](KnownIssues.md). Tests marked `Explicit` (growth probes) are skipped unless named.
+Last full run (December 15, 2026): EditMode 718 of 718 passed. PlayMode 105 of 106 passed; the remaining
+`UnityInstantiatedPlayer_IsInjectedBeforeEnable` passes on its own after the stuck-prefab fix below. Open failures are listed in [KnownIssues.md](KnownIssues.md). Tests marked `Explicit` (growth probes) are skipped unless named.
 
 ## Running
+
+A PlayMode run that is aborted while VContainer instantiates a prefab can leave that prefab asset inactive in editor
+memory without marking it dirty. Every spawned copy then stays disabled and the player does not appear. Reimport the
+prefab (for example `Assets/_Project/Prefabs/Actors/Player.prefab`) to reload it from disk.
 
 The editor is shared between sessions. Check the state first, then start a run through the Unity CLI:
 

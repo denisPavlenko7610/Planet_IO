@@ -106,22 +106,37 @@ namespace PlanetIO
 			return food;
 		}
 
-		public FoodRecord SpawnAt(Transform position, float nutrition)
+		public FoodRecord SpawnBoostDrop(Vector2 position, float nutrition, ulong dropperId)
 		{
-			if (position == null)
+			_world.RequireAuthority();
+			if (!(nutrition > 0f) || float.IsInfinity(nutrition) || float.IsNaN(position.x) || float.IsNaN(position.y))
 			{
-				throw new ArgumentNullException(nameof(position));
+				return null;
 			}
 
-			Vector2 point = WorldBounds.Clamp(position.position);
+			Vector2 point = WorldBounds.Clamp(position);
+			float immuneUntil = _world.Clock + FoodMagnetRules.OwnDropGraceSeconds;
 			if (_boostDropCount >= MaximumBoostDrops || _pendingBoost.Count > 0)
 			{
-				_pendingBoost.Add(_fieldMap.CellOf(point), point, nutrition);
+				_pendingBoost.Add(_fieldMap.CellOf(point), point, nutrition, dropperId, immuneUntil);
 
 				return null;
 			}
 
-			return SpawnDropped(point, nutrition, false, _sizeTiers.ResolveDropped(Random.value));
+			FoodRecord food = SpawnDropped(point, nutrition, false, _sizeTiers.ResolveDropped(Random.value));
+			AssignDropper(food, dropperId, immuneUntil);
+
+			return food;
+		}
+
+		private void AssignDropper(FoodRecord food, ulong dropperId, float immuneUntil)
+		{
+			if (dropperId == PendingPile.NoDropper)
+			{
+				return;
+			}
+
+			food.SetDropper(dropperId, immuneUntil - _world.Clock);
 		}
 
 		public ILootDrop SpawnLoot(Vector2 position, float sourceCapacity)
@@ -326,7 +341,9 @@ namespace PlanetIO
 					continue;
 				}
 
-				pile.PublishedId = SpawnDropped(pile.Position, pile.Nutrition, loot, DroppedSize(pile.Nutrition)).Id;
+				FoodRecord food = SpawnDropped(pile.Position, pile.Nutrition, loot, DroppedSize(pile.Nutrition));
+				AssignDropper(food, pile.DropperId, pile.ImmuneUntil);
+				pile.PublishedId = food.Id;
 				count++;
 			}
 		}

@@ -11,7 +11,6 @@ namespace PlanetIO
 		public const string InfallingDust = "Infalling dust";
 		public const string InnerAccretionStream = "Inner accretion stream";
 		public const string OuterAccretionStream = "Outer accretion stream";
-		public const string BoostDropPoint = "BoostDropPoint";
 		public const string CaptureRing = "CaptureRing";
 		public const string CometTail = "CometTail";
 		public const string FoodView = "FoodView";

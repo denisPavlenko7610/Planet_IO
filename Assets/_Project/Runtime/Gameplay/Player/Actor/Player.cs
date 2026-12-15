@@ -37,7 +37,6 @@ namespace PlanetIO
 		[SerializeField, Range(0f, 0.5f)] private float _borderMassLoss = 0.08f;
 
 		[Header("Boost food")]
-		[SerializeField] private Transform _pointSpawnTransform;
 
 		[Header("Spawn protection")]
 		[FormerlySerializedAs("_respawnInvincibilityTime")]
@@ -73,7 +72,6 @@ namespace PlanetIO
 			NetworkVariableWritePermission.Server);
 
 		private IRespawnService<Enemy> _enemyRespawnService;
-		private ISpawnService<FoodRecord> _foodSpawnService;
 		private IGameStateService _gameStateService;
 		private IPlayerProfileService _playerProfileService;
 		private ILootSpawnService _lootSpawnService;
@@ -113,7 +111,6 @@ namespace PlanetIO
 			IRespawnService<Comet> cometRespawnService,
 			IFoodService pointRespawnService,
 			IRespawnService<Enemy> enemyRespawnService,
-			ISpawnService<FoodRecord> pointSpawnService,
 			IGameStateService gameStateService,
 			IPlayerProfileService playerProfileService,
 			ILootSpawnService lootSpawnService,
@@ -125,7 +122,6 @@ namespace PlanetIO
 			CometRespawnService = cometRespawnService;
 			FoodRespawnService = pointRespawnService;
 			_enemyRespawnService = enemyRespawnService;
-			_foodSpawnService = pointSpawnService;
 			_gameStateService = gameStateService;
 			_playerProfileService = playerProfileService;
 			_lootSpawnService = lootSpawnService;

@@ -30,7 +30,7 @@ namespace PlanetIO.UI.Menu
 			_onlineOverlay.SetDisplayed(false);
 
 			_profileButton.clicked += OnProfileClicked;
-			if (!WebControls.IsWebPlayer)
+			if (!WebControls.UsesSoloMenu)
 			{
 				_onlineButton.clicked += OnOnlineClicked;
 			}

@@ -3,6 +3,9 @@ using System;
 using System.Threading;
 using RD.Settings;
 using Unity.Netcode;
+#if UNITY_WEBGL && !UNITY_EDITOR
+using Unity.Netcode.Transports.SinglePlayer;
+#endif
 using Unity.Netcode.Transports.UTP;
 using Unity.Services.Multiplayer;
 using UnityEngine;
@@ -20,6 +23,13 @@ namespace PlanetIO.Infrastructure.Networking
 		private const float ListeningTimeoutSeconds = 3f;
 		private const float ShutdownTimeoutSeconds = 10f;
 		private const float TeardownWaitTimeoutSeconds = 20f;
+
+		private enum WaitOutcome
+		{
+			Completed,
+			TimedOut,
+			Cancelled
+		}
 
 		private readonly NetworkManager _networkManager;
 		private readonly ISceneFlow _sceneFlow;
@@ -196,6 +206,7 @@ namespace PlanetIO.Infrastructure.Networking
 				}
 
 				_sessionConnector.Adopt(session);
+				_admission.ResolvePending();
 				Mode = handler.IsHost ? NetworkSessionMode.Host : NetworkSessionMode.Client;
 				CurrentRoom = new RoomConnectionSettings(session.Code ?? string.Empty, session.MaxPlayers,
 					UgsSessionConnector.ReadDifficulty(session.Properties));
@@ -364,41 +375,40 @@ namespace PlanetIO.Infrastructure.Networking
 				return;
 			}
 
+			await TeardownAsync(failure, reason, true);
+		}
+
+		private async Awaitable TeardownAsync(SessionFailure failure, string reason, bool returnToMenu)
+		{
+			bool closeRoom = Mode == NetworkSessionMode.Host;
 			_attempts.Invalidate();
 			SetState(NetworkSessionState.ShuttingDown, "Shutting down network session");
 
-			try
-			{
-				await StopNetworkManagerAsync();
-				await _sessionConnector.LeaveAsync(Mode == NetworkSessionMode.Host);
-				ResetConnectionConfiguration();
-				Mode = NetworkSessionMode.None;
-				CurrentRoom = RoomConnectionSettings.Default;
-				_sceneProgress.Set(0f);
-
-				await _sceneFlow.ChangeSceneAsync(SceneIds.Menu);
-			}
-			catch (OperationCanceledException)
-			{
-			}
-			catch (Exception exception)
-			{
-				UnityLogger.LogException(exception);
-
-				if (failure == SessionFailure.None)
-				{
-					failure = SessionFailure.ConnectionFailed;
-					reason = $"Failed to leave the session cleanly: {exception.Message}";
-				}
-			}
+			bool networkStopped = await TryStopNetworkManagerAsync();
+			await TryLeaveSessionAsync(closeRoom);
+			ResetConnectionConfiguration();
+			Mode = NetworkSessionMode.None;
+			CurrentRoom = RoomConnectionSettings.Default;
+			IsSceneEventInProgress = false;
+			_sceneProgress.Set(0f);
+			bool sceneChanged = !returnToMenu || await TryReturnToMenuSceneAsync();
 
 			if (_disposed)
 			{
 				return;
 			}
 
-			Mode = NetworkSessionMode.None;
-			CurrentRoom = RoomConnectionSettings.Default;
+			if (failure == SessionFailure.None && !networkStopped)
+			{
+				failure = SessionFailure.ConnectionFailed;
+				reason = "The network session did not stop in time.";
+			}
+
+			if (failure == SessionFailure.None && !sceneChanged)
+			{
+				failure = SessionFailure.ConnectionFailed;
+				reason = "Could not return to the menu.";
+			}
 
 			if (failure == SessionFailure.None)
 			{
@@ -410,12 +420,67 @@ namespace PlanetIO.Infrastructure.Networking
 			Fail(failure, reason);
 		}
 
+		private async Awaitable<bool> TryStopNetworkManagerAsync()
+		{
+			try
+			{
+				return await StopNetworkManagerAsync() == WaitOutcome.Completed;
+			}
+			catch (Exception exception)
+			{
+				UnityLogger.LogException(exception);
+
+				return false;
+			}
+		}
+
+		private async Awaitable TryLeaveSessionAsync(bool closeRoom)
+		{
+			try
+			{
+				await _sessionConnector.LeaveAsync(closeRoom);
+			}
+			catch (Exception exception)
+			{
+				UnityLogger.LogException(exception);
+			}
+		}
+
+		private async Awaitable<bool> TryReturnToMenuSceneAsync()
+		{
+			try
+			{
+				await _sceneFlow.ChangeSceneAsync(SceneIds.Menu);
+
+				return true;
+			}
+			catch (OperationCanceledException)
+			{
+				return false;
+			}
+			catch (Exception exception)
+			{
+				UnityLogger.LogException(exception);
+
+				return false;
+			}
+		}
+
 		private void UseLocalTransport()
 		{
+#if UNITY_WEBGL && !UNITY_EDITOR
+			if (!_networkManager.TryGetComponent(out SinglePlayerTransport transport))
+			{
+				transport = _networkManager.gameObject.AddComponent<SinglePlayerTransport>();
+			}
+
+			_networkManager.NetworkConfig.NetworkTransport = transport;
+#else
 			if (_networkManager.NetworkConfig.NetworkTransport is UnityTransport transport)
 			{
 				transport.SetConnectionData(LocalAddress, LocalPort);
 			}
+#endif
 		}
 
 		private void FailStart(string reason, SessionFailure failure = SessionFailure.ConnectionFailed)
@@ -430,26 +495,15 @@ namespace PlanetIO.Infrastructure.Networking
 
 		private async Awaitable AbortStartAsync(string reason, int attempt, SessionFailure failure = SessionFailure.ConnectionFailed)
 		{
-			if (!IsCurrent(attempt))
+			if (!IsCurrent(attempt) || IsTearingDown)
 			{
 				return;
 			}
 
-			_attempts.Invalidate();
-			int abortAttempt = _attempts.CurrentId;
-
-			await _sessionConnector.LeaveAsync();
-			await StopNetworkManagerAsync();
-
-			if (!IsCurrent(abortAttempt) || IsTearingDown)
-			{
-				return;
-			}
-
-			FailStart(reason, failure);
+			await TeardownAsync(failure, reason, false);
 		}
 
-		private async Awaitable StopNetworkManagerAsync()
+		private async Awaitable<WaitOutcome> StopNetworkManagerAsync()
 		{
 			AsyncOperation sceneLoad = _sceneProgress.Detach();
 			IsSceneEventInProgress = false;
@@ -460,14 +514,16 @@ namespace PlanetIO.Infrastructure.Networking
 				_networkManager.Shutdown();
 			}
 
-			await WaitWhileAsync(
+			WaitOutcome outcome = await WaitWhileAsync(
 				() => _networkManager.ShutdownInProgress || (sceneLoad != null && !sceneLoad.isDone),
 				ShutdownTimeoutSeconds);
 
-			if (_networkManager.ShutdownInProgress || (sceneLoad != null && !sceneLoad.isDone))
+			if (outcome == WaitOutcome.TimedOut)
 			{
-				UnityLogger.LogWarning("Network shutdown did not finish in time; continuing teardown.");
+				UnityLogger.LogWarning("Network shutdown did not finish in time; the session ends as failed.");
 			}
+
+			return outcome;
 		}
 
 		private void ResetConnectionConfiguration()
@@ -477,17 +533,24 @@ namespace PlanetIO.Infrastructure.Networking
 			_admission.Reset();
 		}
 
-		private static async Awaitable WaitWhileAsync(Func<bool> condition, float timeoutSeconds)
+		private static async Awaitable<WaitOutcome> WaitWhileAsync(Func<bool> condition, float timeoutSeconds)
 		{
 			float deadline = Time.realtimeSinceStartup + timeoutSeconds;
 
-			while (condition() && Time.realtimeSinceStartup < deadline)
+			while (condition())
 			{
+				if (Time.realtimeSinceStartup >= deadline)
+				{
+					return WaitOutcome.TimedOut;
+				}
+
 				if (!await WaitOneFrameAsync())
 				{
-					return;
+					return WaitOutcome.Cancelled;
 				}
 			}
+
+			return WaitOutcome.Completed;
 		}
 
 		private static async Awaitable<bool> WaitOneFrameAsync()
@@ -568,6 +631,11 @@ namespace PlanetIO.Infrastructure.Networking
 
 		private void OnClientConnected(ulong clientId)
 		{
+			if (IsTearingDown)
+			{
+				return;
+			}
+
 			if (clientId == _networkManager.LocalClientId && !_networkManager.IsServer && State is not (NetworkSessionState.Loading or NetworkSessionState.InGame))
 			{
 				SetState(NetworkSessionState.Connecting, $"Room {CurrentRoom.RoomCode} accepted connection");

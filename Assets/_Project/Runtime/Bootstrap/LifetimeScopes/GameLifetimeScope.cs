@@ -70,7 +70,6 @@ namespace PlanetIO.Bootstrap
 				.AsSelf()
 				.As<IFoodService>()
 				.As<IRespawnService<FoodRecord>>()
-				.As<ISpawnService<FoodRecord>>()
 				.As<ILootSpawnService>()
 				.As<IFoodFieldGuide>()
 				.As<ICometFoodTrail>();

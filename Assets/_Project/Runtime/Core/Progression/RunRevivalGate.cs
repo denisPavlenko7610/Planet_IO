@@ -2,6 +2,10 @@ namespace PlanetIO
 {
 	public sealed class RunRevivalGate
 	{
+		public const float ServerReplyTimeoutSeconds = 10f;
+
+		private float _serverWaitRemaining;
+
 		public RevivalRequest Pending { get; private set; }
 
 		public bool ContinueUsed { get; private set; }
@@ -12,6 +16,8 @@ namespace PlanetIO
 
 		public bool IsPlayAgainPending => Pending == RevivalRequest.PlayAgain;
 
+		public bool IsAwaitingServer => _serverWaitRemaining > 0f;
+
 		public bool TryBeginPlayAgain()
 		{
 			if (Pending != RevivalRequest.None)
@@ -20,6 +26,7 @@ namespace PlanetIO
 			}
 
 			Pending = RevivalRequest.PlayAgain;
+			_serverWaitRemaining = ServerReplyTimeoutSeconds;
 
 			return true;
 		}
@@ -36,16 +43,24 @@ namespace PlanetIO
 			return true;
 		}
 
-		public void FinishContinue(bool granted)
+		public bool FinishContinue(bool granted)
 		{
-			if (granted)
+			if (Pending != RevivalRequest.Continue || ContinueUsed || IsAwaitingServer)
 			{
-				ContinueUsed = true;
-
-				return;
+				return false;
 			}
 
-			Pending = RevivalRequest.None;
+			if (!granted)
+			{
+				Pending = RevivalRequest.None;
+
+				return false;
+			}
+
+			ContinueUsed = true;
+			_serverWaitRemaining = ServerReplyTimeoutSeconds;
+
+			return true;
 		}
 
 		public bool TryBeginDoubleDust(int dustGained)
@@ -60,14 +75,41 @@ namespace PlanetIO
 			return true;
 		}
 
-		public void FinishDoubleDust(bool granted)
+		public bool FinishDoubleDust(bool granted)
 		{
-			DustPending = false;
-
-			if (granted)
+			if (!DustPending)
 			{
-				DustClaimed = true;
+				return false;
 			}
+
+			DustPending = false;
+			if (!granted)
+			{
+				return false;
+			}
+
+			DustClaimed = true;
+
+			return true;
+		}
+
+		public bool Advance(float deltaTime)
+		{
+			if (_serverWaitRemaining <= 0f)
+			{
+				return false;
+			}
+
+			_serverWaitRemaining -= deltaTime;
+			if (_serverWaitRemaining > 0f)
+			{
+				return false;
+			}
+
+			_serverWaitRemaining = 0f;
+			Pending = RevivalRequest.None;
+
+			return true;
 		}
 
 		public void ClearPending()
@@ -75,6 +117,7 @@ namespace PlanetIO
 			Pending = RevivalRequest.None;
 			DustPending = false;
 			DustClaimed = false;
+			_serverWaitRemaining = 0f;
 		}
 
 		public void ResetContinue()

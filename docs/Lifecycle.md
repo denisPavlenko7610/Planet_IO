@@ -25,10 +25,15 @@ Rules:
    is dropped.
 3. `State == ShuttingDown` is the only representation of teardown. There are no separate "connecting" or "shutdown
    requested" flags.
-4. `ReturnToMenuAsync` is re-entrant: a second caller waits (up to 20 s) for the first teardown to finish. Teardown
-   catches its own exceptions and always ends in `Offline`, or in `Failed` when a failure was passed in. The service
-   never stays in `ShuttingDown`.
-5. Every wait is bounded: NGO listening 3 s, NGO shutdown 10 s, client connection 10 s, re-entrant wait 20 s.
+4. `TeardownAsync` is the only code that stops NGO and leaves the UGS session. `ReturnToMenuAsync` and
+   `AbortStartAsync` both go through it, so one operation owns the `NetworkManager` at a time. A second caller of
+   `ReturnToMenuAsync` waits (up to 20 s) for the running teardown; an abort of a stale attempt does nothing.
+   Each step (stop NGO, leave the session, reset approval, change scene) catches its own exceptions so a failing step
+   never skips the next one. Teardown ends in `Offline` only when NGO stopped and the menu loaded; otherwise it ends in
+   `Failed`. The service never stays in `ShuttingDown`.
+5. Every wait is bounded and reports `Completed`, `TimedOut` or `Cancelled`: NGO listening 3 s, NGO shutdown 10 s,
+   client connection 10 s, re-entrant wait 20 s. UGS SDK calls take no cancellation token: a late result for a stale
+   attempt leaves its session (rule 2).
 6. `LastFailure` is cleared when a new attempt begins and set only by the code path that fails the session.
 7. A local disconnect during a match returns to the menu with a failure (`HostLeft` or `ConnectionFailed`). Outside a
    match it aborts only if an attempt is in flight.
@@ -45,7 +50,8 @@ States (`GameState`): `None`, `Initializing`, `WaitingForPlayers`, `Playing`, `G
 - All roles share a 15 s readiness deadline. On timeout the message names the first missing piece (food snapshot,
   world, local player) and the player returns to the menu.
 - The loading view is hidden once, on entering `Playing`.
-- If the session dies while waiting, the state becomes `GameOver`. `Dispose` shuts down once.
+- If the session dies while waiting, the state becomes `GameOver` and the loading view is hidden. `Dispose` shuts down
+  once.
 
 ## Match world
 

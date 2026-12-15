@@ -7,6 +7,7 @@ namespace PlanetIO
 	public sealed class CloudSyncService : ICloudSyncService, IDisposable
 	{
 		public const float MinUploadIntervalSeconds = 60f;
+		public const float SyncTimeoutSeconds = 90f;
 
 		private readonly IPlayGamesService _playGames;
 		private readonly IServiceStateService _stateService;
@@ -19,6 +20,9 @@ namespace PlanetIO
 		private bool _uploadPending;
 		private bool _flushRequested;
 		private float _lastUploadAt = float.NegativeInfinity;
+		private float _busySince;
+		private int _attempt;
+		private bool _disposed;
 
 		public CloudSyncService(
 			IPlayGamesService playGames,
@@ -40,8 +44,20 @@ namespace PlanetIO
 
 		public Func<float> Clock { get; set; }
 
+		public bool IsSynced => _synced;
+
+		public bool IsBusy => _busy;
+
 		public void Dispose()
 		{
+			if (_disposed)
+			{
+				return;
+			}
+
+			_disposed = true;
+			_attempt++;
+			_busy = false;
 			_progression.Changed -= MarkUploadPending;
 			_profile.Changed -= MarkUploadPending;
 			_stateService.Changed -= MarkUploadPending;
@@ -66,6 +82,11 @@ namespace PlanetIO
 
 			_playGames.SignIn(interactive, ok =>
 			{
+				if (_disposed)
+				{
+					return;
+				}
+
 				_analytics.Track(AnalyticsEvents.SignIn, ("ok", ok ? 1 : 0), ("auto", interactive ? 0 : 1));
 				if (ok)
 				{
@@ -87,12 +108,12 @@ namespace PlanetIO
 
 		public void FlushPending()
 		{
-			if (!_uploadPending || !_playGames.IsSignedIn)
+			if (_disposed || !_uploadPending || !_playGames.IsSignedIn)
 			{
 				return;
 			}
 
-			if (_busy)
+			if (IsBusyWithLiveAttempt())
 			{
 				_flushRequested = true;
 
@@ -104,77 +125,118 @@ namespace PlanetIO
 
 		public void SyncNow()
 		{
-			if (!_playGames.IsSignedIn || _busy || !_stateService.IsLoaded)
+			if (_disposed ||
+				!_playGames.IsSignedIn ||
+				IsBusyWithLiveAttempt() ||
+				!_stateService.IsLoaded ||
+				_progression.IsWriteSuspended)
 			{
 				return;
 			}
 
 			_busy = true;
+			_busySince = Clock();
+			int attempt = ++_attempt;
 			string outcome = null;
 			bool writing = false;
 			_playGames.SyncCloud(bytes =>
 			{
-				CloudSaveData cloud = CloudSaveRules.Deserialize(bytes);
-				CloudMergeResult result = CloudSaveRules.Merge(Capture(), cloud);
-				if (result.Data == null)
+				if (attempt != _attempt)
 				{
 					return null;
 				}
 
-				if (result.ChangesLocal)
+				try
 				{
-					_applyingCloud = true;
-					try
-					{
-						Apply(result.Data);
-					}
-					finally
-					{
-						_applyingCloud = false;
-					}
+					return MergeWithCloud(bytes, out outcome, out writing);
 				}
-
-				CloudSaveData merged = Capture();
-				bool refreshPlatformData = !_synced || result.ChangesLocal;
-				if (refreshPlatformData)
+				catch (Exception exception)
 				{
-					PushAchievements();
+					Debug.LogException(exception);
+					outcome = null;
+					writing = false;
+
+					return null;
 				}
-
-				if (refreshPlatformData || cloud == null ||
-					merged.RankedTotalKills != cloud.RankedTotalKills ||
-					merged.RankedBestScore != cloud.RankedBestScore)
-				{
-					_playGames.ReportScore(LeaderboardKind.TotalKills, merged.RankedTotalKills);
-					if (merged.RankedBestScore <= ScoreValidationRules.MaxScore)
-					{
-						_playGames.ReportScore(LeaderboardKind.PeakMass, merged.RankedBestScore);
-					}
-				}
-
-				_synced = true;
-				_uploadPending = false;
-				writing = result.ChangesCloud || merged.ToJson() != result.Data.ToJson();
-				outcome = result.ChangesLocal
-					? (writing ? "merged" : "downloaded")
-					: (writing ? "uploaded" : "same");
-
-				return writing ? CloudSaveRules.Serialize(merged) : null;
 			}, TimeSpan.FromSeconds(Mathf.Max(0f, Clock())), ok =>
 			{
-				if (writing)
+				if (attempt != _attempt)
 				{
-					_lastUploadAt = Clock();
+					return;
 				}
 
 				bool synced = ok && outcome != null;
-				if (!synced)
+				if (synced)
+				{
+					_synced = true;
+					if (writing)
+					{
+						_lastUploadAt = Clock();
+					}
+				}
+				else
 				{
 					_uploadPending = true;
 				}
 
 				Finish(synced ? outcome : "failed", synced);
 			});
+		}
+
+		private bool IsBusyWithLiveAttempt()
+		{
+			return _busy && Clock() - _busySince < SyncTimeoutSeconds;
+		}
+
+		private byte[] MergeWithCloud(byte[] bytes, out string outcome, out bool writing)
+		{
+			outcome = null;
+			writing = false;
+			CloudSaveData cloud = CloudSaveRules.Deserialize(bytes);
+			CloudMergeResult result = CloudSaveRules.Merge(Capture(), cloud);
+			if (result.Data == null)
+			{
+				return null;
+			}
+
+			if (result.ChangesLocal)
+			{
+				_applyingCloud = true;
+				try
+				{
+					Apply(result.Data);
+				}
+				finally
+				{
+					_applyingCloud = false;
+				}
+			}
+
+			CloudSaveData merged = Capture();
+			bool refreshPlatformData = !_synced || result.ChangesLocal;
+			if (refreshPlatformData)
+			{
+				PushAchievements();
+			}
+
+			if (refreshPlatformData || cloud == null ||
+				merged.RankedTotalKills != cloud.RankedTotalKills ||
+				merged.RankedBestScore != cloud.RankedBestScore)
+			{
+				_playGames.ReportScore(LeaderboardKind.TotalKills, merged.RankedTotalKills);
+				if (merged.RankedBestScore <= ScoreValidationRules.MaxScore)
+				{
+					_playGames.ReportScore(LeaderboardKind.PeakMass, merged.RankedBestScore);
+				}
+			}
+
+			_uploadPending = false;
+			writing = result.ChangesCloud || merged.ToJson() != result.Data.ToJson();
+			outcome = result.ChangesLocal
+				? (writing ? "merged" : "downloaded")
+				: (writing ? "uploaded" : "same");
+
+			return writing ? CloudSaveRules.Serialize(merged) : null;
 		}
 
 		private void Finish(string result, bool ok)

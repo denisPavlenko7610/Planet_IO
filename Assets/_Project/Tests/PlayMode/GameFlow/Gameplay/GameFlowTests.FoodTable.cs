@@ -42,12 +42,9 @@ namespace PlanetIO.Tests
 		{
 			yield return StartMoonGame();
 			FoodSpawner spawner = Object.FindFirstObjectByType<FoodSpawner>();
-			GameObject marker = new("Food persistence marker");
-			try
 			{
 				Vector2 point = new(168f, 108f);
-				marker.transform.position = point;
-				FoodRecord drop = spawner.SpawnAt(marker.transform, 0.05f);
+				FoodRecord drop = spawner.SpawnBoostDrop(point, 0.05f, PendingPile.NoDropper);
 				ulong dropId = drop.Id;
 				ulong[] existing = AllFood().Select(food => food.Id).ToArray();
 				ILootDrop reversible = spawner.SpawnLoot(point, 0.7f);
@@ -64,10 +61,34 @@ namespace PlanetIO.Tests
 				Assert.That(lootIds, Is.Not.Empty);
 				Assert.That(lootIds.All(id => spawner.World.Find(id) == null), Is.True);
 			}
-			finally
-			{
-				Object.Destroy(marker);
-			}
+		}
+
+		[UnityTest, Timeout(45000)]
+		public IEnumerator FoodTable_DeferredBoostDropsKeepEachDropperAndTheTotalNutrition()
+		{
+			yield return StartMoonGame();
+			FoodSpawner spawner = Object.FindFirstObjectByType<FoodSpawner>();
+			FieldInfo dropCount = typeof(FoodSpawner).GetField("_boostDropCount", BindingFlags.Instance | BindingFlags.NonPublic);
+			Vector2 point = new(150f, 95f);
+			int realCount = (int)dropCount.GetValue(spawner);
+			dropCount.SetValue(spawner, int.MaxValue);
+
+			Assert.That(spawner.SpawnBoostDrop(point, 0.04f, 7UL), Is.Null);
+			Assert.That(spawner.SpawnBoostDrop(point, 0.06f, 7UL), Is.Null);
+			Assert.That(spawner.SpawnBoostDrop(point, 0.05f, 9UL), Is.Null);
+
+			dropCount.SetValue(spawner, realCount);
+			typeof(FoodSpawner).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(spawner, null);
+
+			FoodRecord[] published = AllFood().Where(food => food.IsDropped && food.Position == point).ToArray();
+			FoodRecord first = published.Single(food => food.DropperId == 7UL);
+			FoodRecord second = published.Single(food => food.DropperId == 9UL);
+			Assert.That(published.Length, Is.EqualTo(2));
+			Assert.That(first.Nutrition, Is.EqualTo(0.1f).Within(1e-5f));
+			Assert.That(second.Nutrition, Is.EqualTo(0.05f).Within(1e-5f));
+			Assert.That(first.IsMagnetImmuneFor(7UL), Is.True);
+			Assert.That(first.IsMagnetImmuneFor(9UL), Is.False);
+			Assert.That(second.IsMagnetImmuneFor(9UL), Is.True);
 		}
 
 		[UnityTest, Timeout(45000)]
@@ -135,11 +156,8 @@ namespace PlanetIO.Tests
 			FoodRecord food = AllFood().First(item => !item.IsDropped);
 			food.Capacity = 0.1f;
 			food.Position = (Vector2)player.transform.position + Vector2.right * (player.BodyRadius + 0.15f);
-			GameObject marker = new("Food drop marker");
-			try
 			{
-				marker.transform.position = food.Position;
-				FoodRecord immune = spawner.SpawnAt(marker.transform, 0.05f);
+				FoodRecord immune = spawner.SpawnBoostDrop(food.Position, 0.05f, player.NetworkObjectId);
 				immune.SetDropper(player.NetworkObjectId, 5f);
 				Vector2 before = food.Position, protectedBefore = immune.Position;
 				typeof(Player).GetMethod("AttractFood", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(player, null);
@@ -153,7 +171,6 @@ namespace PlanetIO.Tests
 				Assert.That(spawner.World.Find(oldHandle), Is.Null);
 				Assert.That(AllFood().Count(item => !item.IsDropped && !item.IsCometTrail), Is.EqualTo(2000));
 			}
-			finally { Object.Destroy(marker); }
 		}
 	}
 }

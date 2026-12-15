@@ -42,44 +42,42 @@ namespace PlanetIO
 				return;
 			}
 
-			_boostTimer -= deltaTime;
-			if (_boostTimer > 0f)
+			int ticks = BoostRules.ConsumeDrainTicks(ref _boostTimer, deltaTime, _boostMassConsumptionInterval);
+			float spent = 0f;
+			for (int tick = 0; tick < ticks; tick++)
 			{
-				return;
+				float cost = BoostCost;
+				if (!Shrink(cost))
+				{
+					SetServerBoosting(false);
+
+					break;
+				}
+
+				spent += cost;
+				if (!CanBoost)
+				{
+					SetServerBoosting(false);
+
+					break;
+				}
 			}
 
-			_boostTimer = _boostMassConsumptionInterval;
-
-			float cost = BoostCost;
-
-			if (!Shrink(cost))
+			if (spent > 0f)
 			{
-				SetServerBoosting(false);
-
-				return;
-			}
-
-			CreateFoodBehindPlayer(cost);
-			if (!CanBoost)
-			{
-				SetServerBoosting(false);
+				CreateFoodBehindPlayer(spent);
 			}
 		}
 
 		private void CreateFoodBehindPlayer(float cost)
 		{
-			if (_pointSpawnTransform == null)
-			{
-				return;
-			}
-
 			Vector2 travelDirection = transform.right;
 			if (_rigidbody2D != null && _rigidbody2D.linearVelocity.sqrMagnitude > 0.001f)
 			{
 				travelDirection = _rigidbody2D.linearVelocity;
 			}
 
-			DropBoostFood(_foodSpawnService, _pointSpawnTransform, travelDirection, cost * BoostDropNutritionFraction);
+			DropBoostFood(FoodRespawnService, travelDirection, cost * BoostDropNutritionFraction);
 		}
 
 		private void OnBoostingChanged(bool _, bool boosting)

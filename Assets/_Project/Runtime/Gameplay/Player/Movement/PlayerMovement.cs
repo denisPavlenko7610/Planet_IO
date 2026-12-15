@@ -48,7 +48,7 @@ namespace PlanetIO
 		{
 			if (newState != GameState.Playing)
 			{
-				_isBoosting = false;
+				ReleaseBoost();
 			}
 		}
 
@@ -78,16 +78,34 @@ namespace PlanetIO
 		{
 			_player.Defeated -= ResetBoostInput;
 			_player.Revived -= ResetBoostInput;
-			ResetBoostInput();
+			_isBoosting = false;
 			base.OnNetworkDespawn();
 		}
 
-		private void ResetBoostInput() => _isBoosting = false;
+		private void ResetBoostInput() => ReleaseBoost();
 
 		private void OnDisable()
 		{
-			_isBoosting = false;
+			ReleaseBoost();
 			UnsubscribeBoostInput();
+		}
+
+		private void ReleaseBoost()
+		{
+			bool wasBoosting = _isBoosting;
+			_isBoosting = false;
+			if (!wasBoosting || !IsOwner || !IsSpawned || _player == null)
+			{
+				return;
+			}
+
+			NetworkManager manager = NetworkManager;
+			if (manager == null || !manager.IsListening || manager.ShutdownInProgress)
+			{
+				return;
+			}
+
+			_player.SetBoostRpc(false);
 		}
 
 		private void FixedUpdate()

@@ -14,6 +14,7 @@ namespace PlanetIO
 		private readonly AsyncGate _gate = new();
 		private bool _dirty;
 		private bool _writing;
+		private bool _suspended;
 		private Exception _error;
 
 		public PendingSave(SaveStore store, string slot, Func<T> getData)
@@ -21,6 +22,13 @@ namespace PlanetIO
 			_store = store;
 			_slot = slot;
 			_getData = getData;
+		}
+
+		public bool IsSuspended => _suspended;
+
+		public void Suspend()
+		{
+			_suspended = true;
 		}
 
 		public void MarkDirty()
@@ -31,6 +39,11 @@ namespace PlanetIO
 
 		public async Awaitable FlushAsync()
 		{
+			if (_suspended)
+			{
+				return;
+			}
+
 			StartWrite();
 			using (await _gate.EnterAsync())
 			{
@@ -43,7 +56,7 @@ namespace PlanetIO
 
 		private void StartWrite()
 		{
-			if (_dirty && !_writing)
+			if (_dirty && !_writing && !_suspended)
 			{
 				_writing = true;
 				_ = WritePendingAsync();

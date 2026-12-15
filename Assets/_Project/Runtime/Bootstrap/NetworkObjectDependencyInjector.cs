@@ -10,13 +10,17 @@ namespace PlanetIO.Bootstrap
 	public sealed class NetworkObjectDependencyInjector : NetworkBehaviour
 	{
 		private bool _injected;
+		private bool _injecting;
 		private IObjectResolver _container;
 
 		[Inject]
 		public void Construct(IObjectResolver container)
 		{
 			_container = container;
-			_injected = true;
+			if (!_injecting)
+			{
+				_injected = true;
+			}
 		}
 
 		private void Awake()
@@ -44,8 +48,20 @@ namespace PlanetIO.Bootstrap
 				throw new InvalidOperationException("Network objects require an initialized GameLifetimeScope.");
 			}
 
-			_injected = true;
-			_container.InjectGameObject(gameObject);
+			_injecting = true;
+			try
+			{
+				_container.InjectGameObject(gameObject);
+				_injected = true;
+			}
+			catch (Exception exception)
+			{
+				throw new InvalidOperationException($"Injecting '{name}' failed; it will retry on network spawn.", exception);
+			}
+			finally
+			{
+				_injecting = false;
+			}
 		}
 	}
 }

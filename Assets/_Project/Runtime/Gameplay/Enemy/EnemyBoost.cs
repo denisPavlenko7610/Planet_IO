@@ -6,7 +6,6 @@ namespace PlanetIO
 	{
 		private readonly Enemy _enemy;
 		private readonly Transform _owner;
-		private Transform _dropPoint;
 		private float _remaining;
 		private float _cooldown;
 		private float _tick;
@@ -93,15 +92,8 @@ namespace PlanetIO
 				return;
 			}
 
-			if (_dropPoint == null)
-			{
-				_dropPoint = new GameObject(RuntimeNames.BoostDropPoint).transform;
-				_dropPoint.SetParent(_owner, false);
-			}
-
 			_enemy.DropBoostFood(
 				food,
-				_dropPoint,
 				direction,
 				spent * BotDifficultyRules.BoostFoodFraction
 			);

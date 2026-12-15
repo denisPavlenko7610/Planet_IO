@@ -64,7 +64,7 @@ namespace PlanetIO.UI.Menu
 			_quickPlayButton = root.Q<Button>("quick-play");
 			_joinRoomButton = root.Q<Button>("join-room");
 			Button settingsIcon = root.Q<Button>("settings-button");
-			bool webPlayer = WebControls.IsWebPlayer;
+			bool webPlayer = WebControls.UsesSoloMenu;
 			settingsIcon.SetDisplayed(!webPlayer);
 			_roomCodeInput = root.Q<TextField>("room-code-input");
 			_statusText = root.Q<Label>("status-text");

@@ -5,21 +5,45 @@ namespace PlanetIO
 {
 	public sealed class PendingPiles
 	{
-		private readonly Dictionary<int, PendingPile> _bySector = new();
-		private readonly Queue<int> _sectors = new();
+		private readonly Dictionary<(int Sector, ulong Dropper), PendingPile> _byKey = new();
+		private readonly Queue<(int Sector, ulong Dropper)> _order = new();
 
-		public int Count => _sectors.Count;
+		public int Count => _order.Count;
+
+		public float TotalNutrition
+		{
+			get
+			{
+				float total = 0f;
+				foreach (PendingPile pile in _byKey.Values)
+				{
+					total += pile.Nutrition;
+				}
+
+				return total;
+			}
+		}
 
 		public PendingPile Add(int sector, Vector2 position, float nutrition)
 		{
-			if (!_bySector.TryGetValue(sector, out PendingPile pile))
+			return Add(sector, position, nutrition, PendingPile.NoDropper, 0f);
+		}
+
+		public PendingPile Add(int sector, Vector2 position, float nutrition, ulong dropperId, float immuneUntil)
+		{
+			(int, ulong) key = (sector, dropperId);
+			if (!_byKey.TryGetValue(key, out PendingPile pile))
 			{
-				pile = new PendingPile(position);
-				_bySector.Add(sector, pile);
-				_sectors.Enqueue(sector);
+				pile = new PendingPile(position, dropperId, immuneUntil);
+				_byKey.Add(key, pile);
+				_order.Enqueue(key);
+			}
+			else
+			{
+				pile.ExtendImmunity(immuneUntil);
 			}
 
-			pile.Nutrition += nutrition;
+			pile.Nutrition += nutrition > 0f && !float.IsInfinity(nutrition) ? nutrition : 0f;
 
 			return pile;
 		}
@@ -28,7 +52,7 @@ namespace PlanetIO
 		{
 			pile = null;
 
-			return _sectors.TryDequeue(out int sector) && _bySector.Remove(sector, out pile);
+			return _order.TryDequeue(out (int, ulong) key) && _byKey.Remove(key, out pile);
 		}
 	}
 }

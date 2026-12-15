@@ -9,7 +9,20 @@
   client wait frame, treats `StopAsync` of a cancelled attempt as a no-op, and bounds shutdown to 10 s.
 - `UgsSessionConnector` creates, joins or quick-plays a session and returns it. The service then adopts it
   (`Adopt`) only if the attempt is still current, otherwise leaves it (`LeaveAsync(session, closeRoom)`).
-- `ConnectionApprovalHandler` validates the connection payload: protocol version, nickname, room capacity.
+- `ConnectionApprovalHandler` validates the connection payload: protocol version and room capacity.
+- `RoomAdmission` (host only) adds the session checks. A request that arrives before the UGS session is adopted is
+  left pending (`response.Pending`) and resolved right after `Adopt`, so the membership check is never skipped. The
+  room limit counts clients that were approved but have not finished connecting (15 s grace), and a `PlayerId` that
+  is connected or still connecting cannot be approved twice.
+- Single-player uses Unity Transport on loopback, except in WebGL players, where it switches to NGO's
+  `SinglePlayerTransport` because browsers cannot listen on sockets.
+
+## Trust model
+
+The `PlayerId` in the payload is self-reported. The host only checks that it belongs to a member of the UGS session,
+is not the host's own id and is not already in use. A session member could still claim another member's id. This
+is seat bookkeeping, not authentication, and there is no anti-cheat: the host is authoritative for gameplay but
+trusts the owner's input and its `ContinueRpc`.
 
 ## Protocol version
 

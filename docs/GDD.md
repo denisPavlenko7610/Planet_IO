@@ -35,27 +35,27 @@ One-line pitch: *"Slither.io where your tail is moons and your weapon is gravity
 
 ## 2. What exists now (facts from the code)
 
-| Area            | Now                                                                                                                                                                                                                                                                                                     |
-|-----------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Mass            | `Capacity` 0.08 → 8.0, start 0.08; square-root scale through mass 2, quarter-power scale beyond it (`PlanetSizeRules`)                                                                                                                                                                                  |
-| Eating          | 0.45 s of sustained overlap at mass ratio 1.20; direct gain at most 10% of attacker mass; remainder drops as loot                                                                                                                                                                                       |
-| Speed           | player 3.6 (boost 7.2), bot 3.0 on purpose (the player can always outrun a bot; section 5, November 20 audit); no mass penalty: a big planet is neither faster nor slower than a small one (as in Slither.io)                                                                                           |
-| Camera          | base size 3.6, zoom = 3.6 × (mass / 0.08)^0.10 with delayed growth response, look-ahead of 16% of the size along the heading, +8% size while boosting                                                                                                                                                   |
-| Boost           | max(0.004, 0.2% of mass) every 0.15 s, drops food worth 80% of the cost beyond the body edge (body radius + 0.3); the owner's magnet ignores its own drop for 1 s                                                                                                                                       |
-| Border          | movement is blocked at the edge (`WorldBounds.KeepInside`); entering the zone costs max(regular boost cost, 8% mass); red vignette when close                                                                                                                                                           |
-| Food            | 2000 ambient records plus bounded persistent drops and comet trails; binary snapshots and 10 Hz deltas; client-only pooled views, ambient nutrition x3, falloff 0.5, 16 migrating fields (45 s), golden 4% (×8); client-side visual ×1.2 × zoom^0.7, capped at ×3 (`FoodViewScale`), collider unchanged |
-| Enemies         | pool of 20 bots, 3 personalities (Cautious/Balanced/Hunter), 4 intents (Roam/Forage/Hunt/Evade); Medium and Hard bots feed and use the magnet like the player (section 5)                                                                                                                               |
-| Comets          | pool of 30, speed 2.5–3.5, damage 50% of victim mass, then the comet respawns elsewhere; permanent names, a visual tail, a limited food trail (new, needs playtesting)                                                                                                                                  |
-| Network         | NGO + UGS Sessions, rooms by code (default 8, max 16), owner-authoritative movement                                                                                                                                                                                                                     |
-| Meta            | 14 languages, skins (some for ads), rewarded continue (full pre-defeat mass and perks at the defeat location), leaderboard, minimap                                                                                                                                                                     |
-| Tiers and moons | 4 tiers, two base moons at the first tier II milestone; server-side strikes, comet interception, ring clashes; HUD and camera account for moons                                                                                                                                                         |
-| Gravity         | pull and slingshot in `PlanetGravity`; the owner simulates the player, the server simulates bots                                                                                                                                                                                                        |
-| Perks           | 9 perks, server-side offer of 3 cards with a timer, pick screen in the HUD; compact top-docked choices and colored icon badges under the score                                                                                                                                                          |
-| Leader          | ring, minimap highlight, bounty +25%; minimum mass 0.4, refreshed every 0.5 s                                                                                                                                                                                                                           |
-| Progression     | rank (30), stardust, 3 missions a day, streak, results screen, FTUE, 12 skins (4 free); each new rank pays stardust 5 + rank                                                                                                                                                                            |
-| Respawn         | 8 random candidates, the best by "food nearby + distance from bodies that can eat you" wins (`RespawnRules`)                                                                                                                                                                                            |
-| Movement arrow  | open chevron, constant on-screen size (2.25% of screen height), outside the visible body with a half-marker gap; does not grow with the planet (`DirectionArrowRules`)                                                                                                                                  |
-| Main menu       | on screen: nickname and planet (profile chip), personal best, Play, Online, mission and settings icons; app version at the bottom; rank is kept off the menu and shown on run results; nickname and skins live in the Profile window; quick play, room and code live in the Online window               |
+| Area            | Now                                                                                                                                                                                                                                                                                                                                                |
+|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Mass            | `Capacity` 0.08 → 8.0, start 0.08; square-root scale through mass 2, quarter-power scale beyond it (`PlanetSizeRules`)                                                                                                                                                                                                                             |
+| Eating          | 0.45 s of sustained overlap at mass ratio 1.20; direct gain at most 10% of attacker mass; remainder drops as loot                                                                                                                                                                                                                                  |
+| Speed           | player 3.6 (boost 7.2), bot 3.0 on purpose (the player can always outrun a bot; section 5, November 20 audit); no mass penalty: a big planet is neither faster nor slower than a small one (as in Slither.io)                                                                                                                                      |
+| Camera          | base size 3.6, zoom = 3.6 × (mass / 0.08)^0.10 with delayed growth response, look-ahead of 16% of the size along the heading, +8% size while boosting                                                                                                                                                                                              |
+| Boost           | max(0.004, 0.2% of mass) every 0.15 s, drops food worth 80% of the cost beyond the body edge (body radius + 0.3); the owner's magnet ignores its own drop for 1 s. When the drop cap is full, drops wait in per-owner piles that keep the owner and the grace; at low frame rates missed ticks catch up (at most 4 per frame) and drop as one pile |
+| Border          | movement is blocked at the edge (`WorldBounds.KeepInside`); entering the zone costs max(regular boost cost, 8% mass); red vignette when close                                                                                                                                                                                                      |
+| Food            | 2000 ambient records plus bounded persistent drops and comet trails; binary snapshots and 10 Hz deltas; client-only pooled views, ambient nutrition x3, falloff 0.5, 16 migrating fields (45 s), golden 4% (×8); client-side visual ×1.2 × zoom^0.7, capped at ×3 (`FoodViewScale`), collider unchanged                                            |
+| Enemies         | pool of 20 bots, 3 personalities (Cautious/Balanced/Hunter), 4 intents (Roam/Forage/Hunt/Evade); Medium and Hard bots feed and use the magnet like the player (section 5)                                                                                                                                                                          |
+| Comets          | pool of 30, speed 2.5–3.5, damage 50% of victim mass, then the comet respawns elsewhere; permanent names, a visual tail, a limited food trail (new, needs playtesting)                                                                                                                                                                             |
+| Network         | NGO + UGS Sessions, rooms by code (default 8, max 16), owner-authoritative movement                                                                                                                                                                                                                                                                |
+| Meta            | 14 languages, skins (some for ads), rewarded continue (full pre-defeat mass and perks at the defeat location), leaderboard, minimap                                                                                                                                                                                                                |
+| Tiers and moons | 4 tiers, two base moons at the first tier II milestone; server-side strikes, comet interception, ring clashes; HUD and camera account for moons                                                                                                                                                                                                    |
+| Gravity         | pull and slingshot in `PlanetGravity`; the owner simulates the player, the server simulates bots                                                                                                                                                                                                                                                   |
+| Perks           | 9 perks, server-side offer of 3 cards with a timer, pick screen in the HUD; compact top-docked choices and colored icon badges under the score                                                                                                                                                                                                     |
+| Leader          | ring, minimap highlight, bounty +25%; minimum mass 0.4, refreshed every 0.5 s                                                                                                                                                                                                                                                                      |
+| Progression     | rank (30), stardust, 3 missions a day, streak, results screen, FTUE, 12 skins (4 free); each new rank pays stardust 5 + rank                                                                                                                                                                                                                       |
+| Respawn         | 8 random candidates, the best by "food nearby + distance from bodies that can eat you" wins (`RespawnRules`)                                                                                                                                                                                                                                       |
+| Movement arrow  | open chevron, constant on-screen size (2.25% of screen height), outside the visible body with a half-marker gap; does not grow with the planet (`DirectionArrowRules`)                                                                                                                                                                             |
+| Main menu       | on screen: nickname and planet (profile chip), personal best, Play, Online, mission and settings icons; app version at the bottom; rank is kept off the menu and shown on run results; nickname and skins live in the Profile window; quick play, room and code live in the Online window                                                          |
 
 ### 2.1. Scope decisions (November 16, 2026)
 
@@ -169,7 +169,8 @@ perk pick.
 ### Arena readability and counterplay proposal (December 1, 2026)
 
 Implementation pass 1 covers persistent food, sector coverage and the black-hole event. Food that is already
-visible stays until collected or absorbed by the black-hole event, with uncollected player death loot still reversible on continue. The server
+visible stays until collected or absorbed by the black-hole event, with uncollected player death loot still reversible
+on continue. The server
 maintains 2,000 ambient slots, up to 90 separate persistent comet pellets, and separate budgets of 2,048
 records each for boost drops and loot. At saturation, new dropped nutrition waits in one queue entry per
 source and sector, then appears as a single pile when a slot opens. Continue can subtract its own portion
@@ -797,12 +798,12 @@ the
 start, and a minimap marker for the whole event. Types come in triples (each once in random order), so there are never
 two identical events in a row.
 
-| Event         | What happens                                    | Reward/risk                                                       |
-|---------------|-------------------------------------------------|-------------------------------------------------------------------|
-| Meteor shower | 12 comets cross a strip of the map (25 s)       | 5 loot piles along the strip afterward                            |
-| Supernova     | a star pulsates for 30 s, then explodes         | 4 big loot piles in a ring                                        |
+| Event         | What happens                                                     | Reward/risk                                                       |
+|---------------|------------------------------------------------------------------|-------------------------------------------------------------------|
+| Meteor shower | 12 comets cross a strip of the map (25 s)                        | 5 loot piles along the strip afterward                            |
+| Supernova     | a star pulsates for 30 s, then explodes                          | 4 big loot piles in a ring                                        |
 | Black hole    | moves for 40 s, pulls planets and absorbs food entering its core | −25% mass once per event, four loot piles outside the former core |
-| Solar flare   | dropped from the plan: three types are enough   | —                                                                 |
+| Solar flare   | dropped from the plan: three types are enough                    | —                                                                 |
 
 The daily modifier (`DailyModifierRules`) is chosen by day: weak gravity ×0.5, strong ×1.5, gold rush (event loot ×2)
 or
@@ -905,6 +906,11 @@ Console.
 
 ## 8. Modes
 
+The Windows Store build uses the WebGL solo menu and desktop controls: Play starts the bot arena,
+Online and touch controls are hidden, and mouse, WASD, arrow keys and Space work as in desktop WebGL.
+Windows retains native asset compression, music and available languages. Store packaging and release
+remain pending until the Partner Center identity and a tested package are available.
+
 The CrazyGames WebGL build starts the bot arena through NGO's Single Player Transport, which runs in
 the browser without network sockets. Private rooms are available in the Android build. The WebGL
 build embeds the English UI string table as a player resource and retains sound effects. It ships
@@ -989,7 +995,8 @@ keeps the menu silent; native builds retain the full music rotation. Cipher uses
 compressed audio for the two WebGL tracks.
 
 December 1, 2026: add the CC0 tracks "Space Echo" and "Outer Space Loop" to the in-match rotation.
-Use streaming imports in the local `PlanetIO_Audio_FastFollow` Addressables group, with the existing music volume and fades.
+Use streaming imports in the local `PlanetIO_Audio_FastFollow` Addressables group, with the existing music volume and
+fades.
 The game playlist advances at the end of each track. See [audio credits](../Assets/_Project/Audio/AUDIO_CREDITS.md).
 
 Android Play Asset Delivery (December 10, 2026): use the official Addressables for Android package and publish one
@@ -998,7 +1005,8 @@ NGO's `NetworkSceneManager`, which requires the scene to remain in Build Setting
 localization tables and the menu/game fallback tracks in Install Time content. Initialize Android localization
 asynchronously before building the application scope, because the Play Asset Delivery provider requires asynchronous
 loads. The five extra music tracks share one Fast Follow group. Startup and gameplay proceed while those tracks
-download. The existing `preload` label must not include Fast Follow content. Use no On Demand pack until genuinely optional maps,
+download. The existing `preload` label must not include Fast Follow content. Use no On Demand pack until genuinely
+optional maps,
 modes or cosmetics exist. Enable Split Application Binary for AAB builds as required by Unity's PAD integration;
 build local APKs without it so Addressables content stays in StreamingAssets and no OBB is produced. The current
 project has no Addressable gameplay scenes, models or textures, so the first size reduction is limited to optional
@@ -1068,6 +1076,7 @@ rewards and death; the persisted haptics toggle controls all these calls.
 - Group core rules by feature and use the world bounds type as
   the source of truth for arena geometry. Keep bot decision rules in Core.
 - Group application services by match, progression, and profile. Keep network player spawning with match orchestration.
+  Activate the injected player instance before network spawn, even if its prefab is inactive.
 - Use GameplayTutorialPresenter for tutorial orchestration and SessionHudView.Tutorial for the
   tutorial overlay bindings. Use PlanetBody for the shared networked base of players and bots.
 - Keep the defeat panel bindings, button subscriptions, and rank animation together in `SessionHudView.Defeat`.
@@ -1182,24 +1191,25 @@ backup folders, before writing the new build. Other build directories are preser
 
 ### Rework
 
-| What                           | How                                                                                                             |
-|--------------------------------|-----------------------------------------------------------------------------------------------------------------|
-| Comets                         | Telegraphed in advance, intercepted by moons, part of events                                                    |
-| Boost                          | Cost max(0.004, 0.2% of mass) per tick, add a cosmetic trail; the Ion trail perk makes it a weapon              |
-| Food over the network          | Phase 5: baseline 2000 items, then server records, spatial queries and binary delta replication                 |
-| Movement (owner-authoritative) | Server validation after release, together with global leaderboards                                              |
+| What                           | How                                                                                                |
+|--------------------------------|----------------------------------------------------------------------------------------------------|
+| Comets                         | Telegraphed in advance, intercepted by moons, part of events                                       |
+| Boost                          | Cost max(0.004, 0.2% of mass) per tick, add a cosmetic trail; the Ion trail perk makes it a weapon |
+| Food over the network          | Phase 5: baseline 2000 items, then server records, spatial queries and binary delta replication    |
+| Movement (owner-authoritative) | Server validation after release, together with global leaderboards                                 |
 
 ## 14. Roadmap
 
-Phases 0-4 (foundation, moons, gravity, perks, meta, events) are implemented in code. Estimates are for one developer, in
+Phases 0-4 (foundation, moons, gravity, perks, meta, events) are implemented in code. Estimates are for one developer,
+in
 weeks of active work, ordered by the rules in section 2.1.
 
-| Phase                    | Duration | Content                                                                                                                  | Exit criteria                                                                                                                                                            |
-|--------------------------|----------|--------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 5. Stabilization         | 1        | Host/client on two devices, FPS and traffic measurement on a weak Android with 2000 food                                | All tests green; >= 55 FPS on a weak Android; validate data-only food replication (12.7)                                                                                 |
-| 6. First minute and feel | 1-2      | On-device tuning of camera, speed, food, magnet and boost cost                                                           | A series of playtests (>= 5 people): growth pace from section 4 within +-25%; >= 80% finish the FTUE; on tier II testers kill a tier III planet in at least 1 of 5 attempts |
-| 7. Update release        | 1        | AAB build, device smoke test, closed testing, store listing and screenshots                                              | crash-free >= 99.5% in closed testing; D1 >= 35% from Play Console after release                                                                                         |
-| 8. After release         | by data  | Anti-cheat backend, cosmetics and a shop, rerolls for rewarded, deeper bot AI (Play Games and In-App Review are done)    | By retention and rewarded monetization metrics                                                                                                                           |
+| Phase                    | Duration | Content                                                                                                               | Exit criteria                                                                                                                                                               |
+|--------------------------|----------|-----------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 5. Stabilization         | 1        | Host/client on two devices, FPS and traffic measurement on a weak Android with 2000 food                              | All tests green; >= 55 FPS on a weak Android; validate data-only food replication (12.7)                                                                                    |
+| 6. First minute and feel | 1-2      | On-device tuning of camera, speed, food, magnet and boost cost                                                        | A series of playtests (>= 5 people): growth pace from section 4 within +-25%; >= 80% finish the FTUE; on tier II testers kill a tier III planet in at least 1 of 5 attempts |
+| 7. Update release        | 1        | AAB build, device smoke test, closed testing, store listing and screenshots                                           | crash-free >= 99.5% in closed testing; D1 >= 35% from Play Console after release                                                                                            |
+| 8. After release         | by data  | Anti-cheat backend, cosmetics and a shop, rerolls for rewarded, deeper bot AI (Play Games and In-App Review are done) | By retention and rewarded monetization metrics                                                                                                                              |
 
 If time is short, cut the sounds first, then the rank reward, then the perk badges. Do not cut stabilization, smart
 respawn and on-device tuning.

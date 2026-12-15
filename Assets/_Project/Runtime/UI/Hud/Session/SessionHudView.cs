@@ -124,7 +124,6 @@ namespace PlanetIO.UI.Hud
 		{
 			_root = GetComponent<UIDocument>().rootVisualElement;
 			_root.EnableInClassList("desktop-web-controls", WebControls.ShowKeyboardControls);
-			EnableTutorial();
 			_borderWarning = _root.Q<VisualElement>("border-warning");
 			_sessionText = _root.Q<Label>("session-text");
 			_leaderboardText = _root.Q<Label>("leaderboard-text");
@@ -161,6 +160,7 @@ namespace PlanetIO.UI.Hud
 				_labels.Bind(_root.Q<Label>("desktop-controls-hint"), LocalizationKeys.FtueKeyboardControls);
 			}
 
+			EnableTutorial();
 			EnablePlanetDrawer();
 		}
 
