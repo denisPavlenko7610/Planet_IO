@@ -9,6 +9,8 @@ Players grow by collecting food and absorbing smaller planets. Movement speed st
 [![YouTube](https://img.shields.io/badge/YouTube-Watch%20Video-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/tnb7x_KoMl0)
 ## Technologies
 
+Try playing on Itch.io - https://denispavlenko7610.itch.io/planet-io
+
 - Unity 7 (7000.0.0a23): core engine, scenes, physics, rendering, and gameplay loop.
 - Unity Netcode for GameObjects: multiplayer synchronization, player spawning, and networked gameplay state.
 - Addressables: local content catalog and preloaded audio bundle.
